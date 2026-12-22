@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MusicBrainz and covers - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html" aria-current="page">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Using Earlog</div>
+        <h1>MusicBrainz and covers</h1>
+<p class="lead">Earlog looks up your artists and releases on MusicBrainz to give them an MBID, release details and a cover.
+Most of it happens by itself while you listen. When a match is unclear, it asks you rather than guess.</p>
+
+<h2 id="what">What is fetched</h2>
+<dl class="terms">
+  <dt>Artist MBIDs</dt>
+  <dd>Link an artist to MusicBrainz. Combined credits such as "A &amp; B" are split, and each credited artist gets its own MBID.</dd>
+  <dt>Release MBIDs</dt>
+  <dd>Link a release to one MusicBrainz release.</dd>
+  <dt>Release details and covers</dt>
+  <dd>Once a release has an MBID: its title, credited artists, date and release group, and its cover from the Cover Art Archive (the
+    release's own, else the release group's).</dd>
+  <dt>Artist pictures</dt>
+  <dd>Optional, off by default, from Deezer. See <a href="#pictures">Artist pictures</a>.</dd>
+</dl>
+<p>Only the names of artists and releases are sent to these services, never anything about you or your listens. MBIDs and covers are shared by
+every account on the server.</p>
+
+<h2 id="automatic">After every scrobble</h2>
+<p>When a scrobble arrives, Earlog answers the player first, then works for a few more seconds:</p>
+<ol>
+  <li>finds the cover of the track playing now, if it has none yet;</li>
+  <li>fetches up to 3 waiting covers and release details;</li>
+  <li>looks up up to 6 new artists and 3 new releases;</li>
+  <li>looks for the logos of up to 3 labels never looked for;</li>
+  <li>when artist pictures are on, looks for the picture of the artist just played.</li>
+</ol>
+<p>For everyday listening this is all you need. The jobs below are for backlogs: after an import, or after connecting a scrobbler that has
+been running for a long time. Whoever runs the server can switch the automatic step off with
+<code>EARLOG_AUTO_METADATA=0</code>.</p>
+
+<h2 id="jobs">The jobs in Settings › Metadata</h2>
+<p>The tab starts with the state of the automatic step. Below it, two sections hold the jobs, one tab per job, in the order they build on
+each other.</p>
+<figure class="shot">
+  <a href="assets/img/settings-metadata.webp"><img src="assets/img/settings-metadata.webp" width="950" height="705" alt="Settings › Metadata: the state of the automatic lookups, then the Releases and Artists sections with one tab per job." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Metadata.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Section</th><th>Tab</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="7">Releases</td><td>Lookup</td><td class="wrap">Looks up releases without an MBID that were never looked up.</td></tr>
+    <tr><td>Unmatched</td><td class="wrap">Searches again, more loosely, for the releases Lookup could not find, including among every release
+      of the artist on MusicBrainz.</td></tr>
+    <tr><td>Covers</td><td class="wrap">Fetches the details and cover of every release that has an MBID and is waiting for them: its
+      labels, and the date it first came out (not a reissue&rsquo;s) with its type (album, EP, compilation&hellip;), come in the same answer.</td></tr>
+    <tr><td>Label logos</td><td class="wrap">Looks for each label&rsquo;s logo on Wikidata, through its MusicBrainz page, for the label pages.
+      A logo you picked by hand is never replaced. Labels without a MusicBrainz id are skipped.</td></tr>
+    <tr><td>To review</td><td class="wrap">The releases with several possible matches, waiting for <a href="#reviewing">your choice</a>.</td></tr>
+    <tr><td rowspan="5">Artists</td><td>Lookup</td><td class="wrap">Looks up artists that were never looked up.</td></tr>
+    <tr><td>Unmatched</td><td class="wrap">Searches again, more loosely (other spellings, aliases, and the artist's most played titles),
+      for the artists Lookup could not find.</td></tr>
+    <tr><td>From releases</td><td class="wrap">Gives artists without an MBID the one MusicBrainz credits on their releases.</td></tr>
+    <tr><td>Pictures</td><td class="wrap">Finds artist pictures on Deezer, and holds their settings.</td></tr>
+    <tr><td>To review</td><td class="wrap">The artists with several possible matches.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="counts">Reading the counts</h3>
+<p>Each tab shows what it is waiting for: a grey number to run, an amber number to review, a red number not found or failed, or ✓ when
+nothing is waiting. A section's header adds up its tabs, and a pulsing dot marks a running job.</p>
+
+<h3 id="running">Running jobs</h3>
+<ul>
+  <li><span class="ui">Run</span> starts one job. Its progress bar and log open below it; <span class="ui">Hide log</span> closes them.</li>
+  <li><span class="ui">Run all waiting</span> runs the jobs of a section one after the other. It stops at the first job that doesn't finish, and
+    says which.</li>
+  <li><span class="ui">Stop</span> ends a job after its current request. After an error, <span class="ui">Resume</span> continues where it
+    stopped.</li>
+  <li>What was not found or failed is not tried again by itself: each job has its own retry button
+    (<span class="ui">Check again the ones not found</span>, <span class="ui">Retry failed</span>, <span class="ui">Retry errors</span>).</li>
+</ul>
+<p>A job keeps running in a background tab, and resumes by itself if the browser puts the tab to sleep. A big backlog can take hours, since
+MusicBrainz allows about one request per second: for unattended runs, the server's <a href="administration.html#background-jobs">background
+jobs</a> do the same work.</p>
+
+<h2 id="reviewing">Reviewing matches</h2>
+<p>When several MusicBrainz entries could be the right one, Earlog saves the best candidates and lists the item under
+<span class="ui">To review</span>. The item's page shows a <strong>MusicBrainz matches</strong> panel too.</p>
+<figure class="shot">
+  <a href="assets/img/review.webp"><img src="assets/img/review.webp" width="1039" height="660" alt="The page of the artist Michael Jackson with its MusicBrainz matches panel: five MusicBrainz artists of that name (the King of Pop, a New Zealand poet, a mashup artist, a vocalist and a photographer), each with its description, country, start year and score, a Use this button for each, and None of these." loading="lazy" decoding="async"></a>
+  <figcaption>Reviewing an artist: five MusicBrainz artists named Michael Jackson.</figcaption>
+</figure>
+<ol class="steps">
+  <li><p>Press <span class="ui">Start reviewing</span>. The first item opens, your most played first, with a bar at the top
+    (<em>Reviewing releases · 3 of 83</em>).</p></li>
+  <li><p>Compare the matches. Markers set each one against your library: <strong>✓</strong> agrees, <strong>≈</strong> is close,
+    <strong>✗</strong> differs. For releases: the title, the artist, the number of tracks against those you played, and the cover.</p></li>
+  <li><p>Press <span class="ui">Use this</span> under the right one, or <span class="ui">None of these</span>. You can also paste an MBID or a
+    MusicBrainz link by hand. <span class="ui">Skip</span> sends the item to the end of the queue.</p></li>
+  <li><p>The next item opens, until none is left. <span class="ui">Stop reviewing</span> ends it any time.</p></li>
+</ol>
+<p>For a combined credit, each credited artist has its own suggestions and its own field.</p>
+
+<h3 id="same-title">Same title, several artists</h3>
+<p>A compilation scrobbled under each track's artist becomes many releases with one title. Under the matches of such a release, a box
+(ticked) reads <em>Also use it for the N other releases titled …</em>: <span class="ui">Use this</span> then gives the MBID to all of them.</p>
+<p>When the match is credited to Various Artists, a second box, <em>…and merge them into this release, marked as Various Artists</em>, also
+merges them into one compilation. Each of those merges can be <a href="merging.html#undo">undone</a>. Titles too common to say anything,
+such as "Demo", "Live" or "Greatest Hits", never offer these boxes.</p>
+
+<h2 id="rules">How matches are chosen</h2>
+<p>Earlog stores a match by itself only when it is clear. Otherwise the item goes to review.</p>
+<ul>
+  <li><strong>Artists</strong>: exactly one MusicBrainz artist with the same name or alias. When the exact search finds nothing, an approximate
+    one is tried, but its result is taken only if the name is exactly the same.</li>
+  <li><strong>Releases</strong>: exactly one release with the same title and the same artists, where "A &amp; B" equals "B and A". Looser
+    rules ignore case, accents and punctuation, the format words scrobblers add ("7"", "LP", "CD-R"…), and what they put in brackets
+    ("(Deluxe Edition)", "(Remastered 2011)").</li>
+  <li><strong>Several editions of one album</strong>: when every match belongs to the same release group, one is taken (an official edition
+    first, then the one with the closest number of tracks, then the earliest), and the log says why.</li>
+  <li><strong>An MBID in the scrobble</strong> always wins, without any search.</li>
+</ul>
+<p>An artist that you never see, because all its listens are credited to other artists, is left out of the artist jobs.</p>
+
+<h2 id="pictures">Artist pictures</h2>
+<p>In <span class="path">Settings › Metadata › Artists › Pictures</span>, switch on <span class="ui">Artist images</span> and press
+<span class="ui">Save artist image settings</span>. The job then searches Deezer by artist name (only the name is sent) and keeps a picture only
+when the names match exactly, case and accents aside. With several namesakes, the one with the most fans wins.</p>
+<p>Set the pause between two requests and a daily limit there too. After every scrobble, the artist just played gets its picture as well.
+A picture you add by hand is never replaced: see <a href="editing.html#pictures">Artist pictures</a>.</p>
+
+<h2 id="contact">Being a good MusicBrainz client</h2>
+<p>MusicBrainz asks every client to identify itself and to send no more than one request per second. Earlog keeps that pace across all
+its jobs, and pauses for two minutes when MusicBrainz says it is busy. Whoever runs the server should set <code>EARLOG_CONTACT</code> to an
+e-mail or URL: until then, the Metadata tab shows a reminder.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="merging.html"><small>Previous</small>Merging</a>
+        <a class="next" href="settings.html"><small>Next</small>Settings</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html" aria-current="page">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Getting started</div>
+        <h1>Installation</h1>
+<p class="lead">Earlog is plain PHP with a single SQLite database file. Run it in Docker, or put it on any web server
+with PHP. Either way, everything it stores lives in one folder.</p>
+
+<h2 id="docker">With Docker</h2>
+<p>Earlog is published as a ready-made image, <code>ghcr.io/damsmcfly/earlog</code>, for PCs and most servers (amd64) and for ARM
+boards such as a Raspberry Pi or many NAS (arm64). It has Apache, PHP and every extension Earlog needs, and runs the background jobs by
+itself. You only need the project&rsquo;s <code>docker-compose.yml</code>.</p>
+<ol class="steps">
+  <li><p>Put <code>docker-compose.yml</code> in an empty folder, open it and set at least your time zone and a contact for MusicBrainz
+    (see <a href="#docker-settings">the settings below</a>).</p></li>
+  <li><p>In that folder, download the image and start it:</p>
+<pre><code>docker compose up -d</code></pre></li>
+  <li><p>Open <code>http://localhost:4180</code>, or your server's address on port 4180, and <a href="#first-account">create your account</a>.</p></li>
+</ol>
+
+<p><code>:latest</code> in <code>docker-compose.yml</code> is the newest release. To stay on one version, put its number instead, such as
+<code>ghcr.io/damsmcfly/earlog:1.0.0</code>.</p>
+<div class="callout tip"><span class="callout-title">Building the image yourself</span>
+<p>From the project files, replace the <code>image:</code> line of <code>docker-compose.yml</code> with <code>build: .</code>, then run
+<code>docker compose up -d --build</code> in the project folder.</p></div>
+
+<h3 id="docker-settings">Settings in docker-compose.yml</h3>
+<p>They are in the <code>environment:</code> block. After a change, run <code>docker compose up -d</code> again.</p>
+<table>
+  <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>TZ</code></td><td class="wrap">Your time zone, such as <code>Europe/Berlin</code> or <code>America/New_York</code>. It decides what
+      "today" is and where each day of your history starts. Default: <code>UTC</code>.</td></tr>
+    <tr><td><code>EARLOG_CONTACT</code></td><td class="wrap">An e-mail address or URL that MusicBrainz can reach you at. MusicBrainz asks every
+      client for one and is stricter with those that give none.</td></tr>
+    <tr><td><code>EARLOG_REGISTRATION</code></td><td class="wrap"><code>closed</code> (default): only the first account can be created.
+      <code>open</code>: anyone who reaches the site can sign up.</td></tr>
+    <tr><td><code>EARLOG_LOGIN_PATH</code></td><td class="wrap">A sign-in address of your own, such as <code>/my-door</code>. See
+      <a href="administration.html#sign-in-address">Hiding the sign-in page</a>.</td></tr>
+    <tr><td><code>EARLOG_APP_KEY</code></td><td class="wrap">The encryption key of the <a href="scrobblers.html#relay">ListenBrainz relay</a>.</td></tr>
+    <tr><td><code>EARLOG_WORKER_MINUTES</code></td><td class="wrap">How often the MusicBrainz lookups run in the background, in minutes
+      (default <code>15</code>, <code>0</code> = never).</td></tr>
+    <tr><td><code>EARLOG_WORKERS</code></td><td class="wrap"><code>0</code> stops every background job: the relay, the lookups and the
+      daily backups. Default: on.</td></tr>
+    <tr><td><code>EARLOG_BACKUPS</code></td><td class="wrap">How many daily database backups to keep (default <code>7</code>,
+      <code>0</code> = none).</td></tr>
+  </tbody>
+</table>
+<p>Every other setting of the <a href="reference.html#configuration">configuration reference</a> can be added there too. The port is
+the left number of <code>ports:</code>: change <code>"4180:80"</code> to <code>"8080:80"</code> to use port 8080.</p>
+
+<h3 id="docker-folders">The two folders</h3>
+<dl class="terms">
+  <dt><code>./storage</code></dt>
+  <dd>Everything Earlog keeps: the database, covers, artist pictures, sessions, exports and backups. This is the folder to back up.</dd>
+  <dt><code>./import</code></dt>
+  <dd>Where you put export files from other services before <a href="importing.html">importing</a> them.</dd>
+</dl>
+
+<h3 id="docker-commands">Useful commands</h3>
+<pre><code># What the background jobs report
+docker compose logs -f
+
+# Run a command-line script
+docker compose exec -u www-data earlog php scripts/backup.php</code></pre>
+
+<h2 id="web-server">On your own web server</h2>
+<p>You need:</p>
+<ul>
+  <li><strong>PHP 8.1 or newer</strong> with the extensions <code>pdo_sqlite</code>, <code>curl</code>, <code>gd</code> (with JPEG, PNG,
+    GIF and WebP), <code>sodium</code> and <code>mbstring</code>. <code>exif</code> is optional: it only helps with rotated photos.</li>
+  <li>A web server whose document root is the <strong><code>public/</code></strong> folder, and that sends every request that is not a
+    file to <code>public/index.php</code>. With Apache, the <code>.htaccess</code> file in <code>public/</code> does it (enable
+    <code>mod_rewrite</code> and <code>AllowOverride</code>).</li>
+  <li>A <strong><code>storage/</code></strong> folder the PHP process can write to.</li>
+  <li>Outgoing HTTPS access to <code>musicbrainz.org</code>, <code>coverartarchive.org</code> and <code>archive.org</code>, and for
+    artwork suggestions and artist pictures, <code>itunes.apple.com</code> and <code>api.deezer.com</code>.</li>
+  <li>Preferably <strong>PHP-FPM</strong> (or LiteSpeed), as on most shared hosts: Earlog then refreshes its saved pages after
+    sending the answer, so pages stay fast while you scrobble. With Apache's mod_php it still works, but a page is sometimes
+    built while you wait (see <a href="reference.html#speed">Speed</a>).</li>
+</ul>
+<ol class="steps">
+  <li><p>Put the project folder on the server and point the site at <code>public/</code>.</p></li>
+  <li><p>Make <code>storage/</code> writable by PHP. The database and its tables are created on the first visit.</p></li>
+  <li><p>Set PHP's time zone (<code>date.timezone</code> in <code>php.ini</code>) to yours: it decides where each day of your history starts.</p></li>
+  <li><p>Settings such as <code>EARLOG_CONTACT</code> are environment variables. With Apache, add them to the site's configuration
+    (<code>SetEnv EARLOG_CONTACT you@example.com</code>) and restart Apache. On shared hosting, where that is not
+    possible, copy <code>config.example.ini</code> to <code>config.ini</code> in the project folder and set them there, one
+    <code>EARLOG_CONTACT = you@example.com</code> per line. It stays when you update.</p></li>
+  <li><p>Open the site and <a href="#first-account">create your account</a>.</p></li>
+  <li><p>Schedule the <a href="administration.html#background-jobs">background jobs</a> and the <a href="administration.html#backups">nightly backup</a>.</p></li>
+</ol>
+
+<div class="callout warn"><span class="callout-title">When the host serves the whole folder</span>
+<p>Many shared hosts serve the folder you upload, not <code>public/</code>. If yours can't be changed, upload the project with its hidden
+<code>.htaccess</code> files: some FTP clients skip files whose name starts with a dot. The one at the root sends every request to
+<code>public/</code>, and those in <code>storage/</code> and <code>import/</code> refuse all access. Then check that
+<code>https://your-site/storage/earlog.sqlite</code> answers "Forbidden" or "Not found", never a download.</p></div>
+
+<h2 id="first-account">Your first account</h2>
+<p>On a new server, the sign-in page offers <span class="ui">Create an account</span>. Choose a user name (2 to 32 letters, digits,
+dots, dashes or underscores), an e-mail address and a password of at least 10 characters. You can sign in with either the user name
+or the e-mail address.</p>
+<p>As soon as that account exists, registration closes: nobody else can sign up, and the sign-in page stops offering it. To let
+someone you trust create an account, set <code>EARLOG_REGISTRATION=open</code> while they sign up, then remove it again.</p>
+<div class="callout note"><span class="callout-title">One account, shorter addresses</span>
+<p>While a server has a single account and registration is closed, your pages live at the root of the site:
+<code>/top.html</code>, <code>/artist/12-name</code>. With several accounts, each profile has its own prefix, such as
+<code>/u/damien/top.html</code> for the username <code>damien</code>. Links of one form lead to the other.</p></div>
+
+<h2 id="https">HTTPS and reverse proxies</h2>
+<p>To reach Earlog from outside your home, put it behind a reverse proxy that handles HTTPS, such as Caddy, Traefik or nginx.
+When the proxy sends the <code>X-Forwarded-Proto: https</code> header, sign-in cookies are marked secure and Settings shows
+<code>https://</code> addresses. In Docker, the visitor's own address is also read from <code>X-Forwarded-For</code> when the proxy
+is on a private network, so the <a href="administration.html#sign-in-protection">sign-in limits</a> apply to each visitor
+rather than to the proxy.</p>
+
+<h2 id="next">Next steps</h2>
+<ul>
+  <li><a href="scrobblers.html">Connect your scrobblers</a>.</li>
+  <li><a href="importing.html">Import your listening history</a> from another service.</li>
+  <li>Set up <a href="administration.html#backups">backups</a>, especially before your first big import.</li>
+</ul>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="index.html"><small>Previous</small>Introduction</a>
+        <a class="next" href="scrobblers.html"><small>Next</small>Connecting a scrobbler</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

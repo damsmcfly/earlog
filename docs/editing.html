@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editing your library - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html" aria-current="page">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Using Earlog</div>
+        <h1>Editing your library</h1>
+<p class="lead">Scrobblers send names as they find them: misspelled, split in two, with "(Remastered)" at the end. These
+tools put your library in order. Every change belongs to your account only, and the original names stay stored with each listen.</p>
+
+<div class="callout note"><span class="callout-title">Edits are for you, and for the future</span>
+<p>Artists, releases and tracks are shared by every account on a server; your names, artist lists and marks are stored for your account
+alone. They apply to the listens you already have and to every new scrobble of the same item.</p></div>
+
+<h2 id="rename">Renaming</h2>
+<p>On an artist, release or track page, <span class="ui">Edit name</span> changes the name you see everywhere: lists, history, search,
+exports. <span class="ui">Reset to original</span> brings back the name as it was scrobbled.</p>
+<figure class="shot">
+  <a href="assets/img/rename.webp"><img src="assets/img/rename.webp" width="1039" height="640" alt="The Edit release name window on Milo Go to College, with the name corrected to Milo Goes to College." loading="lazy" decoding="async"></a>
+  <figcaption>Edit name on a release page.</figcaption>
+</figure>
+<p>When two items are really the same, with two spellings, don't rename one like the other: <a href="merging.html">merge</a> them, so their
+plays add up.</p>
+
+<h2 id="artists">Who a release or track is by</h2>
+<h3 id="release-artists">Release artists</h3>
+<p><span class="ui">Edit artists</span> on a release page sets the artists the release is credited to in your library: add, remove or
+replace them. The release then appears in each of those artists' discographies. It never changes the artist of the tracks or of your
+listens. <span class="ui">Reset</span> goes back to the original artist.</p>
+<figure class="shot">
+  <a href="assets/img/release-artists.webp"><img src="assets/img/release-artists.webp" width="1039" height="860" alt="The Edit release artists window: the current artist, a search of your library, and a form to add an artist by name and MBID." loading="lazy" decoding="async"></a>
+  <figcaption>Edit artists on a release page.</figcaption>
+</figure>
+<h3 id="track-artists">Track artists</h3>
+<p>From a track page (<span class="ui">Edit artists</span>), or from a release page by ticking tracks and pressing
+<span class="ui">Edit artists of N tracks</span>. With several tracks, you either set exactly these artists or add them to what each track
+already has.</p>
+<p>A track you credit to an artist appears on that artist's page. Its listens still count for the artist they were scrobbled under in
+Top artists and history totals; the artist page shows them as <em>credited plays</em>.</p>
+<h3 id="picking-artists">Picking artists</h3>
+<p>The same window serves both: pick artists from your library, or add one by name, with its MBID if you know it. An artist added with an
+MBID that already exists in the library reuses that artist.</p>
+
+<h2 id="combined">Combined credits ("A &amp; B")</h2>
+<p>Names such as "AK420 &amp; Alcynoos", "A feat. B", "A x B" or "A / B" stay one artist, with a list of <strong>credited artists</strong>
+behind it. Each credited artist gets its own page, where the combination's releases appear under <strong>Credited releases</strong>.</p>
+<ul>
+  <li><strong>To credit a combination by hand</strong>: in <span class="ui">Edit artists</span>, list two or more artists and tick
+    <span class="ui">Save these artists as one credited artist</span>.</li>
+  <li><strong>To fix a split</strong>: on the combined artist's page, <span class="ui">Credited artists</span> lists who is behind the name.
+    Edit it, or use <span class="ui">Split</span> to cut the name at a word or sign. <span class="ui">Look up</span> finds them on MusicBrainz.</li>
+  <li><strong>For one artist with "and" in its name</strong>, such as "Antony and the Johnsons": <span class="ui">Hide</span> says it is one
+    artist, not a combination, and the name is no longer split.</li>
+  <li><strong>For a credited artist that MusicBrainz doesn't list</strong>: <span class="ui">Not on MusicBrainz</span> stops it from being looked
+    up, so a namesake's MBID is never filled in.</li>
+</ul>
+
+<h2 id="same-name">Artists or releases that share a name</h2>
+<p>Two bands can share a name. In Earlog each one is its own artist, with its own page, MBID, releases and tracks.</p>
+<ol class="steps">
+  <li><p>On the artist page, tick the releases or tracks that belong to the other artist.</p></li>
+  <li><p>Press <span class="ui">Move selected...</span> and choose another artist of your library, or a <strong>new artist</strong> with the
+    same name (and its MBID if you have it).</p></li>
+  <li><p>Your listens follow, and later scrobbles of the moved items go to the new artist too.</p></li>
+</ol>
+<p>A new scrobble that carries an artist MBID goes to the artist that has it. One with only the name goes to the artist chosen with
+<span class="ui">Use this artist for new scrobbles named...</span> (the oldest, until you choose).</p>
+<p>Releases work the same way: on a release page, tick tracks and use <span class="ui">Move selected tracks to another release...</span>, and
+<span class="ui">Use this release for new scrobbles of...</span> chooses where title-only scrobbles go.</p>
+
+<h2 id="case">Capitalisation</h2>
+<p>A scrobble whose name is already in your library in another case ("smuv" for "SMUV") joins the existing item and is shown with its
+spelling. One artist is never split by how a player capitalises it. To change the spelling you see, use <span class="ui">Edit name</span>.</p>
+
+<h2 id="no-release">Tracks without a release</h2>
+<p>Some players scrobble tracks with no album. On the artist page they have a panel of their own.</p>
+<ol class="steps">
+  <li><p>Tick one or more tracks and press <span class="ui">Assign to a release...</span>.</p></li>
+  <li><p>Search your releases (the artist's own come first), or paste a MusicBrainz release link or MBID for a release that is not in your
+    library yet: Earlog reads its title and artist from MusicBrainz and creates it.</p></li>
+  <li><p>Confirm. You land on the release page, and later scrobbles of those tracks go to the release too.</p></li>
+</ol>
+
+<h2 id="compilations">Compilations (Various Artists)</h2>
+<p>A compilation scrobbled track by track becomes one release per artist, all with the same title. To make it one release:</p>
+<ol class="steps">
+  <li><p>On one of them, press <span class="ui">Merge</span>, tick the others (<span class="ui">Select all shown</span> helps), and tick
+    <span class="ui">Mark the kept release as Various Artists</span>. See <a href="merging.html#many-releases">Merging many releases</a>.</p></li>
+  <li><p>The release is now listed under "Various Artists". Every track keeps its own artist, and the release page shows a
+    <strong>Compilation artists</strong> card.</p></li>
+</ol>
+<p>A release can also be marked with <span class="ui">Mark as Various Artists</span>, and unmarked with <span class="ui">Not Various Artists</span>.
+Later scrobbles of the compilation join it by themselves.</p>
+<div class="callout tip"><span class="callout-title">Faster: from a MusicBrainz match</span>
+<p>When a match found by the lookups is credited to Various Artists, its review offers to merge every release with that title in one go.
+See <a href="metadata.html#same-title">Same title, several artists</a>.</p></div>
+
+<h2 id="artwork">Covers</h2>
+<p>Covers come from the Cover Art Archive once a release has an MBID. To set one yourself, <span class="ui">Add artwork</span> or
+<span class="ui">Edit artwork</span> on the release page accepts:</p>
+<ul>
+  <li>a file, dropped or browsed, or an image pasted from the clipboard;</li>
+  <li>an image URL;</li>
+  <li>suggestions from the Cover Art Archive (this release, its release group, other editions), iTunes and Deezer.</li>
+</ul>
+<p>Images are resized to at most 1500 × 1500 px, never cropped. A cover you add is shared by all accounts and wins over the MusicBrainz
+cover; remove it to bring that one back. The window also links to the release's <em>Add cover art</em> page on MusicBrainz, so you can
+share it there.</p>
+
+<h2 id="pictures">Artist pictures</h2>
+<p>On an artist page, <span class="ui">Picture</span> opens the artist&rsquo;s gallery: the picture found on Deezer and every picture added
+by hand, shared by every account on the server.</p>
+<figure class="shot">
+  <a href="assets/img/artist-picture.webp"><img src="assets/img/artist-picture.webp" width="1039" height="860" alt="The Artist pictures window for SMUV: four uploaded pictures, one marked Shown, then the upload area and the web address field." loading="lazy" decoding="async"></a>
+  <figcaption>The pictures of an artist.</figcaption>
+</figure>
+<ul>
+  <li><strong>Add a picture</strong> as for covers: upload, paste, drop, a URL, or a Deezer suggestion. It belongs to that one artist (not its
+    namesakes), is never replaced by the automatic pictures, shows even when they are off, and becomes your pick.</li>
+  <li><strong>Pick the one your profile shows</strong> with <span class="ui">Use this</span>; <span class="ui">Unpick</span> goes back to the
+    default. Without a pick, the picture picked by most accounts shows (on a tie, the newest one added by hand).</li>
+  <li><strong>Remove</strong> a picture you added (a picture added by an account that no longer exists can be removed by anyone). Removing
+    the Deezer picture stops it from being fetched again.</li>
+</ul>
+<p>Pictures can also be found automatically on Deezer: see <a href="metadata.html#pictures">Artist pictures</a>.</p>
+
+<h2 id="mbid">MusicBrainz IDs</h2>
+<p>An artist or release usually gets its MBID from the <a href="metadata.html">automatic lookups</a>. To set it yourself,
+<span class="ui">Edit MBID</span> takes the MBID or a MusicBrainz link.</p>
+<ul>
+  <li>An artist MBID that another artist already has is refused, with a link to that artist: they are the same artist, so
+    <a href="merging.html">merge</a> them instead.</li>
+  <li><span class="ui">Delete MBID</span> removes a wrong one for good: neither scrobbles nor lookups put it back.</li>
+  <li>MBIDs, like covers, are shared by every account on the server.</li>
+</ul>
+
+<h3 id="release-editions">Picking another edition</h3>
+<p>An album usually has many editions: countries, labels, formats, reissues. When a release came in as an edition you don&rsquo;t want
+(a bootleg, a Japanese reissue with bonus tracks, the wrong cover), <span class="ui">Editions</span> on its page lists every edition of the
+album on MusicBrainz, with its cover, date, country, format, labels, catalog number and number of tracks.</p>
+<ul>
+  <li>The current edition is first and marked <strong>Current</strong>. Then come the editions with as many tracks, official ones first,
+    then the same format, then the earliest; the others follow.</li>
+  <li>Type in the filter to narrow the list: a label, a country code, a format, a year (<em>wea 1992</em>). Every word must match.</li>
+  <li>Pick one and press <span class="ui">Use this edition</span>: it is the same as giving its MBID to <span class="ui">Edit MBID</span>.</li>
+</ul>
+<figure class="shot">
+  <a href="assets/img/release-editions.webp"><img src="assets/img/release-editions.webp" width="1039" height="1000" alt="The Editions window of No Control by Bad Religion: the current edition, the 1989 US CD on Epitaph, marked Current, then the seven other editions with 15 tracks, each with its cover, date, country, format, label and catalog number; the 1989 US 12-inch vinyl is selected." loading="lazy" decoding="async"></a>
+  <figcaption>The editions of <em>No Control</em>, with the original vinyl picked.</figcaption>
+</figure>
+
+<h3 id="editions">Moving a label&rsquo;s releases to another label</h3>
+<p>The same album often comes out on several labels: a European branch, a licensee, a reissue label. When your releases came in as the
+edition of one label and you would rather have the original label&rsquo;s, <span class="ui">Editions</span> on the label page switches
+them all at once.</p>
+<ol class="steps">
+  <li><p>On the page of the label to move away from, press <span class="ui">Editions</span> and pick the label to move to.</p></li>
+  <li><p>Each release is looked up on MusicBrainz, one after the other (about a second each). For every one, the window shows the edition
+    it has now and the edition of the same album on the other label with as many tracks: official editions first, then the same format,
+    then the earliest. When there is none, it says why (no edition on that label, or not with the same number of tracks).</p></li>
+  <li><p>Untick the ones to keep as they are, and press <span class="ui">Switch</span>.</p></li>
+</ol>
+<p>Each release switched gets the MBID of the edition shown, as with <span class="ui">Edit MBID</span>: its cover, date and labels then come
+from that edition, for every account on the server. Your listens do not change.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="browsing.html"><small>Previous</small>Browsing your music</a>
+        <a class="next" href="merging.html"><small>Next</small>Merging</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

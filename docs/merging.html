@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merging and undoing - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html" aria-current="page">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Using Earlog</div>
+        <h1>Merging and undoing</h1>
+<p class="lead">One album scrobbled under three spellings, an artist with and without "The", a compilation split across ten
+artists, a label and its European branch: merging joins them into one item, with all their plays. Every merge can be undone.</p>
+
+<h2 id="how">Merging two items</h2>
+<ol class="steps">
+  <li><p>Open the page of the artist, release or track you want to keep, and press <span class="ui">Merge</span>.</p></li>
+  <li><p>The window lists close matches from your library, with their covers. Search for another one if it is not listed: every word you
+    type must appear in the name.</p></li>
+  <li><p>Choose the item to merge. The window says which one is kept and which one goes into it. To keep the other one instead, press
+    <span class="ui">Reverse merge order</span>.</p></li>
+  <li><p>Confirm.</p></li>
+</ol>
+<figure class="shot">
+  <a href="assets/img/merge.webp"><img src="assets/img/merge.webp" width="1039" height="1000" alt="The Merge release window on Näen Punaista: its two misspellings, Näen Punaisa and Näen Punalsa, listed as close matches and ticked, then what is kept and what is merged into it." loading="lazy" decoding="async"></a>
+  <figcaption>Merging the two misspellings of Näen Punaista into it.</figcaption>
+</figure>
+
+<h2 id="what-moves">What a merge does</h2>
+<table>
+  <thead><tr><th>Merging</th><th>Moves into the kept item</th></tr></thead>
+  <tbody>
+    <tr><td>Artists</td><td>Releases, tracks and listens</td></tr>
+    <tr><td>Releases</td><td>Tracks and listens</td></tr>
+    <tr><td>Tracks</td><td>Listens</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>It is remembered.</strong> A merge is a rule: later scrobbles of the merged item go to the kept one by themselves, so it
+    never comes back. <a href="importing.html">Imports</a> follow the same rules.</li>
+  <li><strong>It is yours.</strong> Only your library changes; other accounts on the server keep their own items.</li>
+  <li><strong>Old links still work.</strong> The page of a merged item leads to the kept one, which says what was merged into it, with a
+    link to undo it.</li>
+</ul>
+<div class="callout tip"><span class="callout-title">Merge, rename or move?</span>
+<p><strong>Merge</strong> when two items are the same thing under two names. <a href="editing.html#rename">Rename</a> when one item has a
+name you don't like. <a href="editing.html#same-name">Move</a> when one item is really two different things with the same name.</p></div>
+
+<h2 id="many-releases">Merging many releases at once</h2>
+<p>In the merge window of a release, every candidate has a box, and <span class="ui">Select all shown</span> ticks them all. They are merged
+into the release you are on in one operation, with one confirmation: either everything is merged, or nothing.</p>
+<p>For a compilation, also tick <span class="ui">Mark the kept release as Various Artists</span>: the release is then listed under "Various
+Artists" and each track keeps its own artist. See <a href="editing.html#compilations">Compilations</a>.</p>
+
+<h2 id="labels">Merging labels</h2>
+<p>Two labels that are really one, like a label and its European branch, can be merged from a label page with
+<span class="ui">Merge</span>, in the same window. No listen moves: the releases of the merged label are listed under the kept one in
+My Library, on label pages and on release pages, and a release that names both shows the kept one once. Releases that come in later with
+the merged label go to the kept one too.</p>
+<p>Labels come from MusicBrainz and are shared by every account: merging only changes what <em>your</em> lists show. To move a release to
+another label for real, give it the MusicBrainz ID of an edition released on that label: <a href="editing.html#editions">Editions</a> does it for
+all the releases of a label at once.</p>
+
+<h2 id="list">Seeing your merges</h2>
+<p><span class="path">Settings › Merges</span> lists everything you have merged, newest first, with a filter by name. Artist and label merges have one
+line each; release and track merges are grouped under the item they went into (a compilation can have dozens). Various Artists releases carry
+a <strong>VA</strong> badge.</p>
+<figure class="shot">
+  <a href="assets/img/settings-merges.webp"><img src="assets/img/settings-merges.webp" width="1039" height="760" alt="Settings › Merges: a filter, then artist merges, each with its date and an Undo button." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Merges.</figcaption>
+</figure>
+<p>The page of a kept item also lists, under its title, what was merged into it (<em>Merged into this: … Undo</em>). A Various Artists release
+only says how many, and links to its group in Settings.</p>
+
+<h2 id="undo">Undoing a merge</h2>
+<ol class="steps">
+  <li><p>Press <span class="ui">Undo…</span> next to the merge, in Settings › Merges or on the kept item's page.</p></li>
+  <li><p>A page says what undoing will change, before anything is done: how many listens go back and where, which rules are removed, and
+    which items left without use are removed.</p></li>
+  <li><p>Press <span class="ui">Undo merge</span>.</p></li>
+</ol>
+<p>Every listen keeps the names it was scrobbled with, so undoing sends them where a new scrobble would go: those scrobbled as the merged item
+go back to it, and the kept item keeps its own. Undoing an artist merge also brings back the releases and tracks it moved, and undoing a
+release merge brings back its tracks. Undoing a label merge lists the merged label's releases under it again.</p>
+<p>Undoing also puts back what the merge changed along the way: an MBID copied to the kept item, artist lists made by hand, the Various Artists mark,
+and earlier merges it redirected.</p>
+<div class="callout note"><span class="callout-title">When listens can't be told apart</span>
+<p>If the two items were scrobbled with exactly the same names, there is no way to tell their listens apart: they all stay on the kept
+item. Undoing still separates the two items, so links and new scrobbles of the merged one go to it again.</p></div>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="editing.html"><small>Previous</small>Editing your library</a>
+        <a class="next" href="metadata.html"><small>Next</small>MusicBrainz and covers</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

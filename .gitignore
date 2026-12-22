@@ -1,0 +1,12 @@
+# Everything the server writes: database, covers, artist pictures, sessions, exports, backups, caches, locks.
+/storage/*
+!/storage/.gitkeep
+!/storage/.htaccess
+# Export files waiting to be imported (XAMPP-style install, and the Docker volume).
+/import/*
+!/import/.gitkeep
+!/import/.htaccess
+/.env
+/vendor/
+# Server settings (see config.example.ini).
+/config.ini

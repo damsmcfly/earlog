@@ -1,0 +1,12 @@
+# For servers whose web root is this folder instead of public/ (a common shared-hosting setup).
+# Every request goes to public/, so the application code, the database in storage/ and the import folder can never be
+# downloaded. Pointing the web root at public/ in the hosting panel is better still: then this file is not used.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing here may be served.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

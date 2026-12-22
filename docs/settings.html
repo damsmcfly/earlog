@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html" aria-current="page">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Using Earlog</div>
+        <h1>Settings</h1>
+<p class="lead">Settings, in the <span class="ui">Account</span> section of the menu, holds everything about your account in six tabs.
+Only you see them. The open tab stays in the address, so <code>/settings#data</code> opens the Data tab.</p>
+
+<h2 id="account">Account</h2>
+<dl class="terms">
+  <dt>Profile</dt>
+  <dd>The link to your profile, and the <span class="ui">Public profile</span> switch: on, anyone with the link can browse your listens,
+    library and timeline; off, only you can. See <a href="browsing.html#visibility">Public or private</a>.</dd>
+  <dt>Account</dt>
+  <dd>Your user name and e-mail address; you can sign in with either. Any change asks for your current password. After a change of user name,
+    your API token keeps working and links with the old name lead to the new one.</dd>
+  <dt>Password</dt>
+  <dd>At least 10 characters, typed twice. If you lose it, whoever runs the server can
+    <a href="administration.html#reset-password">set a new one</a>: there is no reset by e-mail.</dd>
+</dl>
+<figure class="shot">
+  <a href="assets/img/settings-account.webp"><img src="assets/img/settings-account.webp" width="1039" height="900" alt="Settings › Account: the profile link, the Public profile switch, the username and the email." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Account.</figcaption>
+</figure>
+
+<h2 id="theme">Theme</h2>
+<p>Every colour and corner of your pages, as you and your visitors see them.</p>
+<ul>
+  <li>The <span class="ui">Theme</span> menu fills in every colour from one of twenty ready-made themes, dark (Midnight, Forest, Amethyst,
+    Ember, Ocean, Gruvbox Dark, and six Monokai Pro variants) or light (Paper, Sky, Mint, Lavender, Sand, Gruvbox Light, Monokai Pro Light and
+    Sun), or from the original palette.</li>
+  <li>Below it, one row per colour, grouped (surfaces, text, accent, notices, jobs and badges, corners), each with a note on what it paints. A dot
+    marks a colour you changed from the chosen theme; ↺ puts it back.</li>
+  <li>The page shows your changes as you make them. Nothing is kept until <span class="ui">Save theme</span>.
+    <span class="ui">Reset all to default</span> goes back to the original look.</li>
+</ul>
+
+<h2 id="scrobbling">Scrobbling</h2>
+<dl class="terms">
+  <dt>Connect a scrobbler</dt>
+  <dd>The <strong>Server URL</strong>, the <strong>API endpoint</strong> and the form of the <strong>Authorization</strong> header, each with a
+    <span class="ui">Copy</span> button. <span class="ui">Regenerate API token</span> gives you a new token, shown once; the old one stops working.
+    See <a href="scrobblers.html">Connecting a scrobbler</a>.</dd>
+  <dt>ListenBrainz relay</dt>
+  <dd>Sends a copy of every new listen to your ListenBrainz profile. Paste your <strong>ListenBrainz user token</strong>, switch on
+    <span class="ui">Relay to ListenBrainz</span> and <span class="ui">Save relay settings</span>. Leave the token field empty to keep the saved
+    one. See <a href="scrobblers.html#relay">Forwarding to ListenBrainz</a>.</dd>
+</dl>
+
+<h2 id="metadata">Metadata</h2>
+<p>The state of the automatic lookups that follow each scrobble, then the <strong>Releases</strong> and <strong>Artists</strong> sections
+with one tab per job, the review queues and the artist picture settings. Each tab has its own address, such as
+<code>/settings#metadata-artists-review</code>. Everything is explained in <a href="metadata.html">MusicBrainz and covers</a>.</p>
+
+<h2 id="merges">Merges</h2>
+<p>Everything you merged, newest first, with a filter and an <span class="ui">Undo…</span> button for each. See
+<a href="merging.html#undo">Undoing a merge</a>.</p>
+
+<h2 id="data">Data</h2>
+<dl class="terms">
+  <dt>Import</dt>
+  <dd>The files in the server's <code>import</code> folder, the source to read, and the <span class="ui">Check</span> and
+    <span class="ui">Import</span> buttons. See <a href="importing.html">Importing your history</a>.</dd>
+  <dt>Export</dt>
+  <dd><span class="ui">Export for another platform</span> and <span class="ui">Export for another Earlog</span>, then
+    <span class="ui">Download</span>. See <a href="exporting.html">Exporting and moving</a>.</dd>
+  <dt>Danger zone</dt>
+  <dd><span class="ui">Delete all scrobbles</span>: type <code>DELETE</code> to confirm. It removes every listen of your account with your
+    renames, merges, artist lists and choices, and cannot be undone. Export first if you may want them back.</dd>
+</dl>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="metadata.html"><small>Previous</small>MusicBrainz and covers</a>
+        <a class="next" href="importing.html"><small>Next</small>Importing your history</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

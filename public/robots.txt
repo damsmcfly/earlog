@@ -1,0 +1,3 @@
+# Earlog: profiles are for people with the link, not for search engines (and the timeline pages are costly to build).
+User-agent: *
+Disallow: /

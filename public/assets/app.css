@@ -1,0 +1,2412 @@
+/*@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Oswald:wght@200..700&display=swap');
+
+:root {
+    color-scheme: dark;
+    --bg: #202020;
+    --side: #161616;
+    --panel: #292929;
+    --line: #363636;
+    --text: #dcdcdc;
+    --muted: #8b8b8b;
+    --accent: #AB3A3A;
+    --accent-light: #8f2323;
+    --accent-bg: #262626;
+    --on-accent: var(--text);   /* text on primary buttons */
+    --green: #80c6a0;
+    --radius: 0px;
+    --radius: 6px;
+    --radius-button: 6px;
+    --radius-small: 2px;   /* bars, pixel squares, swatches: small items that would look like pills or dots with more */
+    --text-strong: #f2f2f2;
+    --text-soft: #b9b9b9;
+    --white: #fff;
+    --raised: #303030;
+    --hover: #3a3a3a;
+    --input-bg: var(--side);     /* text fields and dropdowns */
+    --control-bg: var(--side);   /* buttons, button groups, tabs */
+    --input-text: var(--text);
+    --control-text: var(--text);
+    --inset-bg: var(--side);     /* cover placeholders, tooltips, MBID chips, month labels, warning notices */
+    --inset-text: var(--text);
+    --focus: var(--muted);
+    --tint: rgba(255,255,255,.05);
+    --tint-strong: rgba(255,255,255,.08);
+    --row-alt: rgba(255,255,255,.025);   /* every other row of the tables */
+    --accent-tint: rgba(171,58,58,.12);
+    --shadow: rgba(0,0,0,.5);
+    --backdrop: rgba(0,0,0,.65);
+    --green-bg: #20332a;
+    --green-line: #3c634e;
+    --green-text: #b2dfc1;
+    --red-bg: #352222;
+    --red-line: #684040;
+    --red-text: #f0b5b5;
+    --danger: #b3261e;
+    --danger-hover: #8f1d17;
+    --danger-text: #e46962;
+    --ok: #30a46c;
+    --warn: #b27b00;
+    --warn-bg: rgba(229,160,0,.15);
+    --error: #e5484d;
+    --milestone: #f1c40f;
+    --eya: #3fb950;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font:
+        14px 'Inter', system-ui,
+        -apple-system,
+        sans-serif;
+    line-height: 1.5;
+}
+html { scrollbar-gutter: stable; }   /* pages with and without a scrollbar have the same width: nothing moves sideways between them */
+a {
+    color: inherit;
+    text-decoration: none;
+}
+button,
+input {
+    font: inherit;
+}
+.shell {
+    min-height: 100vh;
+}
+.sidebar {
+    width: 242px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+    padding: 27px 17px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 5;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+    padding: 0 10px 38px;
+}
+.brand-mark {
+    width: 31px;
+    height: 31px;
+    border-radius:var(--radius-button);
+    background: var(--accent);
+    color: var(--accent-bg);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+.brand-light {
+    color: var(--muted);
+    font-weight: 500;
+}
+.nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    color: var(--muted);
+    padding: 0 12px 10px;
+}
+.sidebar nav {
+    display: grid;
+    gap: 4px;
+}
+.sidebar nav a {
+    height: 40px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: 500;
+}
+.sidebar nav a span {
+    width: 17px;
+    text-align: center;
+    font-size: 17px;
+    color: var(--muted);
+}
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: var(--bg);
+    color: var(--text-strong);
+}
+.sidebar nav a.active span {
+    color: var(--accent);
+}
+.nav-bottom-label {
+    margin-top: 34px;
+}
+.sidebar-foot {
+    margin-top: auto;   /* the user block and the version always sit at the bottom of the sidebar */
+}
+.signin-link {   /* visitors: the Sign in block uses the user block's layout (.sidebar-user), with a drawn avatar */
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+.signin-link:hover {
+    color: var(--text-strong);
+    text-decoration: underline;
+}
+.avatar-icon {
+    display: block;
+}
+.sidebar-user {
+    border-top: 1px solid var(--line);
+    padding: 17px 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.avatar {
+    width: 34px;
+    height: 34px;
+    background: var(--raised);
+    color: var(--text);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+.user-meta {
+    min-width: 0;
+    display: grid;
+    flex: 1;
+}
+.user-meta strong {
+    font-size: 12px;
+}
+.user-meta small {
+    font-size: 10px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.logout {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+}
+.main {
+    margin-left: 242px;
+    min-height: 100vh;
+}
+.topbar {
+    height: 65px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 max(20px, calc((100% - 1280px) / 2 + 20px));   /* lined up with .content: centred at 1280px, 20px inside */
+    color: var(--muted);
+    font-size: 12px;
+}
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+}
+.mobile-brand {
+    display: none;
+}
+.content {
+    max-width: 1280px;
+    margin: 0 auto;
+    /*padding: 40px 42px 60px;*/
+    padding: 20px;
+}
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 27px;
+}
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 7px;
+}
+.page-heading h1,
+.auth-card h1 {
+    font-size: 27px;
+    letter-spacing: -0.8px;
+    margin: 0;
+    font-weight: 500;
+    font-family: 'Oswald';
+    text-transform: uppercase;
+}
+.muted {
+    color: var(--muted);
+    margin: 0;
+    font-size: 13px;
+}
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-button);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    color: var(--control-text);
+}
+.button:hover {
+    border-color: var(--muted);
+    background: var(--control-bg);
+}
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+.button.primary:hover {
+    background: var(--accent-light);
+}
+.button.subtle {
+    background: var(--control-bg);
+}
+.button.full {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+}
+.button.small {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: normal;
+}
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.stat-card,
+.panel,
+.playing-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.stat-card {
+    padding: 12px 15px;
+    display: grid;
+    gap: 4px;
+    font-family: 'Oswald';
+    text-transform: uppercase;
+    font-weight: 400;
+}
+.stat-card > span {
+    font-size: 16px;
+    color: var(--muted);
+}
+.stat-card strong {
+    font-size: 36px;
+    letter-spacing: -0.8px;
+    font-weight: 650;
+}
+.stat-card small {
+    font-size: 14px;
+    color: var(--muted);
+}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+    gap: 17px;
+}
+.panel {
+    padding: 20px;
+    margin-bottom: 17px;
+}
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.panel-heading h2 {
+    margin: 0 0 3px;
+    font-family: 'Oswald';
+    text-transform: uppercase;
+    font-weight: 400;
+    font-size: 22px;
+}
+.panel-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+}
+.panel-heading > a {
+    font-size: 11px;
+    color: var(--accent);
+}
+.track-list {
+    display: grid;
+}
+.track-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+}
+.track-art {
+    width: 38px;
+    height: 38px;
+    background: var(--raised);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    overflow: hidden;
+}
+.track-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.track-info {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+}
+.track-info strong {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-info span {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.track-row time {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+.rank-list {
+    display: grid;
+}
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+.rank-number {
+    width: 20px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.rank-row strong {
+    flex: 1;
+}
+.rank-row > span:last-child {
+    font-size: 12px;
+    color: var(--muted);
+}
+.empty-state {
+    text-align: center;
+    padding: 35px 20px;
+}
+.empty-icon {
+    width: 45px;
+    height: 45px;
+    margin: 0 auto 12px;
+    border-radius:var(--radius);
+    background: var(--raised);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+.empty-state strong {
+    font-size: 13px;
+}
+.empty-state p {
+    font-size: 11px;
+    color: var(--muted);
+    max-width: 310px;
+    margin: 6px auto 16px;
+}
+.empty-small {
+    padding: 18px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+.playing-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 17px;
+    margin-bottom: 16px;
+}
+.playing-icon {
+    width: 60px;
+    height: 60px;
+    border-radius:var(--radius);
+    background: var(--accent-bg);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+.playing-card > div:nth-child(2) {
+    display: grid;
+    flex: 1;
+}
+.playing-card strong {
+    font-size: 16px;
+}
+.playing-card span:not(.live-pill) {
+    font-size: 12px;
+    color: var(--muted);
+}
+.live-pill {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--green);
+    border: 1px solid var(--green-line);
+    border-radius: var(--radius-button);
+    padding: 3px 8px;
+}
+.search-form {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 17px;
+}
+.search-form input,
+.auth-card input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--line);
+    border-radius:var(--radius);
+    padding: 10px 12px;
+    color: var(--input-text);
+    outline: none;
+}
+.search-form input:focus,
+.auth-card input:focus {
+    border-color: var(--focus);
+}
+.clear-link {
+    font-size: 12px;
+    color: var(--muted);
+    align-self: center;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+th {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+}
+td {
+    font-size: 14px;
+    color: var(--text);
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--line);
+}
+td strong {
+    display: block;
+    color: var(--text);
+    font-size: 16px;
+}
+.table-sub {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    /*margin-top: 2px;*/
+}
+.date-cell {
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 17px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.pagination > div {
+    display: flex;
+    gap: 7px;
+}
+.settings-panel {
+    max-width: 950px;
+}
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+}
+.settings-row span {
+    color: var(--muted);
+}
+.settings-row strong {
+    font-weight: 500;
+}
+.token-warning {
+    background: var(--green-bg);
+    border: 1px solid var(--green-line);
+    border-radius:var(--radius);
+    padding: 14px;
+    margin-bottom: 15px;
+}
+.token-warning strong {
+    font-size: 12px;
+    color: var(--green-text);
+}
+.token-warning p {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 3px 0 12px;
+}
+.token-warning code {
+    display: block;
+    overflow-wrap: anywhere;
+    background: var(--inset-bg);
+    padding: 10px;
+    border-radius:var(--radius-button);
+    color: var(--inset-text);
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+.small-text {
+    font-size: 11px;
+    margin: 0 0 14px;
+}
+.setup-box {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    padding-top: 17px;
+}
+.setup-box > strong {
+    font-size: 12px;
+}
+.setup-box dl {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 9px;
+    font-size: 11px;
+}
+.setup-box dt {
+    color: var(--muted);
+}
+.setup-box dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.notice {
+    padding: 11px 14px;
+    border-radius:var(--radius);
+    margin-bottom: 17px;
+    font-size: 12px;
+}
+.notice.error {
+    background: var(--red-bg);
+    border: 1px solid var(--red-line);
+    color: var(--red-text);
+}
+.notice.success {
+    background: var(--green-bg);
+    border: 1px solid var(--green-line);
+    color: var(--green-text);
+}
+.notice a{color:inherit;text-decoration:underline;font-weight:600}   /* links inside a notice keep its colour, underlined */
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 25px;
+}
+.auth-card {
+    width: min(100%, 410px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius:var(--radius);
+    padding: 34px;
+}
+.auth-brand {
+    padding: 0 0 30px;
+}
+.auth-card h1 {
+    font-size: 24px;
+}
+.auth-card > .muted {
+    margin-bottom: 24px;
+}
+.auth-card form {
+    display: grid;
+    gap: 15px;
+}
+.auth-card label {
+    display: grid;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text-soft);
+}
+.auth-card input {
+    padding: 11px;
+}
+.auth-switch {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin: 22px 0 0;
+}
+.auth-switch a {
+    color: var(--accent);
+    font-weight: 600;
+}
+.mobile-brand {
+    font-weight: 700;
+}
+@media (max-width: 900px) {
+    .sidebar {
+        width: 205px;
+    }
+    .main {
+        margin-left: 205px;
+    }
+    .content {
+        padding: 30px 25px;
+    }
+    .topbar {
+        padding: 0 25px;
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stat-grid > :first-child {   /* total listens across, the four kinds two by two under it */
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 620px) {
+    /* the sidebar becomes a drawer, opened by the menu button of the top bar (app.js). Its own layer, and no scroll lock on the
+       page (that made the browser lay out the whole page again, a second or two on long pages): the backdrop takes the touches,
+       and scrolling inside the drawer stops at its ends. */
+    .sidebar {
+        width: min(280px, 85vw);
+        z-index: 50;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform .2s ease, visibility 0s linear .2s;
+        will-change: transform;
+        overscroll-behavior: contain;
+        box-shadow: 8px 0 30px var(--shadow);
+    }
+    .sidebar.is-open {
+        transform: none;
+        visibility: visible;
+        transition: transform .2s ease;
+    }
+    .brand {
+        padding: 0 10px 26px;
+    }
+    .nav-close,
+    .nav-toggle {
+        display: grid;
+    }
+    .nav-backdrop:not([hidden]) {
+        display: block;
+    }
+    .main {
+        margin-left: 0;
+    }
+    .topbar {
+        height: 43px;
+        padding: 0 5px;
+        justify-content: space-between;
+    }
+    .mobile-brand {
+        display: block;
+    }
+    .content {
+        padding: 25px 5px 40px;
+    }
+    .page-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .page-heading h1 {
+        font-size: 23px;
+    }
+    .stat-grid {
+        gap: 9px;
+    }
+    .stat-card {
+        padding: 13px;
+    }
+    .stat-card strong {
+        font-size: 22px;
+    }
+    .dashboard-grid {
+        gap: 0;
+    }
+    .panel {
+        padding: 5px;
+    }
+    .track-row time {
+        font-size: 9px;
+    }
+    .auth-card {
+        padding: 25px 21px;
+    }
+    .settings-row {
+        gap: 15px;
+    }
+    .setup-box dl {
+        grid-template-columns: 100px 1fr;
+    }
+    .search-form {
+        flex-wrap: wrap;
+    }
+    .search-form input {
+        flex-basis: 100%;
+    }
+}
+.version-pill {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: var(--radius-button);
+    background: var(--tint-strong);
+    color: var(--muted);
+}
+
+.mbid{
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    padding:3px 5px;
+    background-color: var(--panel);
+}
+.mbid:hover{
+    background-color: var(--inset-bg);
+    text-decoration: underline;
+}
+/* Artwork thumbnails in tables and lists */
+.table-art{object-fit:cover}
+.table-art-fallback{display:inline-block;width:34px;height:34px;line-height:34px;background:var(--raised);text-align:center;color:var(--muted)}
+.table-art-fallback-large{width:42px;height:42px;line-height:42px}
+.playing-art{width:100%;height:100%;object-fit:cover}
+
+/* Artist and album page headers */
+.entity-header{display:flex;align-items:center;gap:16px}
+.entity-cover{width:72px;height:72px;background:var(--inset-bg);overflow:hidden;flex-shrink:0}
+.entity-cover-img{width:100%;height:100%;object-fit:cover}
+.entity-cover-fallback{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:24px;border:1px solid var(--line);}
+.entity-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline-form{display:inline}
+.mbid-input{width:100%;background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-button);padding:10px 12px;color:var(--input-text);outline:none}
+.mbid-input:focus{border-color:var(--text)}
+
+
+
+
+
+/* Settings page */
+.relay-toggle{justify-content:flex-start;gap:12px}
+.settings-secondary-form{margin-top:8px}
+
+/* Batched metadata / artist workers (settings page) */
+.batch-panel [hidden]{display:none!important}
+.batch-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.batch-status{margin-top:8px}
+.batch-progress{width:100%;margin-top:6px}
+.batch-log{margin-top:8px;max-height:320px;overflow:auto;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.batch-line{margin:0}
+.batch-time{opacity:.6}
+.batch-ok .batch-time{color:var(--ok);opacity:1}
+.batch-warn{color:var(--warn)}
+.batch-error{color:var(--error)}
+.batch-log-note{margin:0 0 6px;padding:4px 6px;border-radius:var(--radius-button);background:var(--warn-bg)}
+
+/* Merge modal (artist, album and track pages) */
+.merge-modal{width:min(92vw,480px);padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--radius)}
+.merge-modal::backdrop{background:var(--backdrop)}
+.merge-title{font-size:16px;margin:0 0 6px}
+.merge-form{display:grid;gap:12px}
+.merge-search{width:100%;background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-button);padding:10px 12px;color:var(--input-text);outline:none}
+.merge-search:focus{border-color:var(--focus)}
+.merge-results{list-style:none;margin:0;padding:0;height:317px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius)}   /* five rows: the modal does not jump while results load */
+.merge-result{display:flex;align-items:center;gap:12px;min-height:63px;padding:9px 12px;cursor:pointer;border-top:1px solid var(--line)}
+.merge-result-art{width:44px;height:44px;flex-shrink:0;object-fit:cover}
+.merge-result-art-fallback{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;background:var(--raised);color:var(--muted);font-size:18px}
+.merge-result-text{display:grid;min-width:0}
+.merge-result:first-child{border-top:0}
+.merge-result:hover,.merge-result:focus{background:var(--hover);outline:none}
+.merge-result.selected,.merge-result.selected:hover,.merge-result.selected:focus{background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent)}
+.merge-result strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}   /* long titles wrap: "…Anthology 1927-1952, Pt. I" and "Pt. II" must be told apart */
+.merge-result-text span{font-size:10px;color:var(--muted)}
+.merge-empty,.merge-error{padding:12px;font-size:11px;color:var(--muted)}
+.merge-error{color:var(--red-text)}
+.merge-reverse{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.merge-summary{background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--input-text)}
+.merge-summary p{margin:0}
+.merge-summary p+p{margin-top:4px}
+.merge-warning{margin:0}
+.merge-actions{display:flex;gap:8px;justify-content:flex-end}
+.merge-actions .button:disabled{opacity:.5;cursor:not-allowed}
+/* "Editions…" window of a label page (partials/editions-modal.php): wider, its rows say which edition each release goes to */
+.editions-modal{width:min(94vw,680px)}
+.editions-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:13px}
+.editions-list{height:auto;max-height:min(52vh,460px)}
+.edition-row{cursor:default}
+.edition-row.edition-found{cursor:pointer}
+.edition-row .merge-check{flex-shrink:0}
+.edition-row a{color:inherit}
+.edition-status a{text-decoration:underline;text-underline-offset:2px}
+.merge-result-text .edition-status{color:var(--input-text)}
+.merge-result-text .edition-note{font-style:italic}
+.edition-none{opacity:.6}
+.edition-other{opacity:.7}
+.edition-row[hidden],.editions-sep[hidden]{display:none}
+.edition-art{position:relative;overflow:hidden}
+.edition-art img{position:absolute;inset:0;opacity:0}
+.edition-art img.is-loaded{opacity:1}
+.edition-current{cursor:default;box-shadow:inset 3px 0 0 var(--muted)}
+.merge-result-text .edition-badge{margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;vertical-align:1px}   /* beats .merge-result-text span (muted) */
+.editions-sep{padding:8px 12px 6px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);background:var(--raised)}
+.merge-result-text span a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* MusicBrainz artist candidates (artist page) */
+.candidate-list{list-style:none;margin:0;padding:0}
+.candidate{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.candidate-main{display:grid;min-width:0}
+.candidate-main strong{font-size:12px}
+.candidate-main a{color:var(--accent)}
+.candidate-meta{font-size:10px;color:var(--muted)}
+
+/* Now playing card is shown/hidden live */
+.playing-card[hidden]{display:none}
+
+/* Add / Edit artwork modal (album page) */
+.artwork-modal{width:min(94vw,760px);max-height:92vh;padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
+.artwork-modal::backdrop{background:var(--backdrop)}
+.artwork-modal [hidden]{display:none!important}
+.artwork-form{display:grid;gap:14px}
+.artwork-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.artwork-title{font-size:16px;margin:0}
+.artwork-section h3{font-size:10px;letter-spacing:1px;color:var(--muted);margin:0 0 8px;text-transform:uppercase}
+.artwork-current{display:flex;gap:14px;align-items:center}
+.artwork-current-image{width:84px;height:84px;flex-shrink:0;display:grid;place-items:center;background:var(--raised);overflow:hidden}
+.artwork-current-image img{width:100%;height:100%;object-fit:cover}
+.artwork-current-empty{color:var(--muted);font-size:26px}
+.artwork-current-text{display:grid;gap:4px;min-width:0}
+.artwork-current-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.artwork-dropzone{display:grid;gap:8px;justify-items:center;padding:22px 14px;border:2px dashed var(--line);text-align:center;color:var(--muted);cursor:pointer}
+.artwork-dropzone:hover,.artwork-dropzone:focus,.artwork-dropzone.is-dragover{border-color:var(--accent);outline:none;color:var(--text)}
+.artwork-dropzone p{margin:0;font-size:12px}
+.artwork-url{display:flex;gap:8px}
+.artwork-url-input{flex:1;min-width:0;background:var(--input-bg);border:1px solid var(--line);padding:10px 12px;color:var(--input-text);outline:none}
+.artwork-url-input:focus{border-color:var(--focus)}
+.artwork-suggestion-group{margin-bottom:12px}
+.artwork-suggestion-group h4{font-size:11px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.artwork-suggestion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.artwork-suggestion{display:grid;gap:4px;padding:4px;background:var(--input-bg);border:2px solid transparent;color:var(--input-text);cursor:pointer;text-align:left}
+.artwork-suggestion:hover,.artwork-suggestion:focus{border-color:var(--line);outline:none}
+.artwork-suggestion.selected{border-color:var(--accent)}
+.artwork-suggestion img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--raised)}
+.artwork-suggestion span{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artwork-preview-body{display:flex;gap:14px;align-items:flex-start}
+.artwork-preview-image{width:160px;max-width:40%;height:auto;background:var(--raised)}
+.artwork-preview-info{display:grid;gap:4px;font-size:11px;color:var(--muted)}
+.artwork-musicbrainz{margin:0;font-size:11px;color:var(--muted)}
+.artwork-musicbrainz a{color:var(--accent)}
+.artwork-actions{display:flex;gap:8px;justify-content:flex-end}
+.artwork-actions .button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Credited artists of a combined credit (artist page) */
+.candidate-suggestion{margin-left:18px}
+.credit-manual{display:flex;gap:6px;align-items:center}
+.credit-manual input{width:210px;max-width:100%;background:var(--input-bg);border:1px solid var(--line);padding:7px 10px;color:var(--input-text);outline:none;font-size:11px}
+.credit-manual input:focus{border-color:var(--focus)}
+
+/* Header cells of the library grids: one rule styles every column, so headers always match their data */
+.library-row.library-header > div{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--accent-light)}
+
+/* Timeline: all-time / year / month / day pages */
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;margin-bottom:14px}
+.crumbs a{color:var(--accent)}
+.crumbs a:hover{text-decoration:underline}
+.crumb-sep{color:var(--muted)}
+.crumbs [aria-current]{font-weight:600}
+.period-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.period-title{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.period-title h1{margin:0;font-family:'Oswald';font-weight:500;font-size:27px;letter-spacing:-.8px;text-transform:uppercase}
+.period-nav{display:flex;gap:8px}
+.period-btn{min-width:40px;height:34px}
+.period-btn.is-disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.bar-list{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);column-gap:10px;row-gap:3px;margin-bottom:34px}   /* label and count columns as wide as their widest entry */
+.bar-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:18px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:2px solid transparent;outline-offset:2px;border-radius:var(--radius-small)}
+a.bar-row:hover .bar-fill{filter:brightness(1.25)}
+.bar-label{color:var(--text-strong);font-weight:600;white-space:nowrap}
+.bar-count{text-align:right;color:var(--muted)}
+.bar-track{position:relative;height:100%;background:var(--raised);border-radius:var(--radius-small);overflow:hidden}
+.bar-fill{position:absolute;top:0;bottom:0;left:0;background:var(--accent);border-radius:var(--radius-small)}
+.bar-top{position:absolute;right:8px;top:0;max-width:60%;line-height:18px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row.is-future{opacity:.3;cursor:not-allowed}
+.top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-bottom:17px}
+.top-grid .panel{margin-bottom:0;min-width:0}
+.top-title{margin:0 0 14px;font-family:'Oswald';font-weight:400;font-size:20px;text-transform:uppercase}
+.top-row{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.top-rank{flex:0 0 20px;font-family:'JetBrains Mono',monospace;font-size:11px}
+.top-art{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;overflow:hidden;background:var(--inset-bg);color:var(--muted);border:1px solid var(--line)}
+.top-art img{width:100%;height:100%;object-fit:cover;display:block}
+.top-text{display:grid;min-width:0;flex:1}
+.top-text strong{font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-text span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-bar{flex:0 0 100px;height:8px;background:var(--raised);border-radius:var(--radius-small);overflow:hidden}
+.top-bar>span{display:block;height:100%;background:var(--accent);border-radius:var(--radius-small)}
+.top-count{flex:0 0 52px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.top-row:has(.top-bar) .top-count{flex:0 0 auto}   /* period pages: the count as narrow as its number */
+@media (max-width:900px){.top-grid{grid-template-columns:1fr}.top-bar{flex-basis:60px}}
+
+/* Timeline: discovery panel */
+.discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.discovery-stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.discovery-pct{font-family:'Oswald';font-size:36px;font-weight:600;line-height:1;color:var(--text)}
+.discovery-pct small{font-size:16px;font-weight:400}
+.discovery-label{font-family:'Oswald';font-size:14px;text-transform:uppercase;color:var(--muted)}
+.discovery-bar{height:8px;margin:10px 0 6px;background:var(--raised);border-radius:var(--radius-small);overflow:hidden}
+.discovery-bar>span{display:block;height:100%;background:var(--accent);border-radius:var(--radius-small)}
+.discovery-count{margin:0 0 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.discovery-sub{margin-bottom:8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.discovery-top{display:flex;align-items:center;gap:12px}
+.discovery-top .top-art{flex-basis:56px;width:56px;height:56px}
+
+/* Timeline: vertical bar charts (hours / days / months) */
+.chart-grid{display:grid;gap:17px;margin-bottom:17px}
+.chart-grid--3{grid-template-columns:2fr 1fr 1fr}
+.chart-grid--2{grid-template-columns:1fr 1fr}
+.chart-grid .panel{margin-bottom:0;min-width:0}
+.chart-panel{container-type:inline-size}
+.vchart{display:flex;gap:3px;height:190px;padding-top:6px}
+.vchart-7{gap:6px}
+.vchart-12{gap:4px}
+.vbar{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;outline:none}
+.vbar-area{position:relative;flex:1;display:flex;align-items:flex-end;border-bottom:1px solid var(--muted)}
+.vbar-fill{width:100%;background:var(--accent);border-radius:var(--radius-small) var(--radius-small) 0 0}
+.vbar:hover .vbar-fill,.vbar:focus-visible .vbar-fill{filter:brightness(1.3)}
+.vbar:focus-visible .vbar-area{outline:1px solid var(--accent);outline-offset:2px}
+.vbar-label{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:9px;text-align:center;white-space:nowrap;color:var(--muted)}
+.vchart-12 .vbar-label{font-size:8px;letter-spacing:-.3px}
+.vbar-area::after{content:none;position:absolute;z-index:10;left:50%;bottom:calc(var(--h) + 6px);transform:translateX(-50%);padding:5px 8px;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--inset-bg);color:var(--inset-text);font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .08s}
+.vbar:hover .vbar-area::after,.vbar:focus-visible .vbar-area::after{content:attr(data-tip);opacity:1}   /* only while shown: a hidden tooltip would still widen the page (horizontal scrollbar) */
+.vbar:nth-child(-n+3) .vbar-area::after{left:0;transform:none}
+.vbar:nth-last-child(-n+3) .vbar-area::after{left:auto;right:0;transform:none}
+.vchart-24 .vbar:nth-child(-n+6) .vbar-area::after{left:0;transform:none}
+.vchart-24 .vbar:nth-last-child(-n+6) .vbar-area::after{left:auto;right:0;transform:none}
+.vchart-12 .vbar:nth-child(-n+4) .vbar-area::after{left:0;transform:none}
+.vchart-12 .vbar:nth-last-child(-n+4) .vbar-area::after{left:auto;right:0;transform:none}
+/* thin the axis labels out when the panel is narrow (the bars stay) */
+@container (max-width:430px){.vchart-24 .vbar:not(:nth-child(2n+1)) .vbar-label{visibility:hidden}}
+@container (max-width:290px){.vchart-24 .vbar:not(:nth-child(3n+1)) .vbar-label{visibility:hidden}}
+@container (max-width:330px){.vchart-12 .vbar:not(:nth-child(2n+1)) .vbar-label{visibility:hidden}}
+@container (max-width:210px){.vchart-7 .vbar:not(:nth-child(2n+1)) .vbar-label{visibility:hidden}}
+@media (max-width:1100px){
+  .chart-grid--3{grid-template-columns:1fr 1fr}
+  .chart-grid--3 .chart-hours{grid-column:1/-1}
+}
+@media (max-width:900px){.discovery-grid{grid-template-columns:1fr}}
+@media (max-width:620px){.chart-grid--3,.chart-grid--2{grid-template-columns:1fr}}
+
+/* Timeline: view tabs, tops of each year, milestones */
+.panel-heading h2 a{color:var(--accent)}
+.so-far{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;text-transform:none;color:var(--muted)}
+.top-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.top-year .top-row{height:55px}
+.top-year-label{flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.top-year-label:hover{text-decoration:underline}
+.top-year .top-row-pad{visibility:hidden}
+@media (max-width:1180px){.top-grid--3{grid-template-columns:1fr}}
+.ms-row{display:flex;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ms-n{flex:0 0 76px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+.ms-date{flex:0 0 86px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.ms-date:hover{color:var(--accent);text-decoration:underline}   /* as the "last played" dates of the lists */
+
+/* Day squares: five shades by percentile of the user's active days, gold for milestones */
+.px-0{background:var(--raised)}
+.px-1{background:color-mix(in srgb,var(--accent) 30%,var(--panel))}
+.px-2{background:color-mix(in srgb,var(--accent) 50%,var(--panel))}
+.px-3{background:color-mix(in srgb,var(--accent) 75%,var(--panel))}
+.px-4{background:var(--accent)}
+.px-5{background:color-mix(in srgb,var(--accent),var(--white) 25%)}
+.px-ms{background:var(--milestone)}
+.px-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.px-legend i{display:inline-block;width:12px;height:12px;border-radius:var(--radius-small)}
+.px-legend i.px-ms{margin-left:12px}
+
+/* Pixel grid */
+.px-chart{display:flex;gap:8px}
+.px-weekdays{flex:0 0 14px;display:grid;grid-template-rows:repeat(7,12px);row-gap:4px;padding-top:48px;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:12px;text-align:center;color:var(--muted)}
+.px-scroll{flex:1;min-width:0;overflow-x:auto;padding-bottom:12px}
+.px-labels{display:grid;grid-template-columns:repeat(var(--weeks),12px);column-gap:4px;height:24px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;width:max-content}
+.px-labels span{white-space:nowrap;justify-self:start;width:max-content;position:relative;z-index:1}   /* as wide as its text, starting at its week's column (it may run over the next, empty columns) */
+.px-year-label{padding:1px 6px;border-radius:var(--radius-small);background:var(--accent);color:var(--white)}
+.px-month-label{padding:1px 6px;border-radius:var(--radius-small);background:var(--inset-bg);color:var(--inset-text)}
+.px-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:4px;width:max-content}
+.px{display:block;border-radius:var(--radius-small)}
+.px-blank{background:transparent}
+a.px:hover,a.px:focus-visible{outline:2px solid var(--text-strong);outline-offset:1px}
+
+/* Year to year: one thin bar per day, 366 slots per row */
+.y2y-scroll{overflow-x:auto}
+.y2y{min-width:780px}
+.y2y-row{display:grid;grid-template-columns:44px minmax(0,1fr);height:22px;margin-bottom:8px}
+.y2y-months-row{height:18px;margin-bottom:4px}
+.y2y-months,.y2y-days{display:grid;grid-template-columns:repeat(366,minmax(2px,1fr))}
+.y2y-months{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.y2y-months span{white-space:nowrap}
+.y2y-year{align-self:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--text-strong)}
+.y2y-year:hover{color:var(--accent)}
+.y2y-day{display:block;height:100%}
+a.y2y-day:hover,a.y2y-day:focus-visible{outline:1px solid var(--text-strong);position:relative;z-index:1}
+.y2y-blank{display:block}
+
+/* Shared tooltip (assets/tooltip.js) */
+.tip{position:fixed;z-index:50;display:grid;gap:2px;max-width:360px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--inset-bg);color:var(--inset-text);font-size:12px;box-shadow:0 4px 14px var(--shadow);pointer-events:none}
+.tip[hidden]{display:none}
+.tip.tip-line{max-width:calc(100vw - 16px);white-space:nowrap}
+.tip-date{color:var(--muted)}
+.tip-count{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text-strong)}
+.tip-milestone{font-size:11px;color:var(--milestone)}
+.tip-extra{font-size:11px}
+.tip-body{display:grid;gap:2px;min-width:0}
+.tip.tip-has-art{grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}   /* milestone with a cover: cover left, text right */
+.tip-art{width:64px;height:64px;object-fit:cover;border-radius:var(--radius-button);display:block}
+
+/* Tabs: a strip that sits on a panel; the active tab is joined to the panel, the others sit behind it */
+.tabs{display:flex;gap:4px;margin-bottom:-1px;position:relative;z-index:1;overflow-x:auto}
+.tab{flex:0 0 auto;padding:10px 22px;border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;background:var(--control-bg);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.tab:hover{background:var(--bg);color:var(--text)}
+.tab.is-active{background:var(--panel);border-bottom-color:var(--panel);box-shadow:inset 0 2px 0 var(--accent);color:var(--text-strong)}
+.tabs + .panel{border-top-left-radius:0}
+
+/* Assigning release-less tracks, editing the artists of a release */
+.library-check input,.ra-item input[type=checkbox]{accent-color:var(--accent)}
+.ra-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius)}
+.ra-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.ra-item:first-child{border-top:0}
+.ra-text{display:grid;min-width:0;flex:1}
+.ra-name{font-size:13px}
+.ra-sub{font-size:11px;color:var(--muted)}
+.ra-list:empty{display:none}
+
+/* Edit-artists modal: choose between setting and adding for several tracks */
+.am-modes{display:grid;gap:6px;font-size:12px}
+.am-modes label{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.am-modes input{accent-color:var(--accent);margin-top:2px}
+
+/* Multi-select merge, credited artists by hand, moving items to another artist */
+.merge-bulk{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+.merge-bulk label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.merge-check{flex:0 0 auto;accent-color:var(--accent)}
+.merge-bulk input{accent-color:var(--accent)}
+.cr-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cr-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center}
+.cr-split{display:grid;gap:6px}
+.cr-split-row{display:flex;gap:8px}
+.move-new{display:grid;gap:8px}
+@media (max-width:620px){.cr-item{grid-template-columns:1fr}}
+
+.candidate-actions{display:flex;gap:8px;align-items:center}
+.panel-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rel-hint{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* Artists modal: add an artist by name and MBID */
+.am-new{display:grid;gap:6px}
+.am-new-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center}
+.am-sep{flex:1}
+@media (max-width:620px){.am-new-row{grid-template-columns:1fr}}
+
+/* Now Playing in the top bar, version in the sidebar */
+.topbar-playing{display:flex;align-items:center;gap:12px;min-width:0;max-width:560px}
+.topbar-playing[hidden]{display:none}
+.np-art{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-button);background:var(--accent-bg);color:var(--accent);font-size:16px}
+.np-art img{width:100%;height:100%;object-fit:cover;display:block}
+.np-text{display:grid;min-width:0}
+.np-title{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-meta{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-version{margin-top:14px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+@media (max-width:620px){.np-meta{display:none}.topbar-playing{max-width:70%}}
+
+/* Deleting listens */
+.button.danger{background:var(--danger);border-color:var(--danger);color:var(--white)}
+.button.danger:hover{background:var(--danger-hover);border-color:var(--danger-hover)}
+.delete-fab{position:fixed;right:28px;bottom:28px;z-index:40;padding:12px 18px;font-size:13px;box-shadow:0 6px 20px var(--shadow)}
+.delete-fab[hidden]{display:none}
+
+/* Search in the top bar, artist covers in the Overview's top artists, combined credit toggle */
+.topbar-search{display:flex;align-items:center;gap:6px;margin-left:auto}
+.topbar-search input{width:260px;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--input-bg);color:var(--input-text);font-size:13px;outline:none}
+.topbar-search input:focus{border-color:var(--focus)}
+.topbar-search button{border:0;background:transparent;color:var(--muted);font-size:17px;cursor:pointer}
+.topbar-search button:hover{color:var(--text)}
+@media (max-width:620px){.topbar-search input{width:130px}}
+.rank-art{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;overflow:hidden;background:var(--inset-bg);color:var(--muted);border:1px solid var(--line)}
+.rank-art img{width:100%;height:100%;object-fit:cover;display:block}
+.am-combine{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--radius)}
+.am-combine[hidden],.am-combine-name[hidden]{display:none}
+.am-combine-toggle{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.am-combine-toggle input{accent-color:var(--accent)}
+.am-combine-name{display:grid;gap:6px}
+
+/* search box: right-hand side of the top bar, wider */
+.topbar{justify-content:flex-end}
+.topbar .mobile-brand{margin-right:auto}
+.topbar .topbar-playing{margin-right:auto}
+.topbar .topbar-search{flex:0 1 380px;width:380px;max-width:100%;margin-left:auto}
+.topbar .topbar-search input{flex:1 1 auto;width:100%;min-width:0}
+@media (max-width:620px){.topbar .topbar-search{flex-basis:200px;width:200px}}
+
+/* All-time: scrobbles, artists, albums and tracks over time (views/partials/growth-chart.php).
+   The SVG stretches to the plot (preserveAspectRatio="none", non-scaling strokes); labels are HTML so they keep their size. */
+.linechart{padding:6px 46px 26px}
+.linechart-plot{position:relative;height:300px}
+.linechart-grid{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line)}
+.linechart-grid:first-child{border-top-color:var(--muted)}
+.linechart-y,.linechart-x{position:absolute;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1;color:var(--muted);white-space:nowrap;pointer-events:none}
+.linechart-y{transform:translateY(50%)}
+.linechart-y-left{right:calc(100% + 8px)}
+.linechart-y-right{left:calc(100% + 8px)}
+.linechart-x{top:calc(100% + 9px);transform:translateX(-50%)}
+.linechart-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.linechart-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.linechart-scrobbles{--line-color:var(--accent);stroke:var(--accent)}
+.linechart-tracks{--line-color:var(--milestone);stroke:var(--milestone)}
+.linechart-albums{--line-color:var(--text);stroke:var(--text)}
+.linechart-artists{--line-color:var(--muted);stroke:var(--muted)}
+.linechart-bands{position:absolute;inset:0;display:flex}
+.linechart-band{flex:1 1 0;min-width:0}
+.linechart-band:hover{background:var(--tint)}
+.linechart-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;color:var(--text)}
+.linechart-key{display:inline-flex;align-items:center;gap:7px;stroke:none}
+.linechart-key::before{content:'';width:16px;height:2px;border-radius:var(--radius-small);background:var(--line-color)}
+@media (max-width:620px){
+  .linechart{padding:6px 38px 24px}
+  .linechart-plot{height:220px}
+  .linechart-x-odd{display:none}
+}
+
+/* Artist badges (app/Services/ArtistBadges.php): Every-Year Artist dot and #1-artist star, tooltip from tooltip.js */
+/* span.x / .x > .y beat the lists' own "... span" rules (size, muted colour, ellipsis) */
+span.artist-badges{display:inline-flex;align-items:center;gap:5px;margin-left:6px;vertical-align:middle;font-size:inherit;line-height:1;white-space:nowrap;overflow:visible}
+.artist-badges > .eya-badge,.artist-badges > .top1-badge{cursor:default;font-style:normal;font-weight:400;overflow:visible}
+.artist-badges > .eya-badge{color:var(--eya);font-size:max(7px,.5em)}
+.artist-badges > .top1-badge{color:var(--milestone);font-size:.95em}
+h1 .artist-badges{gap:8px;margin-left:12px}
+
+/* Segmented button groups (artist, release and track page headers): small buttons sharing one frame, separated by short dividers */
+.button-group{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--control-bg);overflow:hidden}
+.button-group > form{display:flex;margin:0}
+.button-group .button{position:relative;padding:4px 9px;border:0;border-radius:0;background:transparent;font-size:11px;font-weight:normal;white-space:nowrap}
+.button-group .button:hover{background:var(--panel);border-color:transparent}
+.button-group .button:focus-visible{outline:1px solid var(--muted);outline-offset:-2px}
+.button-group > .button:not(:first-child)::before,.button-group > form:not(:first-child) .button::before{content:"";position:absolute;left:0;top:25%;bottom:25%;border-left:1px solid var(--line)}
+.button-group .button.danger{background:var(--danger);color:var(--white)}
+.button-group .button.danger:hover{background:var(--danger-hover)}
+
+/* Settings: tabs (switched in the page) and the Metadata jobs list, one row per background job (views/settings.php) */
+.settings-tab[hidden]{display:none}
+.settings-tab > .panel:first-child{border-top-left-radius:0}
+.tabs + .settings-tabs{margin-top:0}
+.jobs{display:grid}
+.job{padding:14px 0;border-top:1px solid var(--line)}
+.job:first-child{padding-top:2px;border-top:0}
+.job-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.job-text{display:grid;gap:3px;min-width:0}
+.job-name{font-size:13px;font-weight:600}
+.job-desc{font-size:11px;color:var(--muted)}
+.job-desc a{color:var(--accent)}
+.job-stats{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:3px;font-size:11px;color:var(--muted)}
+.job-stats b{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text)}
+.job-ok{margin-left:8px;font-size:10px;font-weight:600;color:var(--eya)}
+.job.is-off .job-name{color:var(--muted)}
+.job-actions{flex:0 0 auto}
+.job-note{margin-top:10px;font-size:11px;color:var(--muted)}
+.job-list{max-height:140px;margin:4px 0 0;padding-left:18px;overflow:auto;font-size:11px;color:var(--muted)}
+.job-list a{color:var(--accent)}
+/* buttons can be hidden (Resume, Stop, Retry, Hide log): a divider only between two visible ones */
+.button-group.job-actions > .button::before{content:none}
+.button-group.job-actions > .button:not([hidden]) ~ .button:not([hidden])::before{content:"";position:absolute;left:0;top:25%;bottom:25%;border-left:1px solid var(--line)}
+@media (max-width:620px){.job-head{flex-direction:column;gap:8px}}
+/* Settings forms: label above the field, help under it, one Save button on the right; on/off switches; danger zone */
+.settings-panel form{display:grid;gap:14px}
+.field{display:grid;gap:5px;min-width:0}
+.field-label{font-size:11px;font-weight:600;color:var(--text)}
+.field-label code,.field-help code,.panel-heading p code{font-family:'JetBrains Mono',monospace;font-size:.95em;color:var(--text)}
+.field-input{width:100%;max-width:420px;background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-button);padding:8px 11px;color:var(--input-text);outline:none}
+.field-input:focus{border-color:var(--text)}
+.field-input[type=number]{max-width:140px}
+.field-help{font-size:11px;color:var(--muted)}
+.field-row{display:flex;flex-wrap:wrap;gap:14px 28px}
+.form-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding-top:12px;border-top:1px solid var(--line)}
+.form-actions .field-help{margin-right:auto}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer}
+.switch-text{display:grid;gap:2px;min-width:0}
+.switch-text strong{font-size:12px;font-weight:600}
+.switch-text small{font-size:11px;color:var(--muted)}
+.switch{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:34px;height:20px;margin:0;border-radius:10px;background:var(--line);cursor:pointer;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.switch:checked{background:var(--eya)}
+.switch:checked::after{transform:translateX(14px);background:var(--white)}
+.switch:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.settings-more{font-size:11px;color:var(--muted)}
+.settings-more > summary,.job-details > summary{cursor:pointer;width:max-content;max-width:100%}
+.settings-more > summary:hover,.job-details > summary:hover{color:var(--text)}
+.settings-more p{margin:6px 0 0;max-width:720px}
+.settings-more a{color:var(--accent)}
+.job-details{margin-top:10px;font-size:11px;color:var(--muted)}
+.copy-list{display:grid;grid-template-columns:130px 1fr;gap:9px;margin:0 0 14px;font-size:11px;align-items:center}
+.copy-list dt{color:var(--muted)}
+.copy-list dd{margin:0;display:flex;align-items:center;gap:10px;min-width:0}
+.copy-list code{font-family:'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.file-list{list-style:none;margin:6px 0 0;padding:0;font-size:11px}
+.file-list li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
+.file-list span{color:var(--muted);white-space:nowrap}
+.danger-zone{border:1px solid var(--danger)}
+.danger-zone h2{color:var(--danger-text)}
+.danger-input{max-width:220px;font-family:'JetBrains Mono',monospace}
+.danger-input:focus{border-color:var(--danger)}
+.button:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:620px){.copy-list{grid-template-columns:1fr;gap:2px}.copy-list dd{margin-bottom:8px}.form-actions{flex-wrap:wrap}}
+.field-help.is-ok{color:var(--eya)}
+.field-row{align-items:flex-start}
+/* Mobile menu: button in the top bar, close button and backdrop of the drawer (shown under 620px, see the media query above) */
+.nav-toggle,.nav-close{display:none;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:var(--radius-button);background:transparent;color:var(--text);font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
+.nav-toggle:hover,.nav-close:hover{background:var(--panel)}
+.nav-close{position:absolute;top:22px;right:14px;font-size:14px}
+.nav-backdrop{display:none;position:fixed;inset:0;z-index:40;background:var(--backdrop);touch-action:none}
+.topbar .mobile-brand{color:var(--text)}
+@media (max-width:620px){.nav-toggle,.nav-close{display:grid}.topbar{gap:10px;justify-content:flex-start}.topbar-search{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
+/* search: in the top bar on wide screens, in the sidebar drawer on mobile */
+.sidebar-search{display:none}
+@media (max-width:620px){
+    .topbar .topbar-search-main{display:none}
+    .sidebar .sidebar-search{display:flex;margin:18px 0 0;width:100%}
+    .sidebar .sidebar-search input{flex:1 1 auto;width:100%;min-width:0}
+}
+/* mobile top bar: the brand as in the sidebar, only smaller; now playing on the right */
+@media (max-width:620px){
+    .topbar .mobile-brand{display:flex;align-items:center;gap:7px;flex-shrink:0;font-size:15px;font-weight:700;letter-spacing:-0.5px}
+    .mobile-brand .brand-mark{width:23px;height:23px;border-radius:var(--radius-button);font-size:15px}
+    .topbar .topbar-playing{margin-left:auto;margin-right:0}
+}
+/* entity pages: the action buttons fold into an "Actions" dropdown on mobile (app.js) */
+.entity-menu{position:relative}
+.entity-menu-toggle{display:none}
+@media (max-width:620px){
+    .np-art{flex-basis:24px;width:24px;height:24px;border-radius:var(--radius-button);font-size:12px}
+    .eyebrow{display:none}
+    .entity-menu{flex-shrink:0}
+    .entity-menu-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .entity-menu .entity-actions{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;flex-direction:column;align-items:stretch;gap:6px;width:max-content;min-width:200px;max-width:calc(100vw - 30px);padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 20px var(--shadow)}
+    .entity-menu.is-open .entity-actions{display:flex}
+    .entity-menu .button-group{display:flex;flex-direction:column}
+    .entity-menu .button-group > form{display:block}
+    .entity-menu .button-group .button{display:block;width:100%;padding:9px 12px;font-size:13px;text-align:left}
+    .entity-menu .button-group > .button:not(:first-child)::before,.entity-menu .button-group > form:not(:first-child) .button::before{left:12px;right:12px;top:0;bottom:auto;border-left:0;border-top:1px solid var(--line)}
+}
+/* "last played" dates: short form on mobile (played_date() in helpers.php) */
+.date-short{display:none}
+@media (max-width:620px){
+    .date-full{display:none}
+    .date-short{display:inline}
+    .library-row.library-header .library-date{white-space:normal;line-height:1.2}
+}
+/* plays column of the artist and release tables: a bar scaled to the most played row, then the number (plays_bar() in helpers.php) */
+.plays-fill{display:block;height:100%;background:var(--accent);border-radius:var(--radius-small)}
+@media (max-width:620px){
+    .plays-bar{display:none}
+}
+/* visitors of a profile: whose profile it is, and no selection columns or selection/delete buttons (the editing groups are not rendered) */
+.profile-of{margin:-26px 10px 22px;font-size:12px;color:var(--muted)}
+.profile-of strong{color:var(--text);font-weight:600}
+.read-only .library-check,.read-only .delete-fab,
+.read-only [data-move-open],.read-only [data-assign-open],.read-only [data-tracks-artists-open],.read-only [data-move-tracks-open]{display:none!important}
+/* library tables on phones: no rank or release column, so names keep some room */
+@media (max-width:620px){
+    .library-release{display:none}
+}
+/* ---- library tables (My Library, artist, release and track pages) ----
+ * Laid out as a real table: the browser sizes every column to its widest cell over all rows, so rank, checkbox, picture, plays
+ * and last played take only the room they need and the name (plus artist / release where a table has them) gets the rest. */
+.library-grid{display:table;width:100%;border-collapse:collapse}
+.library-row{display:table-row}
+.library-row:not(.library-header):nth-child(even){background:var(--row-alt)}   /* the header is the first child, so the first data row is striped */
+.library-row > *{display:table-cell;vertical-align:middle;padding:6px 0 6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.library-row > :first-child{padding-left:0}
+.library-rank,.library-check,.library-art,.library-plays,.library-date{width:1%}   /* as narrow as their content */
+.library-name,.library-artist,.library-release{max-width:0;overflow:hidden;text-overflow:ellipsis}   /* share the rest; long names end in "…" */
+.library-name{width:100%}   /* takes all the leftover width (with artist / release at 25% each the browser scales it to about 2:1:1), so no other column is stretched */
+.library-artist,.library-release{width:25%;font-size:14px}
+.library-name > strong,.library-name > span{display:block;overflow:hidden;text-overflow:ellipsis}
+.library-name span{font-size:12px;color:var(--muted)}
+.library-rank{color:var(--muted);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.library-check{text-align:center}
+.library-art{box-sizing:content-box;width:34px;min-width:34px;height:34px;background:var(--inset-bg);background-clip:content-box;color:var(--muted);text-align:center;line-height:34px}
+.library-art img{width:34px;height:34px;object-fit:cover;display:block}
+.library-header .library-art{background:none}
+.library-plays{text-align:right;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.library-date{text-align:right;font-size:12px;color:var(--muted)}
+.plays-bar{display:inline-block;vertical-align:middle;width:100px;height:8px;margin-right:8px;background:var(--raised);border-radius:var(--radius-small);overflow:hidden}
+.plays-num{display:inline-block;min-width:3.2em;text-align:right}
+@media (max-width:620px){
+    .library-row > *{padding-left:8px}
+    .library-row > :first-child{padding-left:0}
+    .library-header .library-date{white-space:normal;line-height:1.2}
+    .plays-bar{display:none}
+}
+/* rows of the listening history (library tables too): checked for deletion, and the keyboard cursor of the timeline pages */
+.library-row.is-checked:nth-child(n){background:var(--accent-tint)}   /* :nth-child(n) outweighs the striping of even rows: every ticked row gets the same tint */
+/* button groups: a disabled button (nothing selected yet) is dimmed */
+.button-group .button:disabled{opacity:.45;cursor:not-allowed}
+.button-group .button:disabled:hover{background:transparent}
+/* a panel's own action group (release tracks): hidden from visitors, a dropdown on small screens like the page's Actions */
+.read-only .panel-menu{display:none}
+/* Settings › Theme: one row per CSS variable (name and what it paints, then picker / opacity / value / reset) */
+.theme-group{margin:22px 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent-light)}
+.theme-group:first-of-type{margin-top:4px}
+.theme-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:28px}
+.theme-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.theme-label{display:grid;gap:1px;min-width:0}
+.theme-label code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text)}
+.theme-label span{font-size:11px;color:var(--muted)}
+.theme-row.is-changed .theme-label code{color:var(--accent)}
+.theme-row.is-changed .theme-label code::after{content:" •"}
+.theme-inputs{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.theme-picker{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:var(--radius-button);background:none;cursor:pointer}
+.theme-picker::-webkit-color-swatch-wrapper{padding:2px}
+.theme-picker::-webkit-color-swatch{border:0;border-radius:var(--radius-small)}
+.theme-picker::-moz-color-swatch{border:0;border-radius:var(--radius-small)}
+.theme-alpha{width:70px;accent-color:var(--accent)}
+.theme-text{width:150px;max-width:150px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:11px}
+.theme-num{width:70px;padding:6px 8px}
+.theme-unit{font-size:11px;color:var(--muted);margin-right:4px}
+.theme-row.is-invalid .theme-text{border-color:var(--error)}
+.theme-reset{padding:4px 8px;line-height:1}
+.theme-row:not(.is-changed) .theme-reset{visibility:hidden}
+@media (max-width:620px){
+    .theme-row{flex-wrap:wrap}
+    .theme-text{width:120px}
+}
+/* Settings › Theme: the dropdown of ready-made themes above the rows */
+.theme-preset{margin-bottom:14px}
+.theme-preset select{max-width:320px}
+
+
+/* Overview: stat strip, period pickers, top artists with a lead square, 12-month heatmap, on this day, recent discoveries */
+.ov-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.ov-stat{display:grid;gap:3px;padding:11px 15px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.ov-stat > span{font-family:'Oswald';text-transform:uppercase;font-size:13px;color:var(--muted)}
+.ov-stat strong{font-family:'Oswald';font-size:24px;font-weight:600;color:var(--text-strong)}
+.ov-stat small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-stat small a{color:var(--text-soft)}
+.ov-stat small.ov-up{color:var(--ok)}
+.ov-stat small.ov-down{color:var(--muted)}
+.ov-period{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 10px}
+.ov-custom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}
+.ov-custom[hidden]{display:none}
+.ov-custom input{width:auto;max-width:150px;padding:4px 8px;font-size:12px}
+.ov-period-label{margin:0 0 10px;font-size:12px}
+.ov-body{transition:opacity .15s}
+.ov-body.is-loading{opacity:.45}
+.ov-lead{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;margin-bottom:6px;padding:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:var(--radius)}
+.ov-lead-kicker{font-family:'Oswald';text-transform:uppercase;letter-spacing:.5px;font-size:11px;color:var(--accent-light)}
+.ov-lead-art{position:relative;flex:0 0 132px;width:132px;height:132px;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius);background:var(--inset-bg);border:1px solid var(--line);color:var(--muted);font-size:32px}
+.ov-lead-art img{width:100%;height:100%;object-fit:cover;display:block}
+.ov-lead-rank{position:absolute;left:8px;top:8px;padding:1px 7px;border-radius:var(--radius-small);background:var(--accent);color:var(--white);font-family:'Oswald';font-size:13px}
+.ov-lead-text{display:grid;gap:4px;min-width:0}
+.ov-lead-text strong{font-family:'Oswald';font-size:24px;font-weight:600;line-height:1.15;color:var(--text-strong);overflow-wrap:anywhere}
+.ov-lead-text strong a{color:inherit}
+.ov-lead-text > span{font-size:12px;color:var(--muted)}
+.ov-heatmap .px-weekdays{padding-top:24px}
+.ov-month-label{padding:1px 6px;border-radius:var(--radius-small);background:var(--inset-bg);color:var(--inset-text)}
+.ov-heatmap .px-scroll{padding-bottom:4px}
+.ov-heatmap .px-legend{margin-top:10px}
+.ov-pair{align-items:start}
+.otd-list{display:grid;gap:14px}
+.otd-year{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.otd-year:first-child{padding-top:0;border-top:0}
+.otd-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:var(--text)}
+.otd-head strong{font-family:'Oswald';font-size:18px;font-weight:600}
+.otd-head span{font-size:12px;color:var(--accent)}
+.otd-head:hover span{color:var(--accent-light)}
+.otd-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.otd-item{display:flex;gap:9px;min-width:0}
+.otd-text{display:grid;gap:1px;min-width:0;font-size:12px}
+.otd-text small{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.otd-text strong,.otd-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otd-text span{color:var(--muted)}
+.ov-disc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ov-disc{display:grid;gap:3px;min-width:0;font-size:12px}
+.ov-disc-art{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-button);background:var(--inset-bg);border:1px solid var(--line);color:var(--muted);font-size:24px;margin-bottom:3px}
+.ov-disc-art img{width:100%;height:100%;object-fit:cover;display:block}
+.ov-disc strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-disc span{color:var(--muted);font-size:11px}
+@media (max-width:1100px){.ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.otd-items{grid-template-columns:1fr}}
+@media (max-width:620px){.ov-stats{gap:9px}.ov-stat strong{font-size:19px}.ov-lead-art{flex-basis:96px;width:96px;height:96px}.ov-lead-text strong{font-size:19px}}
+/* Overview, round 2: stat strip colours, period menu (the look of the entity pages' Actions menu), heatmap side figures, on-this-day scroll */
+.ov-menu{position:relative}
+.ov-menu-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ov-menu-list{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:max-content;min-width:180px;max-width:calc(100vw - 30px);padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 20px var(--shadow)}
+.ov-menu.is-open .ov-menu-list{display:block}
+.ov-menu .button-group{display:flex;flex-direction:column}
+.ov-menu .button-group .button{display:block;width:100%;padding:8px 12px;font-size:12px;text-align:left}
+.ov-menu .button-group > .button:not(:first-child)::before{left:12px;right:12px;top:0;bottom:auto;border-left:0;border-top:1px solid var(--line)}
+.ov-menu .button-group .button.is-current{color:var(--accent-light);font-weight:600}
+.ov-heat-wrap{display:flex;align-items:flex-start;gap:24px}
+.ov-heat-main{flex:0 1 auto;min-width:0}
+.ov-heat-side{flex:1 1 220px;min-width:200px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-content:start;padding-top:22px}
+.ov-fig{display:grid;gap:2px;min-width:0;padding-left:10px;border-left:2px solid var(--line)}
+.ov-fig > span{font-family:'Oswald';text-transform:uppercase;font-size:11px;color:var(--muted)}
+.ov-fig strong{font-family:'Oswald';font-size:20px;font-weight:600;color:var(--text-strong)}
+.ov-fig strong a{color:inherit}
+.ov-fig strong small{font-size:13px;color:var(--muted);font-weight:400}
+.ov-fig em{font-style:normal;font-size:11px;color:var(--muted)}
+@media (max-width:1300px){.ov-heat-wrap{flex-direction:column;gap:14px}.ov-heat-main{max-width:100%}.ov-heat-side{flex:none;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:0}}
+@media (max-width:620px){.ov-heat-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* On this day: as tall as Recent discoveries next to it, scrolling inside (its own height does not count in the row) */
+.ov-pair{align-items:stretch}
+.otd-panel{display:flex;flex-direction:column}
+.otd-panel .otd-list{flex:1 1 0;min-height:240px;contain:size;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media (max-width:900px){.otd-panel .otd-list{contain:none;flex:none;max-height:520px}}
+/* Entity pages: all-time rank after the name (rank_badge() in helpers.php) */
+.entity-rank{margin-left:.35em;font-weight:400;color:var(--muted);text-decoration:none}
+.entity-title .entity-rank{font-size:.5em;vertical-align:.35em;white-space:nowrap;font-family:'Inter',system-ui,-apple-system,sans-serif}   /* the rank after a title: small, so the name stays the headline */
+.entity-rank:hover{color:var(--text)}
+
+/* Artist page: layout menu of the release lists (the look of the Actions / Overview period menus) */
+.panel-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.view-menu{position:relative}
+.view-menu-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.view-icon{display:inline-flex;width:14px;height:14px;flex:0 0 14px}
+.view-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.view-menu-list{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:max-content;min-width:220px;max-width:calc(100vw - 30px);padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 20px var(--shadow)}
+.view-menu.is-open .view-menu-list{display:block}
+.view-menu .button-group{display:flex;flex-direction:column}
+.view-menu .button-group .button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;padding:8px 12px;text-align:left}
+.view-menu .button-group > .button:not(:first-child)::before{left:12px;right:12px;top:0;bottom:auto;border-left:0;border-top:1px solid var(--line)}
+.view-menu .button-group .view-icon{width:16px;height:16px;flex-basis:16px;color:var(--muted)}
+.view-text{display:grid;gap:1px}
+.view-text b{font-size:12px;font-weight:600}
+.view-text small{font-size:11px;color:var(--muted)}
+.view-menu .button-group .button.is-current b,.view-menu .button-group .button.is-current .view-icon{color:var(--accent-light)}
+
+/* Release lists as a grid of covers: the same rows (checkboxes, plays, dates), laid out as cards, as many per line as fit */
+.library-grid.is-covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px 16px}
+.library-grid.is-covers .library-row.library-header{display:none}   /* its select-all box moves above the grid (.select-all) */
+.library-grid.is-covers .library-row{position:relative;display:flex;flex-direction:column;min-width:0;background:none}
+.library-grid.is-covers .library-row > *{display:block;width:auto;max-width:none;padding:0;border:0;white-space:normal}
+.library-grid.is-covers .library-art{order:-1;position:relative;width:100%;min-width:0;height:auto;aspect-ratio:1;margin-bottom:9px;display:grid;place-items:center;overflow:hidden;line-height:normal;font-size:34px;background:var(--inset-bg);border:1px solid var(--line);border-radius:var(--radius-button);box-shadow:0 4px 14px var(--shadow)}
+.library-grid.is-covers .library-art img{width:100%;height:100%}
+.library-grid.is-covers .library-check{position:absolute;top:0;left:0;z-index:2;width:48px;height:48px}   /* a generous hit area in the cover's corner: a near miss ticks, it does not open the release */
+.library-grid.is-covers .check-hit{position:relative;display:grid;place-items:center;width:100%;height:100%;cursor:pointer}
+.library-grid.is-covers .check-hit::before{content:"";position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:var(--radius-small);background:var(--panel);box-shadow:0 1px 4px var(--shadow)}
+.library-grid.is-covers .check-hit input{position:absolute;top:13px;left:13px;margin:0;cursor:pointer}
+.library-grid.is-covers .library-check:not(:has(input)){display:none}
+.library-grid.is-covers .library-name strong{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-grid.is-covers .library-name > span{white-space:nowrap}
+.library-grid.is-covers .rel-hint{display:block;margin:2px 0 0}
+.library-grid.is-covers .library-plays{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted);text-align:left}
+.library-grid.is-covers .plays-bar{flex:1;width:auto;height:6px;margin:0}
+.library-grid.is-covers .plays-num{min-width:0}
+.library-grid.is-covers .library-date{margin-top:2px;font-size:11px;text-align:left}
+.library-grid.is-covers .library-date::before{content:"Last played "}
+.library-grid.is-covers .library-row.is-checked{background:none}
+.library-grid.is-covers .library-row.is-checked .library-art{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:620px){.library-grid.is-covers{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px}.library-grid.is-covers .plays-bar{display:block}}
+/* "Select all" above the releases: only with the covers grid (the list has it in its header) */
+.select-all{display:none;align-items:center;gap:6px;font-size:12px;color:var(--text-soft);cursor:pointer;white-space:nowrap}
+.select-all input{accent-color:var(--accent)}
+.panel:has(.release-grid.is-covers) .select-all{display:inline-flex}
+/* Covers link to their release (art_link() in helpers.php); the checkbox label of a list row */
+.art-link{display:grid;place-items:center;width:100%;height:100%;color:inherit;text-decoration:none}   /* fills its frame; the ♪ placeholder stays centred */
+.check-hit{display:inline-flex;cursor:pointer}
+
+/* Link to a combined artist's own page, after its members' links (release page). */
+.combo-link { color: var(--muted); font-size: .85em; margin-left: .15em; text-decoration: none; }
+.combo-link:hover { color: var(--accent); }
+
+/* Artist and release headers: the actions on the right. */
+.entity-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0;margin-left:16px}
+@media (max-width:620px){
+    .entity-side{margin-left:0}
+}
+
+/* "Edit: Name | MBID | …" and "Look up: Discogs | MusicBrainz": the shared verb as a label before the group. */
+.labelled-group{display:inline-flex;align-items:center;gap:6px}
+.group-label{font-size:11px;color:var(--muted);white-space:nowrap}
+@media (max-width:620px){
+    /* in the Actions menu the label becomes a small heading above its buttons */
+    .entity-menu .labelled-group{display:flex;flex-direction:column;align-items:stretch;gap:3px}
+    .entity-menu .group-label{padding:2px 12px 0;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+}
+.group-label-mobile{display:none}   /* "Actions" heading: only in the mobile Actions menu */
+@media (max-width:620px){
+    .entity-menu .group-label-mobile{display:block}
+}
+.group-label::after{content:":"}
+@media (max-width:620px){
+    .entity-menu .group-label::after{content:none}
+}
+
+/* Icon buttons (Refresh, Merge, Various Artists, Discogs, MusicBrainz): the icon alone on desktop, icon + text in the mobile menu. */
+.icon{display:block;flex-shrink:0}
+.button-group .icon-btn{padding:4px 8px}
+.icon-btn .btn-text{display:none}
+.icon-btn.is-on{color:var(--accent)}
+@media (max-width:620px){
+    .entity-menu .icon-btn{display:flex !important;align-items:center;gap:8px}
+    .entity-menu .icon-btn .btn-text{display:inline}
+}
+@media (max-width:620px){
+    .entity-menu .icon-btn{justify-content:flex-start}
+}
+/* Tooltips of the action buttons (artist, release and track pages): a short sentence in the text colour, wrapped. */
+.tip.tip-action{max-width:260px}
+.tip.tip-action .tip-date{color:var(--text)}
+
+/* A notice that asks for something to be done, without being an error (e.g. EARLOG_CONTACT unset in Settings → Metadata). */
+.notice.warn{background:var(--inset-bg);border:1px solid var(--line);border-left:3px solid var(--warn);color:var(--inset-text)}
+.notice.warn code{font-size:11px}
+.mb-link{display:inline-block;vertical-align:-2px;color:var(--muted)}
+.mb-link .icon{width:12px;height:12px}
+.mb-link:hover{color:var(--text)}
+.mb-line{display:none}
+/* On this day: larger pictures, text centred beside them */
+.otd-item{align-items:center;gap:12px}
+.otd-item .rank-art{flex-basis:72px;width:72px;height:72px;border-radius:var(--radius-small);font-size:22px}
+.otd-text{gap:2px;font-size:13px}
+.otd-year{gap:10px}
+
+/* Release page: state of the background fetch of details and cover */
+.meta-status{margin:6px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;max-width:520px}
+.meta-status.is-warn{color:var(--warn)}
+.meta-status.is-error{color:var(--danger-text)}
+.meta-spinner{flex:none;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:meta-spin .8s linear infinite}
+@keyframes meta-spin{to{transform:rotate(360deg)}}
+/* Release lists, rows view: a narrow column of MusicBrainz icons just before the plays (empty when the release has no MBID) */
+.library-mb{width:1px;text-align:center}
+.library-mb .mb-link{vertical-align:middle}
+.library-grid.is-covers .library-mb{display:none}   /* Covers view: the icon follows "Last played …" instead */
+.library-grid.is-covers .library-name .mb-line{display:inline}   /* Covers view of the compilation artists: the icon follows "N tracks" */
+
+/* Credited artists card (combined artist page): picture, name and MBID (styled like the page header's), MBID field + grouped buttons */
+.candidate-credit{justify-content:flex-start}
+.candidate-credit .candidate-main{flex:1}
+.candidate-art{flex:none;width:40px;height:40px;display:grid;place-items:center;overflow:hidden;background:var(--inset-bg);border-radius:var(--radius-small);color:var(--muted);font-size:16px}
+.candidate-art .art-link{display:grid;place-items:center;width:100%;height:100%;color:inherit}
+.candidate-art img{width:40px;height:40px;object-fit:cover;display:block}
+.credit-mbid{display:flex;align-items:center;gap:6px;margin-top:3px}
+.credit-mbid .mbid{color:var(--muted);background:var(--inset-bg)}   /* inside a panel: the darker background, so it stands out like in the page header */
+.credit-mbid .mbid:hover{background:var(--hover)}
+.candidate-credit ~ .candidate-suggestion{margin-left:54px}   /* under a credited artist with its picture: line up with the names */
+/* A delete button next to ordinary ones: same background and border, red text; filled red only on hover (a filled button with a
+   coloured border looks bigger than its neighbours) */
+.button.danger-outline{color:var(--danger-text)}
+.button.danger-outline:hover{background:var(--danger);border-color:var(--danger);color:var(--white)}
+
+/* Filled buttons (primary, danger) keep their colour inside the 1px border, so they look the same size as the outlined buttons next to them, whose border is close to the panel colour. */
+.button.primary,.button.primary:hover,.button.danger,.button.danger:hover,.button.danger-outline:hover,.button-group .button.danger{border-color:transparent;background-clip:padding-box}
+
+/* Review queue (Settings › Metadata › Start reviewing): the bar on top of the reviewed page, the start line in Settings, and the
+ * "does it fit?" markers under each MusicBrainz match (✓ agrees with the library, ≈ close, ✗ differs). */
+.review-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);box-shadow:0 4px 14px var(--shadow)}
+.review-bar-text{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-width:0}
+.review-bar-text span{font-size:12px;color:var(--muted)}
+.review-bar-actions{display:flex;gap:8px;align-items:center}
+.review-bar-actions form{margin:0}
+.review-start{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.review-list .muted{font-size:12px}
+.candidate-fit{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fit{font-size:11px;line-height:1.5;padding:0 6px;border:1px solid var(--line);border-radius:var(--radius-small);white-space:nowrap}
+.fit-ok{color:var(--ok)}
+.fit-maybe{color:var(--warn)}
+.fit-bad{color:var(--error)}
+
+/* the MusicBrainz icon before the name in artist and release page titles (and before the artists under a release title) */
+
+/* Merges (Settings › Merges, the undo page, "Merged into this" on artist / release / track pages) */
+.notice.info{background:var(--inset-bg);border:1px solid var(--line);border-left:3px solid var(--accent);color:var(--inset-text)}
+.merged-here{font-size:12px}
+.merged-here .merged-undo{margin-left:2px;font-size:11px;color:var(--accent);text-decoration:underline}
+.merges-filter{margin:0 0 6px}
+.merges-filter .field-input{max-width:320px}
+.merges-section{margin-top:18px}
+.merges-section h3{margin:0 0 6px;padding:7px 12px;border-radius:var(--radius);background:var(--inset-bg);border-left:3px solid var(--accent);color:var(--text-strong);font-family:'Oswald',sans-serif;font-size:17px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.merges-section h3 .muted{font-family:inherit;font-weight:400}
+.merges-list{list-style:none;margin:0;padding:0}
+.merge-row,.merge-group summary{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.merge-group summary{cursor:pointer;list-style:none}
+.merge-group summary::-webkit-details-marker{display:none}
+.merge-group .merge-count{text-decoration:underline dotted;text-underline-offset:3px}   /* the group opens on a click: no tree arrow */
+.merge-group summary:hover .merge-count{color:var(--text)}
+.va-badge{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--accent-tint);color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
+.merge-names{flex:1;min-width:0;overflow-wrap:anywhere}
+.merge-arrow{color:var(--muted);margin:0 2px}
+.merge-count{margin-left:6px;color:var(--muted);font-size:12px}
+.merge-date{font-size:11px;white-space:nowrap}
+.merges-sub{margin-left:20px}
+.merges-sub .merge-row{border-top-style:dashed}
+.undo-list{margin:8px 0 16px;padding-left:18px;font-size:13px;line-height:1.55}
+.undo-list > li{margin-bottom:8px}
+.undo-places{margin:6px 0 0;padding-left:16px;font-size:12px}
+/* the line a release page linked to (#merges-release-…): only that line, not the whole open group */
+.merges-list > li.merge-row.is-target,.merges-list > .is-target > details > summary{padding-left:10px;background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent)}
+
+/* MusicBrainz matches of a release page: the cover of each match (Cover Art Archive) on the left */
+.candidate-with-cover .candidate-main{flex:1}
+.candidate-cover{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:4px;overflow:hidden;background:var(--inset-bg);color:var(--muted);font-size:10px;text-align:center}
+.candidate-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.candidate-cover img[hidden]{display:none}
+.candidate-cover:hover img{opacity:.85}
+.fit-wait{color:var(--muted)}
+.am-nomb{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--muted);cursor:pointer}
+.am-nomb input{margin:0}
+.library-tools{display:flex;justify-content:flex-end;margin-bottom:10px}
+.library-grid.is-covers .library-rank{position:absolute;top:8px;right:8px;z-index:2;min-width:0;padding:1px 7px;border-radius:999px;background:var(--panel);box-shadow:0 1px 4px var(--shadow);font-size:11px;font-weight:700;color:var(--text)}
+.search-section .panel-tools{display:flex;align-items:center;gap:8px}
+.pagination + .library-grid.is-covers{margin-top:18px}   /* Covers view: the pager above the grid does not touch the first covers */
+.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard){color:var(--accent)}   /* text links on the page background (outside panels), like the breadcrumbs */
+.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard):hover{text-decoration:underline}
+/* Artist, release and track headings: the eyebrow, then the cover with the title and the artists line in a larger size. Every
+   MusicBrainz icon there has the same size and gap, so the title and the artist line up when both have one. */
+.entity-main,.entity-text{min-width:0}
+.entity-title .mb-link,.entity-by .mb-link{display:inline-block;margin-right:9px;line-height:0}
+.entity-title .mb-link .icon,.entity-by .mb-link .icon{width:16px;height:16px}
+.entity-title .mb-link{vertical-align:4px}
+.entity-by .mb-link{vertical-align:-2px}
+.entity-by{margin:3px 0 2px;font-size:17px;line-height:1.35;color:var(--text)}
+.entity-title + .muted{margin-top:5px}
+.first-heard{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.first-heard:hover{color:var(--accent)}
+/* Same place on every artist, release and track page: the cover, the title and the buttons start at the top of the heading,
+   whatever the number of lines under the title (no vertical centring). */
+.page-heading:has(.entity-header){align-items:flex-start}
+.entity-header{align-items:flex-start}
+.entity-title{line-height:1.2}
+/* Search: "Show all N" right after a section title */
+.search-section .panel-heading > div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.show-all{font-size:13px;color:var(--accent);text-decoration:none}
+.show-all:hover{color:var(--accent-light)}
+/* The star and the dot after an artist's title: their glyphs sit low in their line, raised to the middle of the capitals */
+h1 .artist-badges > .top1-badge,h1 .artist-badges > .eya-badge{position:relative}
+h1 .artist-badges > .top1-badge{top:-6px}
+h1 .artist-badges > .eya-badge{top:-3px}
+/* Artist and release lists in Covers view: the MusicBrainz icon before the name (and before the artist), "N plays", the date links to its day */
+.library-name .mb-line .mb-link{margin-right:6px;vertical-align:-1px}
+.plays-word{display:none}
+.library-grid.is-covers .plays-word{display:inline}
+.library-grid.is-covers .library-plays.plays-plain{display:block}   /* a plain "N plays" line (no bar) */
+[data-release-grid].is-covers .library-plays.plays-plain{margin-top:2px}
+.played-link{color:inherit}
+.played-link:hover{color:var(--accent);text-decoration:underline}
+/* Overview, top artist: the star and the dot after the name, at the middle of the capitals */
+.ov-lead-text strong .artist-badges > .top1-badge,.ov-lead-text strong .artist-badges > .eya-badge{position:relative}
+.ov-lead-text strong .artist-badges > .top1-badge{top:-5px}
+.ov-lead-text strong .artist-badges > .eya-badge{top:-2px}
+.rank-row strong .artist-badges > .top1-badge{position:relative;top:-1px}
+/* The charts of a row sit at the bottom of their panels (same height in the grid): they stay aligned when a title wraps */
+.chart-grid .chart-panel{display:flex;flex-direction:column}
+.chart-grid .chart-panel .vchart{margin-top:auto}
+/* Overview, top artist: the cover, the gap and the name shrink with the width of the block (narrow window, two-column grid),
+   so the name keeps room to stay on one line; a long name wraps between words only. */
+.ov-lead{container-type:inline-size;gap:14px}
+.ov-lead .ov-lead-art{flex:0 0 clamp(72px,36cqw,132px);width:clamp(72px,36cqw,132px);height:auto;aspect-ratio:1}
+.ov-lead-text strong{font-size:clamp(17px,8.5cqw,24px);overflow-wrap:break-word}
+
+/* A title written as one very long word ("Snuffsaidbutgorblimeyguv…", 116 letters) breaks anywhere instead of widening the page. */
+.entity-title,.entity-by,.page-heading h1,.crumbs [aria-current]{overflow-wrap:anywhere}
+/* The title's MusicBrainz icon floats, so the name always starts beside it, even a one-word name that has to break. Same place
+   as inline: centred on the first line (line-height 1.2), the 16px icon plus its 9px gap. */
+.entity-title .h1-mb{float:left;margin-top:calc(.6em - 8px);line-height:0}
+.entity-title .h1-mb .mb-link{vertical-align:top}
+/* Release page, under the MusicBrainz matches: "Also use it for the N other releases titled …" (same look as the artists window's box) */
+.same-title-line{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:12px;line-height:1.45;cursor:pointer}
+.same-title-line input{accent-color:var(--accent);margin-top:2px}
+.same-title-merge{margin-top:6px;padding-left:22px}
+.same-title-merge:has(input:disabled){opacity:.5;cursor:default}
+
+/* Settings › Metadata: the automatic lookups status, then the Releases and Artists sections, one tab per job (views/settings.php) */
+.auto-status{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:var(--radius);font-size:12px}
+.auto-status.is-off{border-left-color:var(--warn)}
+.auto-dot{flex:0 0 auto;width:8px;height:8px;margin-top:4px;border-radius:50%;background:var(--ok)}
+.auto-status.is-off .auto-dot{background:var(--warn)}
+.auto-what{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+.auto-what code{font-family:'JetBrains Mono',monospace;color:var(--text)}
+.meta-section{margin-top:18px;padding:14px 16px 16px;border-radius:var(--radius);background:var(--line)}
+/* on the section's background (--line), the lines that use --line take the panel colour, to stay visible */
+.meta-section .switch-row,.meta-section .form-actions,.meta-section .batch-log{border-color:var(--panel)}
+.meta-section [hidden]{display:none!important}
+.meta-section-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.meta-section-head h3{margin:0;font-size:15px;font-weight:700;color:var(--text-strong)}
+.meta-section-totals{display:flex;flex-wrap:wrap;gap:6px}
+.meta-section-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.subtabs{display:flex;flex-wrap:wrap;gap:3px;width:max-content;max-width:100%;margin-bottom:14px;padding:3px;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--control-bg)}
+.subtab{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:0;border-radius:var(--radius-button);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.subtab:hover{color:var(--text)}
+.subtab.is-active{background:var(--panel);color:var(--text-strong);box-shadow:0 0 0 1px var(--line)}
+.subtab:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.subtab.is-running::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--eya);animation:subtab-pulse 1.2s ease-in-out infinite}
+@keyframes subtab-pulse{50%{opacity:.25}}
+.subtab-badges{display:inline-flex;gap:4px}
+.count{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;font:600 10px/1.5 'JetBrains Mono',monospace;text-align:center;white-space:nowrap}
+.count.is-run{background:var(--line);color:var(--text)}
+.count.is-review{background:var(--warn-bg);color:var(--warn)}
+.count.is-error{background:var(--red-bg);color:var(--red-text)}
+.meta-section-totals .count.is-run{background:var(--control-bg)}
+.meta-section-totals .count{padding:2px 8px;font-family:inherit;font-size:11px;font-weight:500;line-height:1.5}
+.meta-section-totals .count b{font-family:'JetBrains Mono',monospace;font-weight:600}
+.subtab-ok{font-size:11px;font-weight:600;color:var(--ok)}
+.subtab-off{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.pictures-settings{margin-top:18px}
+@media (max-width:620px){.meta-section{padding:12px}.meta-section-actions{margin-left:0}}
+
+/* Artist and release headers: the title on its own row, full width; the actions and the status line on the row under it. */
+.page-heading:has(.entity-header){flex-direction:column;align-items:stretch;gap:14px}
+.entity-main,.entity-side{width:100%}
+.entity-side{margin-left:0;align-items:flex-end}
+.entity-side .meta-status{max-width:100%;margin-top:0}
+/* Panel headings (title + actions) and credited artists (name + MBID form): the second part goes under the first when room runs out. */
+.panel-heading{flex-wrap:wrap;gap:10px 16px}
+.panel-heading > div:first-child{flex:1 1 220px;min-width:0}
+.panel-heading > .panel-actions,.panel-heading > .panel-menu{margin-left:auto}
+.candidate-credit{flex-wrap:wrap}
+.candidate-credit .candidate-main{flex:1 1 180px}
+.credit-manual{flex-wrap:wrap;max-width:100%}
+.credit-manual input{flex:1 1 160px}
+.import-status{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.import-status[hidden]{display:none}
+.import-status-time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.import-sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:4px 0 12px;padding:0;border:0;min-width:0}
+.import-sources legend{padding:0;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--text-strong)}
+.import-source{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);cursor:pointer}
+.import-source:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.import-source.is-empty{cursor:default;opacity:.6}
+.import-source input{margin:2px 0 0;accent-color:var(--accent)}
+.import-source-text{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+.import-source-text strong{font-size:13px;color:var(--text-strong)}
+.import-source-last{font-size:11px}
+.import-files li[hidden]{display:none}
+.import-files li{flex-wrap:wrap;gap:2px 14px}
+.import-files code{min-width:0;overflow-wrap:anywhere}
+.import-files span{white-space:normal}
+
+/* Settings › Data › Export: the steps to move a history to another server */
+.export-panel .panel-heading p + p,.export-panel .panel-heading ol + p{margin-top:10px}
+.export-panel .export-steps{margin:4px 0 0;padding-left:20px;font-size:11px;color:var(--muted)}
+.export-panel .export-steps li{margin:2px 0}
+.export-panel .export-steps code{font-family:'JetBrains Mono',monospace;font-size:.95em;color:var(--text)}
+.export-panel .panel-heading p strong,.export-panel .export-steps strong{color:var(--text);font-weight:600}
+.export-panel .export-kind{padding:4px 0}
+.export-panel .export-kind + .export-kind{margin-top:10px;padding-top:14px;border-top:1px solid var(--panel)}
+.export-panel .export-kind h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-strong)}
+.export-panel .export-kind > .field-help{display:block;margin:0 0 10px}
+.export-panel .export-kind .switch-row{margin:4px 0 10px}
+.export-panel .export-kind .export-steps-title{margin:14px 0 0;font-size:11px}
+.export-panel .export-kind .export-steps + .field-help{display:block;margin-top:8px}
+.export-panel a.button.is-disabled{pointer-events:none;opacity:.5}
+/* Settings › Data: Import and Export sections (the boxes of the Metadata tab) */
+.data-section-intro{margin:0 0 12px;font-size:11px;color:var(--muted)}
+.data-section-intro code{font-family:'JetBrains Mono',monospace;font-size:.95em;color:var(--text)}
+.data-section .file-list li{border-color:var(--panel)}
+.export-panel .export-kind .switch-row + .form-actions{border-top:0;padding-top:0}
+.import-guide{margin:0 0 14px;padding-left:18px;font-size:11px;color:var(--muted)}
+.import-guide li{margin:3px 0}
+.import-guide strong{color:var(--text-strong);font-weight:600}
+.import-guide code{font-family:'JetBrains Mono',monospace;font-size:.95em;color:var(--text)}
+.import-guide a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.import-guide a:hover{color:var(--accent)}
+
+/* Text shown only on wide screens / only on phones */
+.phone-only{display:none}
+@media (max-width:620px){.wide-only{display:none}.phone-only{display:inline}}
+/* Plays column header: the word, or a music note on phones (plays_head() in helpers.php) */
+.plays-head-icon{display:none;width:13px;height:13px;vertical-align:-2px;color:var(--accent)}
+.plays-head-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+/* A layout menu (List / Covers) that wraps under its panel title stays on the right, so its dropdown opens inside the screen */
+.panel-heading > .panel-tools,.panel-heading > .view-menu{margin-left:auto}
+.y2y-months span{grid-column:var(--at)}
+@media (max-width:620px){
+    /* Now Playing: a strip of its own under the top bar */
+    .topbar{flex-wrap:wrap;height:auto;min-height:43px;padding:4px 5px;row-gap:0}
+    .topbar .topbar-playing{order:10;flex:0 0 calc(100% + 10px);max-width:none;margin:4px -5px -4px;padding:7px 5px;gap:10px;border-top:1px solid var(--line);background:var(--panel)}
+    .topbar .np-art{flex-basis:34px;width:34px;height:34px;font-size:14px}
+    .np-meta{display:block}
+    .topbar-playing .live-pill{margin-left:auto;flex-shrink:0}
+    /* period pages: title and count on one line */
+    .period-head{gap:10px}
+    .period-title{flex-wrap:nowrap;gap:10px;min-width:0}
+    .period-title h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .period-title > .muted{white-space:nowrap;font-size:12px}
+    .period-btn{min-width:34px}
+    /* Overview › On this day: pictures the size of Recently played */
+    .otd-item .rank-art{flex-basis:38px;width:38px;height:38px;font-size:13px}
+    .otd-text{font-size:12px}
+    /* tables: no "Last" column, a note instead of "PLAYS", plain numbers */
+    .library-grid:not(.is-covers) .library-last{display:none}
+    .library-grid:not(.is-covers) .plays-head-text{display:none}
+    .library-grid:not(.is-covers) .plays-head-icon{display:inline-block}
+    .library-grid:not(.is-covers) .plays-num{min-width:0}
+    .library-grid:not(.is-covers) .library-plays{font-size:13px}
+    /* Year to year: one column per year (newest on the left), days running down, months on the left */
+    .y2y{min-width:0;display:flex;gap:3px}
+    .y2y-row{display:grid;grid-template-columns:none;grid-template-rows:42px auto;height:auto;margin:0;flex:1 1 0;min-width:9px}
+    .y2y-months-row{flex:0 0 26px;height:auto;margin:0}
+    .y2y-months,.y2y-days{grid-template-columns:none;grid-template-rows:repeat(366,2px)}
+    .y2y-months span{grid-column:auto;grid-row:var(--at)}
+    .y2y-year{writing-mode:vertical-rl;transform:rotate(180deg);align-self:end;justify-self:center;padding-bottom:4px;font-size:10px}
+}
+@media (max-width:620px){
+    /* visitors: no Actions menu on artist, release and track pages (its only items are the Discogs / MusicBrainz look-ups) */
+    .read-only .entity-side .entity-menu,.read-only .entity-side:not(:has(> :not(.entity-menu))){display:none}
+    /* Top artists / releases of the period pages: the bar and the count on a second line, so the names get the whole width */
+    .top-row:has(.top-bar){display:grid;grid-template-columns:20px 42px minmax(0,1fr) auto;grid-template-areas:"rank art text text" "rank art bar count";column-gap:12px;row-gap:4px}
+    .top-row:has(.top-bar) .top-rank{grid-area:rank}
+    .top-row:has(.top-bar) .top-art{grid-area:art}
+    .top-row:has(.top-bar) .top-text{grid-area:text}
+    .top-row:has(.top-bar) .top-bar{grid-area:bar;align-self:center;height:6px}
+    .top-row:has(.top-bar) .top-count{grid-area:count;align-self:center;line-height:1}
+}
+@media (max-width:620px){
+    /* Milestones (pixel grid, year to year): cover on the left, number and date on the first line, artist and track under them */
+    .ms-row{display:grid;grid-template-columns:42px auto minmax(0,1fr);grid-template-areas:"art n date" "art text text";column-gap:12px;row-gap:2px}
+    .ms-row .top-art{grid-area:art;align-self:center}
+    .ms-n{grid-area:n}
+    .ms-date{grid-area:date;justify-self:end}
+    .ms-row .top-text{grid-area:text;min-width:0}
+}
+/* Rank of an artist / release / track: "#12" after the title, or "Rank: #12" on a line of its own on phones (rank_line()) */
+.rank-line{display:none}
+.rank-line .entity-rank{margin-left:0}
+@media (max-width:620px){
+    .entity-title .entity-rank{display:none}
+    .rank-line{display:block;margin:2px 0 0}
+}
+/* the milestone key of a day-squares legend: on a line of its own under "fewer … more" (Overview on phones) */
+.px-legend-break{display:none}
+@media (max-width:620px){
+    .ov-heatmap .px-legend-break{display:block;flex-basis:100%;height:0}
+    .ov-heatmap .px-legend i.px-ms{margin-left:0}
+    /* Overview stat strip: whole texts on several lines if needed, the four blocks as tall as the tallest */
+    .ov-stats{grid-auto-rows:1fr}
+    .ov-stat small{white-space:normal;overflow:visible;text-overflow:clip}
+}
+
+/* Overview: the artists, releases and tracks cards link to their library tab, which shares their colour */
+.stat-artists,.tab-artists{--kind:var(--green)}
+.stat-releases,.tab-releases{--kind:var(--warn)}
+.stat-tracks,.tab-tracks{--kind:var(--milestone)}
+.stat-labels,.tab-labels{--kind:var(--error)}
+a.stat-card{color:inherit;text-decoration:none;transition:background .15s}
+.stat-artists,.stat-releases,.stat-tracks,.stat-labels{border-left:3px solid var(--kind)}
+a.stat-card:hover{background:var(--bg)}
+.tab[class*="tab-"]{box-shadow:inset 0 2px 0 var(--kind,transparent)}
+.tab.is-active[class*="tab-"]{box-shadow:inset 0 2px 0 var(--kind,var(--accent));color:var(--text-strong)}
+
+/* Artist picture and release cover: click to see them larger (app.js, [data-zoom]) */
+.zoom-trigger{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.zoom-modal{padding:0;border:0;background:none;max-width:none;max-height:none;overflow:visible}
+.zoom-modal::backdrop{background:rgba(0,0,0,.82)}
+.zoom-modal img{display:block;max-width:min(92vw,1000px);max-height:88vh;width:auto;height:auto;border-radius:var(--radius);box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:zoom-out}
+.zoom-close{position:fixed;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
+.zoom-loading{display:none;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.zoom-modal.is-loading .zoom-loading{display:flex}
+.zoom-modal.is-loading img{filter:blur(2px);opacity:.85}
+.zoom-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:zoom-spin .8s linear infinite}
+@keyframes zoom-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.zoom-spinner{animation:none}}
+/* Artist picture window: the gallery (each picture with its source, its picks, Use this / Remove) */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
+.gallery-item{margin:0;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--inset-bg)}
+.gallery-item.is-shown{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gallery-thumb{aspect-ratio:1;border-radius:calc(var(--radius) - 2px);overflow:hidden;background:var(--panel)}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-item figcaption{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gallery-badge{align-self:flex-start;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.gallery-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+/* Zoom window: arrows through the artist's other pictures */
+.zoom-nav{display:none;position:fixed;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:var(--radius);background:rgba(0,0,0,.55);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+.zoom-nav:hover,.zoom-nav:focus-visible{background:rgba(0,0,0,.8)}
+.zoom-prev{left:14px}
+.zoom-next{right:14px}
+.zoom-count{display:none;margin:10px 0 0;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.zoom-modal.has-set .zoom-nav,.zoom-modal.has-set .zoom-count{display:block}
+@media (max-width:620px){.zoom-nav{width:36px;height:52px;font-size:28px}.zoom-prev{left:6px}.zoom-next{right:6px}}
+/* Zoom window: "Use this picture" (the account's own pages) */
+.zoom-pick{display:none;margin:10px 0 0;text-align:center}
+.zoom-modal.can-pick .zoom-pick{display:block}
+.zoom-pick .button:disabled{opacity:1;cursor:default;background:var(--accent);border-color:var(--accent);color:#fff}
+/* Sidebar: the source code link next to the version */
+.sidebar-version{display:flex;align-items:center;justify-content:center;gap:5px;line-height:12px}
+.source-link{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none}
+.source-link svg{display:block;flex:none}
+.source-link:hover,.source-link:focus-visible{color:var(--text)}
+/* The Earlog mark (brand_mark()): light bars on the accent tile */
+.brand-mark{color:var(--white)}
+.brand-mark svg{display:block;width:100%;height:100%}
+/* Overview: the stat blocks that lead to a page (this month, the milestones) */
+a.ov-stat{color:inherit;text-decoration:none;transition:background .15s}
+a.ov-stat:hover{background:var(--bg)}
+/* Pixel grid: a period shown from the Overview (?from=&to=): its days get a border in the milestone colour */
+.px-grid.has-range a.px-in-range{box-shadow:0 0 0 1px var(--milestone)}
+.px-range-note{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.px-range-note a{color:var(--text-soft)}
+/* Overview: a stat block that leads to a page and holds a link of its own (Average: all time, and its busiest day). A cover link
+   fills the block; the inner link sits above it. */
+.ov-stat-linked{position:relative;transition:background .15s}
+.ov-stat-linked:hover{background:var(--bg)}
+.ov-stat-cover{position:absolute;inset:0;border-radius:inherit}
+.ov-stat-linked small a{position:relative;z-index:1}
+/* Growth chart on a year's page: that year's months */
+.linechart-period{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--milestone) 12%,transparent);border-left:1px solid var(--milestone);border-right:1px solid var(--milestone);pointer-events:none}
+.linechart-period span{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1;color:var(--milestone)}
+/* Artist race (views/artist-race.php, assets/race.js): the artists to pick on the left, the chart on the right */
+.race{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:stretch}
+.race > .panel{margin:0}
+.race{margin-bottom:16px}
+.race-pick{display:flex;flex-direction:column;gap:10px;height:0;min-height:100%}   /* as high as the chart, never higher: the list scrolls */
+.race-search{width:100%}
+.race-chips{flex:1 1 0;min-height:0;display:flex;flex-wrap:wrap;gap:5px;overflow-y:auto;align-content:flex-start}
+.race-chip{padding:3px 8px;border:1px solid var(--line);border-radius:var(--radius-small);background:var(--control-bg);color:var(--text-soft);font:inherit;font-size:12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.race-chip:hover{border-color:var(--muted);color:var(--text-strong)}
+.race-chip[aria-pressed="true"]{border-color:var(--chip);color:var(--text-strong)}
+.race-chip[hidden]{display:none}
+.race-note{margin:0;font-size:12px}
+.race-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.race-toolbar .button[aria-pressed="true"]{background:var(--panel);color:var(--text-strong);font-weight:600}
+.race-status{font-size:12px}
+.race-chart{min-height:300px}
+.race-svg{display:block;width:100%;height:auto;overflow:visible}
+.race-grid{stroke:var(--line);stroke-width:1}
+.race-axis{stroke:var(--muted);stroke-width:1}
+.race-tick{fill:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px}
+.race-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.race-label{font-size:12px;font-weight:600}
+.race-guide{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.race-help{margin:8px 0 0;font-size:12px}
+.race-tip strong{font-size:12px}
+.race-tip-row{display:flex;align-items:center;gap:6px}
+.race-tip-row i{width:8px;height:8px;border-radius:50%;flex:none}
+@media (max-width:900px){.race{grid-template-columns:minmax(0,1fr)}.race-pick{height:auto;min-height:0}.race-chips{flex:none;max-height:180px}}
+@media (max-width:620px){.race-head .period-title{flex-wrap:wrap;row-gap:2px}.race-head .period-title > .muted{white-space:normal}}   /* Artist race: the subtitle goes under the title */
+/* Artist of the month (views/overview-monthly-top.php): a row of twelve per year */
+.mt-years{display:grid;gap:18px}
+.mt-year{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.mt-year-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);padding-top:4px}
+.mt-year-label:hover{text-decoration:underline}
+.mt-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.mt-cell{display:grid;gap:3px;min-width:0;font-size:12px;line-height:1.25}
+.mt-art{position:relative;display:block;aspect-ratio:1;border-radius:var(--radius-small);overflow:hidden;background:var(--inset-bg)}
+.mt-art img{display:block;width:100%;height:100%;object-fit:cover}
+.mt-art:hover img{opacity:.85}
+.mt-fallback{display:grid;place-items:center;height:100%;color:var(--muted);font-size:20px}
+.mt-month{position:absolute;left:4px;top:4px;padding:1px 4px;border-radius:var(--radius-small);background:rgba(0,0,0,.6);color:#fff;font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase}
+.mt-empty{aspect-ratio:1;position:relative;border:1px dashed var(--line);border-radius:var(--radius-small);align-self:start}
+.mt-empty .mt-month{background:none;color:var(--muted)}
+.mt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-strong);font-weight:600}
+.mt-name a{color:inherit}
+.mt-plays{color:var(--muted);font:12px 'Inter',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.mt-months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:620px){.mt-year{grid-template-columns:minmax(0,1fr);gap:6px}.mt-months{gap:6px}}
+/* Artist lifespans (views/overview-lifespans.php): name | months | listens; year lines behind the months */
+.ls-panel .panel-heading{flex-wrap:wrap;gap:10px}
+.ls-panel .button-group .button[aria-pressed="true"]{background:var(--panel);color:var(--text-strong);font-weight:600}
+.ls-chart{--ls-name:200px;--ls-plays:64px;position:relative}
+.ls-axis{position:relative;height:16px;margin:0 var(--ls-plays) 4px var(--ls-name)}
+.ls-axis span{position:absolute;top:0;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+.ls-lines{position:absolute;top:20px;bottom:0;left:var(--ls-name);right:var(--ls-plays);pointer-events:none}
+.ls-lines i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.ls-rows{position:relative}
+.ls-row{display:grid;grid-template-columns:var(--ls-name) minmax(0,1fr) var(--ls-plays);align-items:center;height:22px}
+.ls-row:hover{background:var(--tint)}
+.ls-name{display:flex;align-items:baseline;gap:6px;min-width:0;padding-right:10px;font-size:12px}
+.ls-name a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-strong);font-weight:600;min-width:0}
+.ls-name small{flex:none;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px}
+.ls-track{display:block;width:100%;height:14px;fill:var(--accent);cursor:crosshair}
+.ls-span{fill:var(--muted);fill-opacity:.6}
+.ls-plays{text-align:right;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px}
+@media (max-width:620px){.ls-chart{--ls-name:110px;--ls-plays:44px}.ls-name small{display:none}}
+.ls-summary{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 var(--radius-small) var(--radius-small) 0;font-size:13px;line-height:1.5;color:var(--text)}
+.ls-summary strong{color:var(--text-strong)}
+.ls-summary:empty{display:none}
+.sidebar nav a span .nav-icon{display:block;width:16px;height:16px;margin:0 auto}   /* a drawn icon among the text ones (Artist race: a podium) */
+/* Binges (views/overview-binges.php): rank, cover, name and dates, a bar per day of the week, listens */
+.binge-summary{margin-bottom:17px}
+.binge-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);box-sizing:border-box;min-height:69px}
+.binge-row:last-child{border-bottom:0}
+.binge-rank{flex:0 0 18px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.binge-when{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.binge-row .top-text{min-width:0;overflow:hidden}
+.binge-when:hover{color:var(--text-soft);text-decoration:underline}
+.binge-side{flex:none;display:flex;align-items:center;gap:8px}
+.binge-days{display:flex;align-items:flex-end;gap:2px;width:52px;height:26px;border-bottom:1px solid var(--line)}
+.binge-days i{flex:1;background:var(--accent);border-radius:1px 1px 0 0;min-width:0}
+.binge-days i:hover{background:var(--milestone)}
+.binges .top-count{flex:0 0 40px}
+
+/* Comebacks (views/overview-comebacks.php): the lifespans chart (.ls-*), with the silence as a dashed line and the month of the return */
+.cb-chart{--ls-plays:56px}
+.cb-row{height:24px}
+.cb-gap{stroke:var(--milestone);stroke-width:1.5;stroke-dasharray:4 3;opacity:.85}
+.cb-gap-hit{fill:transparent}
+.cb-row:hover .cb-gap{opacity:1;stroke-width:2}
+.cb-back{fill:var(--milestone)}
+.cb-len{color:var(--text-soft)}
+@media (max-width:620px){.cb-chart{--ls-plays:48px}.ls-axis span:not(:nth-child(4n+1)){display:none}}
+/* A release's artist under the Lifespans and Comebacks rows: cut before the release title is */
+.ls-name a{flex:0 1 auto}
+.ls-name small.ls-sub{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* On repeat (views/overview-on-repeat.php): a dot per run on the calendar (higher: more times in a row), then the longest runs */
+.rp-summary{margin-bottom:17px}
+.rp-chart{position:relative;padding:8px 0 0 34px}
+.rp-plot{position:relative;height:240px;border-bottom:1px solid var(--line);margin:0 8px 0 0}
+.rp-hline{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
+.rp-hline b{position:absolute;right:100%;top:-7px;padding-right:6px;font:400 10px 'JetBrains Mono',monospace;color:var(--muted)}
+.rp-vline{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);opacity:.5;pointer-events:none}
+.rp-dot{position:absolute;width:9px;height:9px;margin:0 0 -4.5px -4.5px;border-radius:50%;background:var(--accent);opacity:.7;transition:transform .1s}
+.rp-dot:hover{opacity:1;transform:scale(1.5);z-index:2}
+.rp-dot.is-top{background:var(--milestone);opacity:1}
+.rp-axis{position:relative;height:18px;margin:4px 8px 0 0}
+.rp-axis span{position:absolute;top:0;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.rp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rp-rows),auto);grid-auto-flow:column;column-gap:28px}
+.rp-list .binge-row:last-child{border-bottom:1px solid var(--line)}
+.rp-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rp-times{font:600 15px 'JetBrains Mono',monospace;color:var(--text-strong)}
+.rp-long{font:400 10px 'JetBrains Mono',monospace;color:var(--muted)}
+@media (max-width:900px){.rp-list{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}}
+@media (max-width:620px){.rp-plot{height:200px}.rp-axis span:not(:nth-child(2n+1)){display:none}}
+
+/* Listening clock: day × hour heatmap (cell shade = --v, 0..1 of the busiest slot), totals per day (right) and per hour (below) */
+.ck-panel .panel-heading{align-items:flex-start}
+.ck-year{width:auto;flex:none}
+.ck-grid{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr)) 72px;gap:3px;align-items:center}
+.ck-day{font:400 11px 'JetBrains Mono',monospace;color:var(--muted)}
+.ck-cell{display:block;aspect-ratio:1;border-radius:var(--radius-small);background:color-mix(in srgb,var(--accent) calc(var(--v,0) * 100%),var(--raised))}
+.ck-cell:hover,.ck-total:hover,.ck-htotal:hover{outline:1px solid var(--text-strong);outline-offset:1px}
+.ck-total{display:block;height:60%;margin-left:6px;border-radius:var(--radius-small)}
+.ck-total i,.ck-htotal i{display:block;background:color-mix(in srgb,var(--accent) 55%,var(--raised));border-radius:var(--radius-small)}
+.ck-total i{height:100%}
+.ck-htotal{display:flex;align-items:flex-end;height:36px;margin-top:4px}
+.ck-htotal i{width:100%}
+.ck-hour{font:400 10px 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
+.ck-artists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.ck-artists .binge-row:last-child{border-bottom:0}
+.ck-share{flex:none;font:600 15px 'JetBrains Mono',monospace;color:var(--text-strong)}
+@media (max-width:900px){.ck-artists{grid-template-columns:minmax(0,1fr)}.ck-artists>div+div{margin-top:20px}}
+@media (max-width:620px){.ck-grid{grid-template-columns:28px repeat(24,minmax(0,1fr)) 30px;gap:1px}.ck-total{margin-left:3px}.ck-hour{font-size:9px}.ck-panel .panel-heading{flex-wrap:wrap}}
+
+/* Curiosity meter: a bar per month (height = different artists per block of listens), the 12-month average as a line */
+.cu-plot{height:220px}
+.cu-bars{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cu-bar rect{fill:color-mix(in srgb,var(--accent) 70%,var(--raised))}
+.cu-bar:hover rect{fill:var(--accent)}
+.cu-avg{border-top-color:var(--muted);border-top-style:dotted}
+.cu-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cu-line polyline{fill:none;stroke:var(--milestone);stroke-width:2;stroke-linejoin:round}
+.cu-row{min-height:0}
+.cu-row .top-text>span{display:block}
+
+/* Lifespans and Comebacks rows: a small picture of the artist or cover of the release before the name */
+.ls-row,.cb-row{height:50px}
+.ls-name{align-items:center}
+.ls-name small{align-self:center}
+.ls-art{flex:none;width:42px;height:42px;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;background:var(--inset-bg);color:var(--muted);border:1px solid var(--line);font-size:14px}
+.ls-art a{display:block;width:100%;height:100%}
+.ls-art img{width:100%;height:100%;object-fit:cover;display:block}
+.ls-chart{--ls-name:260px}
+@media (max-width:620px){.ls-chart{--ls-name:150px}}
+/* Bars of percentage in the Listening clock and Curiosity meter lists */
+.ck-row .top-bar,.cu-row .top-bar{flex-basis:90px}
+@media (max-width:620px){.ck-row .top-bar,.cu-row .top-bar{flex-basis:44px}}
+.ck-artists[hidden]{display:none}
+/* the taller rows: picture on the left, name above its artist (or years) as in the other lists */
+.ls-name{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-content:center}
+.ls-name .ls-art{grid-row:1 / 3}
+.ls-name>a,.ls-name small,.ls-name small.ls-sub{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:620px){.ls-name small{display:block}.ls-name{column-gap:8px}}
+.ls-art a{display:grid;place-items:center}
+/* Same type as the library and the listening history: names 14px, the line under them 12px Inter */
+.ls-name{font-size:14px}
+.ls-name small,.ls-name small.ls-sub{font:12px 'Inter',system-ui,-apple-system,sans-serif;color:var(--muted)}
+.ck-row .top-text>span,.cu-row .top-text>span{font-size:12px}
+.binge-when{font:12px 'Inter',system-ui,-apple-system,sans-serif}
+/* the line under a name (artist, dates) and the numbers on the right, as in the library: 12px, and counts in 14px Inter */
+.binge-row .top-text>span{font-size:12px}
+.rp-times,.ck-share{font:400 14px 'Inter',system-ui,-apple-system,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+.rp-long{font:12px 'Inter',system-ui,-apple-system,sans-serif;color:var(--muted)}
+/* Artist page: the "What comes next" window (a library table in a dialog) */
+.next-modal{width:min(94vw,640px);max-height:88vh;overflow:auto}
+.next-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.next-sum{margin:0 0 12px}
+
+/* Nerd corner (views/nerd-corner.php): a card per whole-history chart */
+.nerd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:17px}   /* 1fr rows: every card as tall as the tallest */
+@media (max-width:1100px){.nerd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.nerd-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}}
+.nerd-card{display:flex;gap:14px;align-items:flex-start;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--text);text-decoration:none;transition:border-color .15s}
+.nerd-card:hover{border-color:var(--accent)}
+.nerd-card:hover strong{color:var(--accent)}
+.nerd-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:var(--radius-small);background:var(--raised);color:var(--accent);font-size:20px}
+.nerd-icon .nav-icon{width:20px;height:20px}
+.nerd-text{display:grid;gap:3px;min-width:0}
+.nerd-text strong{font-size:14px;color:var(--text-strong)}
+.nerd-text span{font-size:12px;color:var(--muted);line-height:1.45}
+
+/* Release decades: every decade keeps one color on every chart (slot = (2020 - decade) / 10, the newest first). Fixed, muted colors,
+   not the theme's, in the tone of Fresh or old's: neighbors checked apart, also for color-blind readers, on dark and light themes */
+.dc-c1{--dc:#4f86b8}.dc-c2{--dc:#e08a4f}.dc-c3{--dc:#4fa89a}.dc-c4{--dc:#d9b44a}
+.dc-c5{--dc:#d484a0}.dc-c6{--dc:#5b8a48}.dc-c7{--dc:#8e7cc3}.dc-c8{--dc:#c2544a}
+.dc-plot{height:200px}
+.dc-bar{position:absolute;bottom:0;background:var(--dc);border-radius:1px 1px 0 0;box-shadow:inset -1px 0 0 var(--panel)}
+.dc-bar:hover{filter:brightness(1.2)}
+.dc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0 34px;font-size:12px;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text)}
+.dc-legend span{display:inline-flex;align-items:center;gap:6px}
+.dc-legend i,.dc-swatch{display:inline-block;width:12px;height:12px;border-radius:var(--radius-small);background:var(--dc);flex:0 0 12px}
+.dc-swatch{width:10px;flex-basis:10px;height:42px}
+.dc-row .top-bar>span{background:var(--dc)}
+
+/* Stacked columns (Release decades, Fresh or old): a column per year, its parts as shares, 2px apart */
+.st-plot{height:220px}
+.st-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;align-items:stretch}
+.st-col{display:flex;flex-direction:column-reverse;gap:2px;min-width:0}
+.st-seg{display:block;background:var(--dc);min-height:1px;flex:0 1 0px}   /* flex-grow = the share: the parts fill what the gaps leave */
+.st-seg:first-child{border-radius:0}
+.st-seg:last-child{border-radius:var(--radius-small) var(--radius-small) 0 0}
+.st-seg:hover{filter:brightness(1.2)}
+.st-axis{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;margin:4px 8px 0 0;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-align:center}
+.st-axis span{white-space:nowrap;overflow:visible}
+@media (max-width:620px){.st-axis .st-minor{visibility:hidden}}   /* phones: fewer year labels */
+
+/* Fresh or old: age groups as heat, red for the freshest, orange, yellow, mint, cyan, to blue for the oldest (neighbors checked apart, also
+   for color-blind readers; light themes get a deeper red and orange and a softer yellow and cyan, light-dark() following the
+   theme's color-scheme) */
+.fr-b0{--dc:light-dark(#b02a1c,#d93829)}.fr-b1{--dc:light-dark(#e6732f,#f2853b)}.fr-b2{--dc:light-dark(#edcb4c,#f9e076)}
+.fr-b3{--dc:light-dark(#7fbf8e,#8fcb9b)}.fr-b4{--dc:light-dark(#3c8fb0,#4aa0be)}.fr-b5{--dc:light-dark(#21497a,#2b5c8f)}
+.fr-split{display:flex;gap:2px;height:28px;margin-top:4px}
+.fr-seg{display:block;background:var(--dc);min-width:2px}
+.fr-seg:first-child{border-radius:var(--radius-small) 0 0 var(--radius-small)}
+.fr-seg:last-child{border-radius:0 var(--radius-small) var(--radius-small) 0}
+.fr-seg:hover{filter:brightness(1.15)}
+.fr-key{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}
+.fr-key div{display:grid;grid-template-columns:12px minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:center}
+.fr-key i{width:12px;height:12px;border-radius:var(--radius-small);background:var(--dc)}
+.fr-key span{font-size:12px;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text)}
+.fr-key b{grid-column:2;font-size:14px;font-weight:600;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text-strong)}
+.fr-key small{grid-column:2;font-size:12px;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--muted)}
+@media (max-width:900px){.fr-key{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.fr-key{grid-template-columns:repeat(2,minmax(0,1fr))}.st-cols,.st-axis{gap:1px}.st-col{gap:1px}}
+/* the rows of a list share one grid, so the bars line up and the right column is as wide as its widest number */
+.fr-list{display:grid;grid-template-columns:auto 42px minmax(0,1fr) 90px auto;column-gap:10px}
+.fr-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:0}
+.fr-row .top-text>span{display:block;font-size:12px}
+@media (max-width:620px){.fr-list{grid-template-columns:auto 42px minmax(0,1fr) 44px auto}}
+
+/* Top of each year, Detailed tab: a Discovery-like panel per year; the top 3 of each column share one grid, so their bars line up */
+.tabs + .top-grid > .panel:first-child{border-top-left-radius:0}
+.ty-list{display:grid;grid-template-columns:auto 42px minmax(0,1fr) 60px auto;column-gap:10px;row-gap:10px}
+.ty-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center}
+.ty-row .top-bar{flex:none;width:100%}
+.ty-row .top-text>span{font-size:12px}
+.ty-count{text-align:right;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;color:var(--text)}
+.ty-panel .discovery-count{margin-bottom:14px}
+/* Lifespans, Comebacks: the name and its artist badges on one line, the name cut short first */
+.ls-name .ls-title{display:flex;align-items:center;min-width:0}
+.ls-name .ls-title>a{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.ls-name .ls-title .artist-badges{flex:none}
+/* Whole-history pages (Top, Discovery, Nerd corner): on phones the subtitle goes under the title, which keeps its full width */
+@media (max-width:620px){.period-head.has-sub .period-title{flex-direction:column;align-items:flex-start;gap:2px}.period-head.has-sub .period-title > .muted{white-space:normal}}
+
+/* Release page: original date and labels, under the artists. Many labels: the first 3, the rest behind "and N more" */
+.release-facts{margin-top:4px}
+.release-labels .label-more{display:inline}
+.release-labels .label-more summary{display:inline;cursor:pointer;list-style:none}
+.release-labels .label-more summary span{text-decoration:underline;text-underline-offset:2px}
+.release-labels .label-more summary:hover span{color:var(--accent)}
+.release-labels .label-more summary::-webkit-details-marker{display:none}
+.release-labels .label-more[open] summary{display:none}
+.release-labels .label-more[open]{display:inline}
+
+/* A label's logo (label page header, Logo window): logos are mostly drawn for a white page, often black on transparent, so they sit on a
+   white tile in both themes, whole (contain), with a little room around them */
+.label-logo-tile{background:#fff;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+.label-logo-tile img{width:100%;height:100%;object-fit:contain;border-radius:0;box-shadow:none}
+.artwork-modal.is-logo .artwork-suggestion img,.artwork-modal.is-logo .artwork-preview-image{background:#fff;object-fit:contain;padding:6px;box-sizing:border-box}
+/* A logo in a list (My Library › Labels): whole, on its white tile, in rows and in the Covers grid (the room around it is the image's
+   own padding, so the tile keeps the size of a cover) */
+.library-grid .library-art.label-logo-tile{background:none}   /* rows: only the image is white (the cell has padding) */
+.library-grid:not(.is-covers) .library-row > .library-art.label-logo-tile{display:table-cell;box-sizing:content-box;padding:6px 0 6px 12px}   /* rows: a table cell like the other pictures (34px), not the tile's flex box and 8px padding */
+.library-grid:not(.is-covers) .library-art.label-logo-tile :is(.art-link,img){width:34px;height:34px}
+.library-grid.is-covers .library-art.label-logo-tile{background:#fff}
+.library-art.label-logo-tile .art-link{display:block;width:100%;height:100%}   /* a logo is rarely square: the image fills the tile, the logo fits in it */
+.library-grid.is-covers .library-art.label-logo-tile .art-link{position:absolute;inset:0;width:auto;height:auto}   /* the tile's height comes from its aspect ratio: 100% would mean nothing */
+.library-art.label-logo-tile img{width:100%;height:100%;object-fit:contain;padding:8%;box-sizing:border-box;background:#fff}
+/* Phones: the four My Library tabs fit across */
+@media (max-width:620px){.tabs .tab{padding:10px 12px;letter-spacing:.3px}}
+/* Logo window: "Invert colours" previews the negative (a black background turns white under the filter, so the tile stays white) */
+.artwork-modal.is-logo img.is-inverted{filter:invert(1);background:#000}
+.artwork-modal.is-logo .label-logo-tile img.is-inverted{background:none}
+.artwork-modal [data-artwork-invert].is-on{border-color:var(--accent);color:var(--text-strong)}
+.artwork-modal.is-logo .artwork-actions{flex-wrap:wrap}
+
+/* Every year (overview-every-year.php): a panel per group (every year, missed 1 year...), a row per artist or release, a cell per year */
+.panel-heading h2 .ey-count{margin-left:6px;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:13px;font-weight:500;text-transform:none;color:var(--muted);vertical-align:.2em;white-space:nowrap}
+.ey-chart{--ls-name:260px;--ls-plays:64px}
+.ey-row{display:grid;grid-template-columns:var(--ls-name) minmax(0,1fr) var(--ls-plays);align-items:center;min-height:50px}
+.ey-row:not(.ey-axis):hover{background:var(--tint)}
+.ey-axis{min-height:0;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.ey-axis > span:last-child{text-align:right}
+.ey-axis .ey-cells span{text-align:center;white-space:nowrap;overflow:visible}
+.ey-cells{display:grid;grid-template-columns:repeat(var(--ey-years),minmax(0,1fr));gap:3px}
+.ey-cells i{display:block;height:22px;border-radius:var(--radius-small);background:var(--accent);opacity:var(--o,1);cursor:default}
+.ey-cells i.is-miss{background:none;opacity:1;border:1px dashed var(--muted)}
+@media (max-width:760px){.ey-chart{--ls-name:150px;--ls-plays:48px}.ey-cells{gap:1px}.ey-cells i{height:16px}.ey-axis .ey-cells span{visibility:hidden}.ey-axis .ey-cells span:first-child,.ey-axis .ey-cells span:last-child{visibility:visible}.ey-axis .ey-cells span:first-child{text-align:left}.ey-axis .ey-cells span:last-child{direction:rtl;text-align:right}}   /* phones: only the first and the last year */
+
+/* Weird stats (overview-weird-stats.php): cards about the listening, then lists of 10 per tab */
+.ws-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:17px}
+.ws-cards .stat-card{min-width:0;color:inherit;text-decoration:none}
+.ws-cards a.stat-card:hover{border-color:var(--accent)}
+.ws-cards .stat-card strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-cards .ws-small{font-family:'Inter',system-ui,-apple-system,sans-serif;text-transform:none;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-cut .panel-heading{margin-bottom:0}
+.ws-extra{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-grid .binge-row .top-text>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-note{margin:0 0 14px;font-size:12px}
+@media (max-width:900px){.ws-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.ws-cards .stat-card strong{font-size:26px}}
+.cb-how{margin:-6px 0 16px;font-size:12px;line-height:1.5;color:var(--muted)}
+.cb-how strong{color:var(--text-soft);font-weight:600}
+.ls-name small a{color:inherit;font-weight:inherit}
+
+/* Text links to an artist, release, track or label (the bold names, the grey line under them, a date, a rank) are underlined and in
+   the accent colour on hover, everywhere (as the dates of an artist page's releases): they look like the text around them until then.
+   Pictures, icons and buttons are left as they are. */
+:is(span,small,strong,p.muted,.ws-extra) > a:not([class]):hover,.played-link:hover,.entity-rank:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+/* the line under a name on Top of each year (At a glance), in the Discovery panels and the Milestones: 12px, as in the other lists */
+.top-year .top-text>span,.discovery-top .top-text>span,.ms-row .top-text>span{font-size:12px}
+
+/* Paged lists (label, artist, release and track pages): "101–200 of 3,303" and ‹ 1 … 4 5 [6] 7 8 … 34 › below the list (list_pager()),
+   " · 101–200" after the count in the panel's title. While another page loads, the rows fade. */
+.list-pager{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:16px;color:var(--muted);font-size:12px}
+.pg-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pg-link{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:var(--radius-button);color:var(--control-text);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+a.pg-link:hover{border-color:var(--accent);color:var(--accent)}
+.pg-link.is-current{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pg-link.is-off{opacity:.35}
+.pg-step{font-size:16px;line-height:1}
+.pg-gap{min-width:16px;text-align:center}
+.pg-range{color:var(--muted);font-weight:400}
+[data-pg]{scroll-margin-top:12px}
+[data-pg-body]{transition:opacity .15s}
+[data-pg].is-loading [data-pg-body]{opacity:.45;pointer-events:none}
+.list-pager + .library-grid.is-covers,.library-grid.is-covers + .list-pager{margin-top:4px}
+@media (max-width:620px){.list-pager{justify-content:center}.pg-link{min-width:36px;height:36px}}
+.panel-heading h2[tabindex]:focus:not(:focus-visible){outline:none}
+
+/* Compact bar of the artist, release, track and label pages (app.js): slides in at the top once the header has scrolled away. It
+   sits in a zero-height sticky holder, so it takes no room in the page. */
+.mini-bar-wrap{position:sticky;top:0;height:0;z-index:30}
+.mini-bar{position:absolute;left:0;right:0;top:0;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 4px 14px var(--shadow);transform:translateY(-110%);visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s}
+.mini-bar.is-shown{transform:none;visibility:visible;transition:transform .18s ease}
+.mini-inner{max-width:1280px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mini-who,.mini-where{display:flex;align-items:center;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mini-who{gap:10px;flex:1 1 auto}
+.mini-art{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-small);background:var(--inset-bg);color:var(--muted);font-size:16px}
+.mini-art img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-art.is-logo{background:#fff}
+.mini-art.is-logo img{object-fit:contain;padding:3px;box-sizing:border-box}
+.mini-text{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.mini-kind{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.6px}
+.mini-name{overflow:hidden;text-overflow:ellipsis;color:var(--text-strong);font-size:15px;font-weight:700}
+.mini-sub{overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+.mini-where{flex:0 1 auto;gap:8px;white-space:nowrap;color:var(--muted);font-size:12px}
+.mini-list{color:var(--text);font-weight:600}
+.mini-page::before{content:'·';margin-right:8px}
+.mini-who:hover .mini-name,.mini-where:hover .mini-list{color:var(--accent)}
+.has-mini-bar [data-pg]{scroll-margin-top:66px}
+@media (max-width:620px){
+  .mini-inner{padding:6px 12px;gap:10px}
+  .mini-art{width:28px;height:28px}
+  .mini-kind,.mini-sub{display:none}
+  .mini-name{font-size:14px}
+  .mini-where{font-size:11px}
+  .has-mini-bar [data-pg]{scroll-margin-top:52px}
+}
+@media (prefers-reduced-motion:reduce){.mini-bar,.mini-bar.is-shown{transition:none}}
+/* The compact bar of the day, month, year and all-time pages: the date in the header's typeface, the count, the header's arrows */
+.mini-date{font-family:'Oswald';font-weight:500;font-size:17px;letter-spacing:-.3px;text-transform:uppercase}
+.mini-bar.is-period .mini-inner{min-height:36px}
+.mini-nav{flex:0 0 auto;gap:6px}
+.mini-nav .period-btn{min-width:34px;height:30px;padding:0 10px}
+@media (max-width:620px){.mini-bar.is-period .mini-sub{display:inline}.mini-date{font-size:15px}.mini-nav .period-btn{min-width:38px;height:32px}}
+/* The compact bar of Lifespans and Comebacks: the page's tabs (small, with their colour) and its order buttons */
+.mini-tools{display:flex;align-items:center;gap:12px;flex:0 1 auto;min-width:0}
+.mini-tabs{display:flex;gap:4px;flex:0 0 auto}
+.mini-tab{padding:5px 10px;border:1px solid var(--line);border-radius:var(--radius-button);background:var(--control-bg);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 -2px 0 var(--kind,transparent)}
+.mini-tab:hover{color:var(--text)}
+.mini-tab.is-active{background:var(--panel);color:var(--text-strong);box-shadow:inset 0 -2px 0 var(--kind,var(--accent))}
+.mini-controls{flex:0 1 auto;min-width:0}
+.mini-controls .button[aria-pressed="true"]{background:var(--panel);color:var(--text-strong);font-weight:600}
+/* narrow screens: the title and the tabs on one line, the order buttons on their own line, full width */
+@media (max-width:900px){.mini-bar.is-controls .mini-inner{flex-wrap:wrap;row-gap:6px}.mini-bar.is-controls .mini-tools{display:contents}.mini-bar.is-controls .mini-controls{flex:1 1 100%;display:flex}.mini-bar.is-controls .mini-controls .button{flex:1 1 0;padding:5px 4px}}
+@media (max-width:620px){.mini-tab{padding:5px 8px}}
+.mini-pageinfo{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* "sections tabs" (Every year): the section, then the tabs, on the right; on narrow screens the tabs take a second line */
+.mini-bar.has-tabs .mini-tools{gap:16px}
+@media (max-width:900px){.mini-bar.has-tabs .mini-inner{flex-wrap:wrap;row-gap:6px}.mini-bar.has-tabs .mini-tools{display:contents}.mini-bar.has-tabs .mini-tabs{flex:1 1 100%}}

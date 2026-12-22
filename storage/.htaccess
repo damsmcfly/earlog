@@ -1,0 +1,2 @@
+# Never served over the web, whatever the server configuration: only PHP reads this folder.
+Require all denied

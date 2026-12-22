@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html" aria-current="page">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Running a server</div>
+        <h1>Reference</h1>
+<p class="lead">Every setting, script and API endpoint in one place.</p>
+
+<h2 id="configuration">Configuration</h2>
+<p>Settings are environment variables. With Docker, set them in the <code>environment:</code> block of <code>docker-compose.yml</code>; with
+Apache, with <code>SetEnv</code> in the site's configuration, then restart the server. Where neither is possible, as on shared
+hosting, copy <code>config.example.ini</code> to <code>config.ini</code> in the project folder and write them there:</p>
+<pre><code>EARLOG_CONTACT = you@example.com
+EARLOG_LOGIN_PATH = /my-door</code></pre>
+<p>A value set in the environment wins over the same line in <code>config.ini</code>.</p>
+<table>
+  <thead><tr><th>Variable</th><th>What it does</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><code>EARLOG_CONTACT</code></td><td class="wrap">An e-mail or URL sent to MusicBrainz with every request, as it asks. It identifies whoever runs
+      the server, never a user. Until it is set, Settings › Metadata shows a reminder.</td><td class="wrap"><code>self-hosted scrobbler</code></td></tr>
+    <tr><td><code>EARLOG_REGISTRATION</code></td><td class="wrap"><code>open</code>: anyone who reaches the site can create an account.
+      <code>closed</code>: only the first account.</td><td><code>closed</code></td></tr>
+    <tr><td><code>EARLOG_LOGIN_PATH</code></td><td class="wrap">A sign-in address of your own. See
+      <a href="administration.html#sign-in-address">Hiding the sign-in page</a>.</td><td><code>/login</code></td></tr>
+    <tr><td><code>EARLOG_APP_KEY</code></td><td class="wrap">The key that encrypts the ListenBrainz tokens of the relay, made with
+      <code>scripts/generate-app-key.php</code>. Keep it: saved tokens can't be read with another key.</td><td class="wrap">none (relay unavailable)</td></tr>
+    <tr><td><code>EARLOG_STORAGE</code></td><td class="wrap">The folder of everything the server writes: database, covers, pictures, caches, exports,
+      backups.</td><td><code>storage/</code></td></tr>
+    <tr><td><code>EARLOG_DB</code></td><td class="wrap">The path of the database file.</td><td class="wrap"><code>earlog.sqlite</code> in the storage folder</td></tr>
+    <tr><td><code>EARLOG_AUTO_METADATA</code></td><td class="wrap"><code>0</code> switches off the <a href="metadata.html#automatic">automatic
+      lookups</a> after each scrobble.</td><td>on</td></tr>
+    <tr><td><code>EARLOG_MILESTONE</code></td><td class="wrap">A milestone every N listens, on the pixel grid and year-to-year pages.</td><td><code>25000</code></td></tr>
+  </tbody>
+</table>
+<h3 id="docker-only">Docker only</h3>
+<table>
+  <thead><tr><th>Variable</th><th>What it does</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><code>TZ</code></td><td class="wrap">The time zone of your history: where each day starts, and what "today" is.</td><td><code>UTC</code></td></tr>
+    <tr><td><code>EARLOG_WORKER_MINUTES</code></td><td class="wrap">How often the lookup workers run, in minutes. <code>0</code>: never.</td><td><code>15</code></td></tr>
+    <tr><td><code>EARLOG_BACKUPS</code></td><td class="wrap">How many daily backups to keep. <code>0</code>: no backups.</td><td><code>7</code></td></tr>
+    <tr><td><code>EARLOG_WORKERS</code></td><td class="wrap"><code>0</code> stops every background job, the relay and backups included.</td><td>on</td></tr>
+  </tbody>
+</table>
+<p>Without Docker, the time zone is PHP's <code>date.timezone</code>.</p>
+
+<h2 id="scripts">Command-line scripts</h2>
+<p>Run from the project folder: <code>php scripts/name.php</code>. With Docker:
+<code>docker compose exec -u www-data earlog php scripts/name.php</code>.</p>
+<table>
+  <thead><tr><th>Script</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>import-history.php</code></td><td class="wrap"><code>&lt;username&gt; --source=listenbrainz|lastfm|spotify|maloja|koito|rockbox|earlog [file|folder …]</code>
+      imports like the <span class="ui">Import</span> button. Without a file, reads that source's files in the <code>import</code> folder.
+      <code>--dry-run</code> counts without writing. <code>--window=60</code> sets the seconds within which the same title counts as already there.</td></tr>
+    <tr><td><code>export-history.php</code></td><td class="wrap"><code>&lt;username&gt; [output.zip] [--earlog [--no-pictures]]</code> writes an export for
+      another platform, or with <code>--earlog</code> for another Earlog. Without <code>output.zip</code>, it is offered in Settings for 24 hours.</td></tr>
+    <tr><td><code>backup.php</code></td><td class="wrap"><code>[folder] [--keep=N]</code> writes a checked copy of the database, safe while the server runs.
+      See <a href="administration.html#backups">Backups</a>.</td></tr>
+    <tr><td><code>reset-password.php</code></td><td class="wrap"><code>&lt;username or email&gt;</code> sets and prints a new random password.</td></tr>
+    <tr><td><code>generate-app-key.php</code></td><td class="wrap">Prints a new key for <code>EARLOG_APP_KEY</code>.</td></tr>
+    <tr><td><code>relay-worker.php</code></td><td class="wrap">Sends up to 30 waiting listens to ListenBrainz. Every minute, if the relay is used.</td></tr>
+    <tr><td><code>metadata-worker.php</code></td><td class="wrap">Fetches the details and covers of releases waiting for them. <code>--retry-failed</code>.</td></tr>
+    <tr><td><code>release-metadata-worker.php</code></td><td class="wrap">Looks up releases without an MBID. <code>--retry-errors</code>.</td></tr>
+    <tr><td><code>artist-metadata-worker.php</code></td><td class="wrap">Looks up artists without an MBID. <code>--retry-errors</code>.</td></tr>
+    <tr><td><code>artist-mbid-from-releases.php</code></td><td class="wrap">Gives artists the MBID MusicBrainz credits on their releases. <code>--retry</code>.</td></tr>
+    <tr><td><code>metadata-backfill.php</code></td><td class="wrap">Queues the covers of every release MBID found in your listens; then run <code>metadata-worker.php</code>.</td></tr>
+  </tbody>
+</table>
+<p>The lookup workers exit with code 2 when MusicBrainz is rate limiting: run them again later.</p>
+
+<h2 id="api">HTTP API</h2>
+<p>Compatible with ListenBrainz. Authenticate with the header <code>Authorization: Token YOUR_API_TOKEN</code>.</p>
+<table>
+  <thead><tr><th>Request</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /health</code></td><td class="wrap">Status, application name and version. No token needed.</td></tr>
+    <tr><td><code>GET /1/validate-token</code></td><td>Checks a token.</td></tr>
+    <tr><td><code>POST /1/submit-listens</code></td><td class="wrap">Sends listens: <code>single</code> or <code>playing_now</code> (one listen), or
+      <code>import</code> (up to 1000).</td></tr>
+    <tr><td><code>GET /1/user/{username}/listen-count</code></td><td class="wrap">The number of listens of the account of the token.</td></tr>
+    <tr><td><code>GET /1/user/{username}/listens</code></td><td class="wrap">Its listens: <code>count</code> (up to 1000), <code>min_ts</code>, <code>max_ts</code>.</td></tr>
+  </tbody>
+</table>
+<p>A listen needs <code>artist_name</code>, <code>track_name</code> and, except for <code>playing_now</code>, a <code>listened_at</code> timestamp.</p>
+<pre><code>curl -X POST https://music.example.com/1/submit-listens \
+  -H "Authorization: Token YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"listen_type":"single","payload":[{"listened_at":1734567890,
+       "track_metadata":{"artist_name":"Boards of Canada","track_name":"Roygbiv",
+       "release_name":"Music Has the Right to Children"}}]}'</code></pre>
+
+<h2 id="storage">The storage folder</h2>
+<table>
+  <thead><tr><th>Path</th><th>Holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>earlog.sqlite</code></td><td class="wrap">The database. With <code>-wal</code> and <code>-shm</code> next to it while the server runs.</td></tr>
+    <tr><td><code>artwork/</code></td><td class="wrap">Covers from the Cover Art Archive; <code>artwork/full/</code> their large versions (older covers get theirs the first time one is
+      opened larger); <code>artwork/custom/</code> those added by hand.</td></tr>
+    <tr><td><code>artist-images/</code></td><td class="wrap">Artist pictures, from Deezer or added by hand. <code>meta/</code> holds what
+      was found for each artist, gathered in <code>meta/index.json</code> (rebuilt when deleted).</td></tr>
+    <tr><td><code>backups/</code></td><td>The copies made by <code>backup.php</code>.</td></tr>
+    <tr><td><code>exports/</code></td><td>Exports waiting for download, for 24 hours.</td></tr>
+    <tr><td><code>cache/</code></td><td class="wrap">The saved whole-history pages and Overview blocks (see <a href="#speed">Speed</a>). Can be deleted any time.</td></tr>
+    <tr><td><code>sessions/</code></td><td class="wrap">Sign-in sessions, kept 30 days after the last visit. Deleting them signs everyone out.</td></tr>
+  </tbody>
+</table>
+<p>Export files to import go in the <code>import</code> folder at the root of the project, not in <code>storage</code>.</p>
+
+<h2 id="speed">Speed</h2>
+<p>The slow pages are saved in <code>storage/cache/</code> and reused:</p>
+<ul>
+  <li><strong>Top, Discovery, the all-time page, this year&rsquo;s page and the Overview</strong> change with every scrobble. They are
+    shown as saved, and built again in the background once the page has been sent, so they are at most one visit behind. The
+    newest listens, Recently played, Now playing and the total of listens are always up to date.</li>
+  <li><strong>A change you make</strong> (an edit, a merge, a deletion, a setting) discards every saved page, so you never see what you
+    just changed in its old form. The all-time page, this year&rsquo;s page, Top and Discovery are then built again in the
+    background. Signing in or out does not count as a change.</li>
+  <li>The other whole-history pages (other years, months, days, Pixel grid, Year to year) are kept until the data changes.</li>
+  <li><strong>Labels</strong> (the Labels tab and each label page) are saved too. A label or logo found by the metadata jobs shows at the
+    next visit.</li>
+  <li>The 150 saved pages used last are kept, so a page you open often stays saved even after browsing many days or months.</li>
+  <li>Background work needs PHP-FPM or LiteSpeed. With Apache&rsquo;s mod_php or <code>php -S</code>, a saved page is shown for up to
+    10 minutes after new scrobbles, then built while you wait.</li>
+  <li><strong>Pictures</strong> are cached by your browser: covers for a week, artist pictures for 30 days, covers added by hand for a
+    year. A reload only asks whether they changed.</li>
+  <li>What the artist pictures job found for each artist is gathered in one index file
+    (<code>artist-images/meta/index.json</code>), so Settings opens quickly. The first visit after it is deleted builds it again,
+    which takes a moment with thousands of artists.</li>
+</ul>
+<p>Deleting <code>storage/cache/</code> or the index is always safe; the next visit is just slower.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="administration.html"><small>Previous</small>Running a server</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

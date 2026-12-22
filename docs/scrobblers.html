@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecting a scrobbler - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html" aria-current="page">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Getting started</div>
+        <h1>Connecting a scrobbler</h1>
+<p class="lead">Earlog speaks the ListenBrainz submission protocol. Any player or scrobbler that can send listens to
+ListenBrainz can send them to Earlog instead, or as well.</p>
+
+<h2 id="token">Your API token</h2>
+<p>Each account has its own token, which tells Earlog whose listen it receives. Find it in
+<span class="path">Settings › Scrobbling › Connect a scrobbler</span>.</p>
+<p>The token is shown <strong>once</strong>, right after it is created, with a <span class="ui">Copy token</span> button. Earlog
+then stores only a fingerprint of it, the way it stores passwords, so it cannot show it again. If you lose it, press
+<span class="ui">Regenerate API token</span>: you get a new one, and the old one stops working, so give the new one to every
+scrobbler you use.</p>
+
+<h2 id="settings">What to enter in your scrobbler</h2>
+<p>Look for a ListenBrainz option with a custom server address. The same panel in Settings lists these values with
+<span class="ui">Copy</span> buttons.</p>
+<figure class="shot">
+  <a href="assets/img/settings-scrobbling.webp"><img src="assets/img/settings-scrobbling.webp" width="950" height="269" alt="The Connect a scrobbler panel, with the server URL, the API endpoint and the Authorization header." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Scrobbling › Connect a scrobbler.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Server or API URL</td><td class="wrap">The address of your Earlog site, such as <code>https://music.example.com</code></td></tr>
+    <tr><td>Submission endpoint</td><td><code>/1/submit-listens</code></td></tr>
+    <tr><td>Token or authorization</td><td class="wrap">Your API token. Where a full header is asked for: <code>Token YOUR_API_TOKEN</code></td></tr>
+  </tbody>
+</table>
+<p>To check a token by hand:</p>
+<pre><code>curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/validate-token</code></pre>
+
+<h2 id="what-is-kept">What Earlog keeps from each scrobble</h2>
+<ul>
+  <li><strong>Everything the scrobbler sends</strong> is stored as received: player, duration, track number, MusicBrainz IDs and so on.
+    Your later edits never overwrite it.</li>
+  <li><strong>MusicBrainz IDs</strong> in a scrobble are used right away: an artist ID links the listen to that artist, and a release ID
+    queues the release's cover and details.</li>
+  <li><strong>Names in another capitalisation</strong> join what your library already has: "smuv" goes to "SMUV" if that artist exists,
+    and is shown as "SMUV".</li>
+  <li><strong>Your merges and renames apply</strong>: a scrobble of an artist you merged goes straight to the one you kept.</li>
+</ul>
+<p>Scrobblers can send single listens, batches of up to 1000 (for catching up after being offline), and "playing now"
+notifications.</p>
+
+<h2 id="now-playing">Now Playing</h2>
+<p>When your scrobbler sends "playing now" notifications, the track appears at the top of every page with its cover, marked LIVE, and
+on your Overview. It disappears when the track's duration is over, or after 10 minutes without news from the player. Visitors of a
+public profile see it too.</p>
+
+<h2 id="several">Several scrobblers at once</h2>
+<p>You can connect as many players and scrobblers as you like with the same token. A play sent again with the same time, artist and track,
+as a scrobbler does when it retries, is stored once. But two scrobblers rarely date the same play to the same second, so each
+would usually be stored: Earlog looks for near doubles only when <a href="importing.html#duplicates">importing</a> files. Prefer one scrobbler per
+player, or a tool such as multi-scrobbler that gathers your players and sends each play once.</p>
+
+<h2 id="relay">Forwarding to ListenBrainz</h2>
+<p>The relay sends a copy of every new listen to your ListenBrainz profile, so ListenBrainz stays up to date without a second
+scrobbler. Listens are sent exactly as they were scrobbled.</p>
+<ol class="steps">
+  <li><p><strong>The server needs an encryption key</strong> to store your ListenBrainz token safely. Until it has one,
+    <span class="path">Settings › Scrobbling › ListenBrainz relay</span> says so. Whoever runs the server creates it once:</p>
+<pre><code>php scripts/generate-app-key.php</code></pre>
+    <p>and sets what it prints as <code>EARLOG_APP_KEY</code> (in <code>docker-compose.yml</code> with Docker), then restarts the
+    server. Keep that key: tokens saved with it cannot be read with another one.</p></li>
+  <li><p><strong>Paste your ListenBrainz user token</strong> (from your ListenBrainz settings page) in
+    <span class="path">Settings › Scrobbling › ListenBrainz relay</span>, switch on <span class="ui">Relay to ListenBrainz</span> and
+    press <span class="ui">Save relay settings</span>. The token is encrypted and never shown again.</p></li>
+  <li><p><strong>The relay worker sends the queue.</strong> With Docker it runs every minute by itself. Otherwise, schedule
+    <code>scripts/relay-worker.php</code> every minute: see <a href="administration.html#background-jobs">Background jobs</a>.</p></li>
+</ol>
+<p>A listen that cannot be sent is tried again later, waiting 30 seconds, then twice as long each time, up to an hour, and given up
+after 8 attempts. Only listens that arrive through the API are relayed, not imported ones.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="install.html"><small>Previous</small>Installation</a>
+        <a class="next" href="browsing.html"><small>Next</small>Browsing your music</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{"recenttracks":{"track":[
+  {"artist":{"mbid":"","#text":"Now Playing Band"},"name":"Playing Right Now","album":{"mbid":"","#text":"Whatever"},"@attr":{"nowplaying":"true"}},
+  {"artist":{"mbid":"a0543ca0-0d30-4531-ae39-204ccac35ed2","#text":"SMUV"},"name":"Sandy Beaches","mbid":"","album":{"mbid":"35f03d8d-5a19-4333-9052-4ab3050b1afb","#text":"Sandy Beaches"},"date":{"uts":"1700000000","#text":"14 Nov 2023, 22:13"}},
+  {"artist":{"mbid":"","#text":"Fat Jon"},"name":"Modus","mbid":"","album":{"mbid":"","#text":""},"date":{"uts":"1700000300","#text":"14 Nov 2023, 22:18"}}
+],"@attr":{"user":"tester","page":"1","perPage":"200","totalPages":"1","total":"2"}}}

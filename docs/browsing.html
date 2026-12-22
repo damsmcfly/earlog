@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browsing your music - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html" aria-current="page">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Using Earlog</div>
+        <h1>Browsing your music</h1>
+<p class="lead">Your profile turns your listens into pages: an overview, a day-by-day history, a library ranked by plays,
+whole-history views and a page for every artist, release and track.</p>
+
+<h2 id="addresses">Profile addresses</h2>
+<p>On a server with one account and closed registration, your pages are at the root of the site: <code>/</code> for the
+overview, <code>/2024.html</code>, <code>/artist/12-name</code>. With several accounts, each profile has a prefix:
+<code>/u/damien/</code>, <code>/u/damien/2024.html</code> for the username <code>damien</code>. Settings always stay at <code>/settings</code>.</p>
+<p>If you rename your account, links with the old name keep leading to your pages.</p>
+
+<h2 id="visibility">Public or private</h2>
+<p>A profile is <strong>public</strong> by default: anyone with the link can browse it, signed in or not, but only you see the
+editing buttons, checkboxes and maintenance panels. Visitors see your Now Playing and Recently played too.</p>
+<p>To make it private, switch off <span class="ui">Public profile</span> in <span class="path">Settings › Account</span>. Anyone else
+then gets a "not found" page, as for a name that does not exist. Covers and artist pictures stay reachable by their own address, since
+they are shared by every account.</p>
+<p>Search engines are kept out of every page in both cases.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The first page of a profile. From top to bottom:</p>
+<ul>
+  <li><strong>Totals</strong>: listens, artists, releases, tracks and labels, each card leading to its list in My Library. Labels count once
+    the releases you played have their details from MusicBrainz.</li>
+  <li>The <strong>Now Playing</strong> card.</li>
+  <li><strong>A stat strip</strong>: listens this month against last month at the same point, your current and longest listening streak,
+    the average per day with the busiest day, and the next milestone with the date you should reach it at your recent pace. Each block
+    leads further: this month's page, the pixel grid with the streak outlined (the longest one when none is going on), the all-time
+    page, and the list of milestones.</li>
+  <li><strong>Recently played</strong>, which refreshes by itself, and <strong>Top artists</strong>.</li>
+  <li><strong>A 12-month heatmap</strong>, one square per day, linking to the full <a href="#whole-history">pixel grid</a>.</li>
+  <li><strong>On this day</strong>: today's date in every previous year, with its most played artist, album and track.</li>
+  <li><strong>Recent discoveries</strong>: the most played artists you heard for the first time in the period.</li>
+  <li>Charts by hour, day and month, and the growth of your library over time.</li>
+</ul>
+<figure class="shot">
+  <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="1280" height="3108" alt="The Overview: totals, the month, the streak, Now Playing, recently played and top artists." loading="lazy" decoding="async"></a>
+  <figcaption>The Overview.</figcaption>
+</figure>
+<p>Top artists and Recent discoveries each have a period menu (this or last week, month or year, a range of your choice, and all time for
+top artists). Your choice is remembered for your next visit.</p>
+
+<h2 id="history">Listening history</h2>
+<p><span class="ui">Listening history</span> in the menu opens the newest day with listens. From there, the breadcrumb
+(<em>Years › year › month › day</em>) and the <kbd>&lt;</kbd> <kbd>&gt;</kbd> buttons move through time.</p>
+<figure class="shot">
+  <a href="assets/img/year.webp"><img src="assets/img/year.webp" width="1039" height="2560" alt="The year 2025: listens per month, each with its top artist, the Discovery panel, and the top artists and releases of the year." loading="lazy" decoding="async"></a>
+  <figcaption>A year page.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Page</th><th>Shows</th></tr></thead>
+  <tbody>
+    <tr><td><code>/all-time.html</code></td><td class="wrap">Listens per year, top artists and releases of all time, and the growth chart of
+      listens, artists, albums and tracks.</td></tr>
+    <tr><td><code>/2024.html</code></td><td class="wrap">The 12 months of a year, its top artists and releases, its charts and its
+      <strong>Discovery</strong> panel: the share of artists, releases and tracks heard for the first time, and the growth chart of
+      your whole history with that year shaded.</td></tr>
+    <tr><td><code>/2024-05.html</code></td><td class="wrap">Every day of a month, with the same panels.</td></tr>
+    <tr><td><code>/2024-05-17.html</code></td><td class="wrap">Every listen of one day, newest first, with boxes to
+      <a href="#deleting">delete</a> listens.</td></tr>
+  </tbody>
+</table>
+<p>Below the charts of all time, a year or a month come its listens, newest first, in pages of 100, like the
+<a href="#detail-pages">long lists</a> of an artist page.</p>
+<p>Days start at midnight in the server's time zone. Months and days that have not come yet are greyed out.</p>
+
+<h3 id="keyboard">Keyboard</h3>
+<table>
+  <thead><tr><th>Key</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td class="wrap">Previous or next page of the list you are reading, on every page with one:
+      the listens of a period, the lists of an artist, release, track or label, the listening history, search results and My Library.
+      With several lists on the page, the one taking the most of the screen. On a day page, which has no pages, the previous or
+      next day.</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Jump to the search box, on every page.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="whole-history">Whole-history views</h2>
+<p>Views of everything you have listened to. <span class="ui">Top</span> and <span class="ui">Discovery</span> are under
+<span class="ui">Highlights</span> in the menu; the others are cards on the <span class="ui">Nerd corner</span> page, each with a line on what it
+shows. On any of them, the breadcrumb leads back to Nerd corner.</p>
+<figure class="shot">
+  <a href="assets/img/nerd-corner.webp"><img src="assets/img/nerd-corner.webp" width="1039" height="940" alt="The Nerd corner page, with one card per view." loading="lazy" decoding="async"></a>
+  <figcaption>Nerd corner.</figcaption>
+</figure>
+<dl class="terms">
+  <dt>Top</dt>
+  <dd>The #1 artist, release and track of every year, newest first, in two tabs. <span class="ui">At a glance</span> lists the #1s
+    in three columns, a row per year, to spot eras and streaks. <span class="ui">Detailed</span> gives each year a panel like
+    Discovery's: the #1's listens and its share of the year's listens, then the 3 most played of each kind, with a bar against the #1
+    to see whether it won by far or by a hair.</dd>
+  <dt>Discovery</dt>
+  <dd>For every year, how much of what you played was new to you, with the top discovery of each kind.</dd>
+  <dt>Pixel grid</dt>
+  <dd>One square per day since your first listen, a week per column. The darker the red, the more you listened that day, compared with
+    your own active days. Gold squares are milestones. Each square opens its day. Opened from the Overview's streak block, the days of
+    the streak are outlined in gold and the grid scrolls to them; <span class="ui">Show all days</span> removes the outline.
+    <figure class="shot">
+      <a href="assets/img/nc-pixel-grid.webp"><img src="assets/img/nc-pixel-grid.webp" width="1039" height="1081" alt="The Pixel grid: one square per day, darker for more listens." loading="lazy" decoding="async"></a>
+      <figcaption>Pixel grid.</figcaption>
+    </figure></dd>
+  <dt>Year to year</dt>
+  <dd>One row per year, one thin bar per day, lined up by calendar date so the same weeks sit under each other across the years.
+    <figure class="shot">
+      <a href="assets/img/nc-year-to-year.webp"><img src="assets/img/nc-year-to-year.webp" width="1039" height="1565" alt="Year to year: one row per year, one thin bar per day." loading="lazy" decoding="async"></a>
+      <figcaption>Year to year.</figcaption>
+    </figure></dd>
+  <dt>Artist of the month</dt>
+  <dd>The artist you played most in every month, twelve per year, with its picture and listens. The picture opens the month, the
+    name the artist.
+    <figure class="shot">
+      <a href="assets/img/nc-monthly-top.webp"><img src="assets/img/nc-monthly-top.webp" width="1039" height="939" alt="Artist of the month: the most played artist of each month, with its picture." loading="lazy" decoding="async"></a>
+      <figcaption>Artist of the month.</figcaption>
+    </figure></dd>
+  <dt>Lifespans</dt>
+  <dd>Your 100 most played artists, or in the <span class="ui">Releases</span> tab your 100 most played releases, one row each with its picture or cover, from the first to the last time you played them. Every month you played them is a
+    block, brighter the more you did: long-time companions and short crushes at a glance. Sort each tab by first listen, most played,
+    longest or latest: a short summary above the chart says what each order shows. Hover a month to see its listens.
+    <figure class="shot">
+      <a href="assets/img/nc-lifespans.webp"><img src="assets/img/nc-lifespans.webp" width="1039" height="1045" alt="Lifespans: one row per artist, a block for every month played, from the first listen to the last." loading="lazy" decoding="async"></a>
+      <figcaption>Lifespans.</figcaption>
+    </figure></dd>
+  <dt>Binges</dt>
+  <dd>The artists, releases and tracks you played most in 7 days in a row, 10 of each, with one week per item: its best. Each row shows
+    the dates, a bar for every day of that week (hover one to see its listens) and the total. The dates open the first day of the
+    binge. A summary above names your biggest artist binge.
+    <figure class="shot">
+      <a href="assets/img/nc-binges.webp"><img src="assets/img/nc-binges.webp" width="1039" height="1108" alt="Binges: the artists played most in 7 days in a row, with a bar for each day." loading="lazy" decoding="async"></a>
+      <figcaption>Binges.</figcaption>
+    </figure></dd>
+  <dt>Comebacks</dt>
+  <dd>Artists, or in the <span class="ui">Releases</span> and <span class="ui">Tracks</span> tabs releases and tracks, you played again after a year or more without a single listen, each with its picture or cover. To count, you played them at least 10 times before the
+    silence and 10 times in the 3 months after it, so one track on shuffle is not a comeback. A short release only needs to be
+    played through once on each side: as many listens as the tracks of it you played, at least 3. A track needs 3 listens on each side. Each row is drawn like the lifespans,
+    with the silence as a dashed line and the month you came back highlighted; its length is on the right. See the 25 longest
+    silences, or the 25 latest comebacks with <span class="ui">Latest</span>. <span class="ui">Gaps</span> drops all these rules: the
+    longest time between any two listens of each artist or release, even a single listen on each side.
+    A note under the summary says how the order you picked is counted. Hover a month to see its listens, or the silence to see
+    its dates.
+    <figure class="shot">
+      <a href="assets/img/nc-comebacks.webp"><img src="assets/img/nc-comebacks.webp" width="1039" height="1041" alt="Comebacks: artists played again after a year or more of silence, the silence drawn as a dashed line." loading="lazy" decoding="async"></a>
+      <figcaption>Comebacks.</figcaption>
+    </figure></dd>
+  <dt>On repeat</dt>
+  <dd>Tracks you played over and over, back to back: 3 times or more in a row. Each run is a dot on the calendar, higher the more times;
+    hover one to see the track, click it to open that day. Below, the 24 tracks with the longest runs, with the day, the times and how
+    long it lasted. A run stops after 2 hours without a listen, and a track scrobbled twice by mistake (within 30 seconds) counts
+    once. A track on repeat comes back at a steady pace, after its own length each time; different tracks that only share a name
+    ("Untitled", a beat tape whose tracks all have the same title) come back after uneven gaps, so they are not counted.
+    <figure class="shot">
+      <a href="assets/img/nc-on-repeat.webp"><img src="assets/img/nc-on-repeat.webp" width="1039" height="1209" alt="The On repeat view." loading="lazy" decoding="async"></a>
+      <figcaption>On repeat.</figcaption>
+    </figure></dd>
+  <dt>Listening clock</dt>
+  <dd>When you listen: a square for every hour of every day of the week, darker the more you listened then, with the totals per day on
+    the right and per hour below. Pick a year to see that year alone, its night and morning artists included. Below, your night artists and morning artists: of the
+    artists with 100 listens or more (30 within one year), those with the biggest share of their listens between midnight and 6:00, or between 6:00 and noon.
+    <figure class="shot">
+      <a href="assets/img/nc-listening-clock.webp"><img src="assets/img/nc-listening-clock.webp" width="1039" height="1255" alt="The Listening clock: a grid of days of the week by hours, darker for more listens, then the night and morning artists." loading="lazy" decoding="async"></a>
+      <figcaption>Listening clock.</figcaption>
+    </figure></dd>
+  <dt>Curiosity meter</dt>
+  <dd>How many different artists you play in every 100 listens, month by month: high when you explore, low when you stick to a few.
+    Each month is cut in blocks of 100 listens in a row and its score is the average of its blocks, so busy and quiet months compare
+    fairly; a month with fewer than 100 listens has no score. The line is the average of the last 12 months. Hover a month to see its
+    listens, the artists heard for the first time and its most played artist; click it to open the month. Below, the 8 most curious
+    and the 8 most loyal months (of those with 300 listens or more), with the picture of their most played artist; the curious months
+    name their 3 most played artists.
+    <figure class="shot">
+      <a href="assets/img/nc-curiosity.webp"><img src="assets/img/nc-curiosity.webp" width="1039" height="1391" alt="The Curiosity meter: different artists in every 100 listens, month by month, then the most curious and most loyal months." loading="lazy" decoding="async"></a>
+      <figcaption>Curiosity meter.</figcaption>
+    </figure></dd>
+  <dt>Release decades</dt>
+  <dd>When the music you play first came out. A bar for every release year, each decade in its own color; then each year of listening
+    as a column split by decade, to see whether you drift towards older or newer music (hover a part for its listens and the average
+    age of that year's music); then every decade with its share of your listens and its 3 most played releases. It uses the date a
+    release first came out, not a reissue's, which <a href="metadata.html">MusicBrainz</a> gives with the release's details; compilations and DJ mixes are
+    left out, since their date says nothing about the music on them.
+    <figure class="shot">
+      <a href="assets/img/nc-decades.webp"><img src="assets/img/nc-decades.webp" width="1039" height="1761" alt="Release decades: listens by the year the music came out, coloured by decade, then each year of listening split by decade." loading="lazy" decoding="async"></a>
+      <figcaption>Release decades.</figcaption>
+    </figure></dd>
+  <dt>Fresh or old</dt>
+  <dd>How old each release was when you first played it: in its release week (or before it), in its first year, 1 to 5 years later,
+    5 to 10 years, 10 to 20 years, or 20 years or more. A release counts once you played 2 of its tracks. One bar shows all of them, a column per
+    year shows how it changed, and two lists name your <span class="ui">Day-one finds</span> (the most played releases found in their
+    release week) and your <span class="ui">Oldest finds</span>. Releases older than your history and first played in its first 90 days
+    are left out: you may have known them long before. A date known only as a year is never counted as release week.
+    <figure class="shot">
+      <a href="assets/img/nc-fresh-or-old.webp"><img src="assets/img/nc-fresh-or-old.webp" width="1039" height="1401" alt="Fresh or old: how old releases were when first played, in six bands, then year by year." loading="lazy" decoding="async"></a>
+      <figcaption>Fresh or old.</figcaption>
+    </figure></dd>
+  <dt>Every year</dt>
+  <dd>The artists, releases and tracks (a tab each) you played in every calendar year since your first listen, then those that
+    missed only 1, 2 or 3 of those years. One row each, a cell per year, brighter the more you played them that year (against their own
+    busiest year); a dashed cell is a year without a single listen. This year counts as soon as you play them once, so an artist not
+    heard yet this year shows it as missed. Hover a cell for that year's listens.
+    <figure class="shot">
+      <a href="assets/img/every-year.webp"><img src="assets/img/every-year.webp" width="1039" height="2088" alt="The Every year view." loading="lazy" decoding="async"></a>
+      <figcaption>Every year.</figcaption>
+    </figure></dd>
+  <dt>Weird stats</dt>
+  <dd>Odd numbers. At the top: your first listen, the days since, your <span class="ui">Eddington number</span> (the largest E with
+    E days of at least E listens each; click it for those days) and your most popular year, month and day. Then a tab each for artists,
+    releases and tracks: the <span class="ui">cut-over point</span> (the largest X with X of them played at least X times; the button
+    lists them), and lists of 10: the most weeks with a listen, the biggest climbers in your all-time ranking in a single month (a first
+    listen climbs from below everything heard before), the months with the most new ones, the golden oldies (the oldest average listen
+    date), and for artists and releases the most different tracks and the one-hit wonders (the most played with a single track).
+    <figure class="shot">
+      <a href="assets/img/nc-weird-stats.webp"><img src="assets/img/nc-weird-stats.webp" width="1039" height="3171" alt="Weird stats: first listen, days since, Eddington number, most popular year, month and day, then the cut-over point and lists." loading="lazy" decoding="async"></a>
+      <figcaption>Weird stats.</figcaption>
+    </figure></dd>
+  <dt>Artist race</dt>
+  <dd>Pick up to 10 of your most played artists and see their listens add up over time. <span class="ui">Absolute</span> puts them on
+    the calendar; <span class="ui">Relative</span> starts every line at that artist's first listen, so you see who caught on fastest.
+    Hover the chart to read every artist's total at that point. <span class="ui">Reset</span> goes back to your 5 most played
+    artists. The address keeps your choice: bookmark it or share it.
+    <figure class="shot">
+      <a href="assets/img/nc-artist-race.webp"><img src="assets/img/nc-artist-race.webp" width="1039" height="756" alt="Artist race: the running totals of five picked artists over the years." loading="lazy" decoding="async"></a>
+      <figcaption>Artist race.</figcaption>
+    </figure></dd>
+</dl>
+<p>A <strong>milestone</strong> is the exact listen that took you past every 25,000 listens (another step can be set with
+<code>EARLOG_MILESTONE</code>). Pixel grid and Year to year list them, with the track that crossed each one.</p>
+
+<h2 id="search">Search</h2>
+<p>The search box sits in the top bar (on a phone, in the menu). Results come in three sections, <strong>Artists</strong>,
+<strong>Releases</strong> and <strong>Tracks</strong>, most played first, each with a <span class="ui">Show all</span> link. The
+heading leads to the <strong>matching listens</strong>: every listen of a matching artist, release or track, which you can select and
+delete.</p>
+<figure class="shot">
+  <a href="assets/img/search.webp"><img src="assets/img/search.webp" width="1039" height="2145" alt="Search results for “lord”: the matching artists, releases and tracks, most played first." loading="lazy" decoding="async"></a>
+  <figcaption>Search results.</figcaption>
+</figure>
+<p>Search uses the names as you see them, after your renames, and only lists what you have listened to.</p>
+
+<h2 id="library">My Library</h2>
+<p>Artists, Releases, Tracks and Labels in four tabs, each ranked by plays. A label counts the plays of its releases, and shows its logo (or
+the cover of its most played release) and how many releases and artists of your library it has. Artists, releases and labels can be shown as a <span class="ui">List</span>
+or as <span class="ui">Covers</span>. Covers is the default; the choice is remembered for every list of the same kind. The <em>Last</em> column shows the date of
+the last play and links to that day.</p>
+<figure class="shot">
+  <a href="assets/img/library.webp"><img src="assets/img/library.webp" width="1039" height="800" alt="My Library, on its Artists tab." loading="lazy" decoding="async"></a>
+  <figcaption>My Library, Artists tab.</figcaption>
+</figure>
+
+<h2 id="detail-pages">Artist, release and track pages</h2>
+<p>Every artist, release and track has its own page with its plays, its listening history, and its MusicBrainz data when it has an
+MBID (the small MusicBrainz icon links to it). The header shows:</p>
+<ul>
+  <li><strong>The rank</strong> in grey after the name, as in My Library, linking to the list that holds it.</li>
+  <li><strong>The date of your first listen</strong>, linking to that day.</li>
+  <li><strong>Badges</strong> next to artist names: a green <strong>⬤ Every-Year Artist</strong> for an artist you have listened to every
+    year since your first listen (from two years of history), and a gold <strong>★</strong> for an artist that was your #1 of at least one
+    year.</li>
+</ul>
+<figure class="shot">
+  <a href="assets/img/artist.webp"><img src="assets/img/artist.webp" width="1039" height="1650" alt="The artist page of Made in M: picture, plays, rank, the Edit buttons, then its releases, credited releases and tracks." loading="lazy" decoding="async"></a>
+  <figcaption>An artist page.</figcaption>
+</figure>
+<p><strong>Long lists come in pages of 100</strong>: the releases and tracks of an artist, the tracks of a release, the listens of a track,
+each list of a label, and the listens of a period. Below such a list, &ldquo;201&ndash;300 of 3,303&rdquo; and the page numbers; its title also shows the range
+(&ldquo;3,303 Tracks &middot; 201&ndash;300&rdquo;). Each list is paged on its own: picking a page changes only that list, brings its top into
+view, and the address keeps the page, so a reload or the Back button shows it again. The <kbd>←</kbd> <kbd>→</kbd> keys turn the
+pages too. Ticked tracks or releases (to move them or edit their
+artists) are those of the page shown.</p>
+<p>On an artist page, the plays come in two parts that never overlap: the plays scrobbled under that artist, and "+ N credited plays", the
+listens of releases or tracks you credited to the artist that were scrobbled under another name. See
+<a href="editing.html#artists">Editing artists</a>. A combination such as "A &amp; B" also counts the releases MusicBrainz credits to it,
+whoever their listens were scrobbled under.</p>
+<p>Click the artist&rsquo;s picture or the release&rsquo;s cover to see it larger; click anywhere or press Escape to close it. When the artist has
+several pictures (see <a href="editing.html#artists">Editing artists</a>), the one shown comes first and the arrows, or the &larr; and
+&rarr; keys, go through the others. Signed in, on your own pages, <span class="ui">Use this picture</span> under the picture
+makes it the one your pages show (your pick, as in the <span class="ui">Picture</span> window). Covers and
+pictures are downloaded large, with a small copy for the lists. Those downloaded before that only have the small one: the first time one
+is opened large, Earlog fetches a bigger version (a second or two, &ldquo;Loading a larger version&hellip;&rdquo;) and keeps it.</p>
+<p><span class="ui">What comes next</span>, under the plays in an artist or release page&rsquo;s header, opens a window with the artists (or releases, up to 10) you played right after it, those that came next twice or more: each time you stopped playing the
+artist or release and went on to another one within 30 minutes. A release counts only when you played at least 2 different songs of it first: one song alone is shuffle or a playlist. The bar shows how many times, with that artist&rsquo;s share of them.</p>
+<p>The <span class="ui">Discogs</span> button searches the item on Discogs. The buttons that change things (Edit name, Merge, Edit artists,
+artwork…) are described in <a href="editing.html">Editing your library</a> and <a href="merging.html">Merging</a>.</p>
+
+<h3 id="labels">Release dates, labels and label pages</h3>
+<p>A release page shows, under its artists, when the music first came out (the original release, not a reissue) and the labels that
+released it. When there are more than four labels, the first three show and <span class="ui">and N more</span> opens the rest. Both come from
+MusicBrainz with the release's details and cover, so a release needs an MBID (see <a href="metadata.html">MusicBrainz and covers</a>);
+<span class="ui">Refresh</span> on a release page fetches them again.</p>
+<p>Each label links to its own page. It lists the <strong>artists</strong>, the <strong>releases</strong> and the <strong>tracks</strong> of
+that label in your library, most played first, each with its plays and last play, like the artist page. The header shows how many releases and
+artists the label has in your library, your plays of them and when you first heard one. An artist&rsquo;s plays there count only that label&rsquo;s
+releases. The three lists are in tabs: <span class="ui">Artists</span>, <span class="ui">Releases</span> and <span class="ui">Tracks</span>.</p>
+<p>The header shows the label&rsquo;s <strong>logo</strong>, on a white tile, or the cover of its most played release when it has none. The
+<span class="ui">Label logos</span> job finds logos on Wikidata. Signed in, <span class="ui">Logo</span> opens the same window as a release&rsquo;s
+artwork: upload an image, paste one, give a link, or pick a suggestion (the label&rsquo;s logo on Wikidata, or the logo link MusicBrainz has).
+Transparency is kept. <span class="ui">Invert colours</span> shows the negative, for a logo drawn white on black: of the image you picked,
+or else of the current logo. <span class="ui">Save logo</span> keeps it; Cancel leaves the logo as it was. A logo you pick is shared with every account and the job never replaces it; <span class="ui">Remove logo</span> leaves
+the label without one.</p>
+<p>Two labels that are really one can be merged from a label page: see <a href="merging.html#labels">Merging labels</a>. To move the
+releases of a label to their editions on another label, see <a href="editing.html#editions">Editions</a>.</p>
+
+<h2 id="deleting">Deleting listens</h2>
+<p>On a day page, or in the matching listens of a search, tick listens (or select them all; shift-click a second box to tick every listen in between) and press the <span class="ui">Delete</span> button
+at the bottom right, which counts the ticked listens (<span class="ui">Delete 3 listens</span>). Only your own listens are deleted.</p>
+<figure class="shot">
+  <a href="assets/img/day.webp"><img src="assets/img/day.webp" width="1039" height="720" alt="A day page with three listens ticked and the Delete 3 listens button at the bottom right." loading="lazy" decoding="async"></a>
+  <figcaption>Three listens ticked on a day page.</figcaption>
+</figure>
+<p>An artist, release or track that nothing uses any more after that is removed too; anything still used by another listen, account, merge or
+edit stays.</p>
+<div class="callout tip"><span class="callout-title">Deleted listens stay deleted</span>
+<p>Earlog keeps the time and title of every listen you delete, so <a href="importing.html#deleted">importing</a> the same file again
+does not bring it back.</p></div>
+
+<h2 id="phone">On a phone</h2>
+<p>On a narrow screen the menu becomes a drawer, opened with ☰ at the left of the top bar. The buttons of artist, release and track pages
+fold into an <span class="ui">Actions ▾</span> menu, and dates are shortened.</p>
+<figure class="shot">
+  <div class="shot-phones"><a href="assets/img/phone-overview.webp"><img src="assets/img/phone-overview.webp" width="390" height="844" alt="On a phone: the Overview, an artist page with its Actions menu, and the menu drawer." loading="lazy" decoding="async"></a><a href="assets/img/phone-artist.webp"><img src="assets/img/phone-artist.webp" width="390" height="844" alt="" loading="lazy" decoding="async"></a><a href="assets/img/phone-menu.webp"><img src="assets/img/phone-menu.webp" width="390" height="844" alt="" loading="lazy" decoding="async"></a></div>
+  <figcaption>On a phone: the Overview, an artist page and the menu.</figcaption>
+</figure>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="scrobblers.html"><small>Previous</small>Connecting a scrobbler</a>
+        <a class="next" href="editing.html"><small>Next</small>Editing your library</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

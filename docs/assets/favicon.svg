@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><!-- Earlog: drawn on a 16-pixel grid for browser tabs, every bar on whole pixels; its end pixels half faded at 16 px, a sixth from 24 px -->
+<style>.end{fill-opacity:.5}@media (min-width:24px){.end{fill-opacity:.83}}</style>
+<rect width="16" height="16" rx="2" fill="#AB3A3A" shape-rendering="geometricPrecision"/>
+<g fill="#f2f2f2"><rect class="end" x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="4" height="1"/><rect class="end" x="10" y="3" width="1" height="1"/>
+<rect class="end" x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="8" height="1"/><rect class="end" x="12" y="5" width="1" height="1"/>
+<rect class="end" x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="8" height="1"/><rect class="end" x="12" y="7" width="1" height="1"/>
+<rect class="end" x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="4" height="1"/><rect class="end" x="8" y="9" width="1" height="1"/>
+<rect class="end" x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="5" height="1"/><rect class="end" x="11" y="11" width="1" height="1"/></g>
+</svg>

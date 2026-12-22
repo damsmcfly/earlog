@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html" aria-current="page">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Earlog</div>
+        <h1>Welcome to Earlog</h1>
+<p class="lead">Earlog is a scrobbling server you run yourself. Your players send it every track you play, and it turns
+those listens into a personal music history: day by day, year by year, with your artists, albums and tracks, their covers and
+their MusicBrainz data. It speaks the ListenBrainz protocol, so most scrobblers work with it as they are.</p>
+<figure class="shot">
+  <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="1280" height="3108" alt="The Overview of a profile: totals, Now Playing, recent listens and top artists." loading="lazy" decoding="async"></a>
+  <figcaption>The Overview of a profile.</figcaption>
+</figure>
+
+<div class="cards">
+  <a class="card" href="install.html"><strong>Install Earlog</strong><span>With Docker in one command, or on any PHP web server.</span></a>
+  <a class="card" href="scrobblers.html"><strong>Connect a scrobbler</strong><span>Your token, the server address, and the ListenBrainz relay.</span></a>
+  <a class="card" href="importing.html"><strong>Import your history</strong><span>From Last.fm, ListenBrainz, Spotify, Maloja, Koito or a Rockbox player.</span></a>
+  <a class="card" href="browsing.html"><strong>Browse your music</strong><span>Overview, timeline, library, search and the whole-history views.</span></a>
+  <a class="card" href="editing.html"><strong>Tidy your library</strong><span>Names, artists, compilations, covers and artist pictures.</span></a>
+  <a class="card" href="merging.html"><strong>Merge and undo</strong><span>Join the duplicates scrobblers create, and take any merge back.</span></a>
+  <a class="card" href="metadata.html"><strong>MusicBrainz and covers</strong><span>How the lookups work, and how to review what they find.</span></a>
+  <a class="card" href="exporting.html"><strong>Export and move</strong><span>Take your history to another service or another Earlog.</span></a>
+  <a class="card" href="administration.html"><strong>Run a server</strong><span>Accounts, sign-in protection, background jobs, backups, updates.</span></a>
+</div>
+
+<h2 id="quick-start">Quick start</h2>
+<ol class="steps">
+  <li><p><strong>Install it.</strong> With Docker: <code>docker compose up -d</code> next to the project&rsquo;s <code>docker-compose.yml</code>, then open
+    <code>http://localhost:4180</code>. Without Docker: point a PHP web server at the <code>public/</code> folder.
+    See <a href="install.html">Installation</a>.</p></li>
+  <li><p><strong>Create your account.</strong> The first visitor of a new server creates the first account. After that,
+    registration closes by itself.</p></li>
+  <li><p><strong>Connect your scrobbler.</strong> In <span class="path">Settings › Scrobbling</span>, copy the server address
+    and your API token into any ListenBrainz-compatible scrobbler. See <a href="scrobblers.html">Connecting a scrobbler</a>.</p></li>
+  <li><p><strong>Bring your past listens.</strong> Put an export from Last.fm, ListenBrainz, Spotify or another service in the
+    <code>import</code> folder, then use <span class="path">Settings › Data › Import</span>. See <a href="importing.html">Importing</a>.</p></li>
+</ol>
+
+<h2 id="how-it-thinks">How Earlog thinks about your music</h2>
+<p>A few ideas explain most of what Earlog does. They are worth knowing before you start tidying.</p>
+<dl class="terms">
+  <dt>A listen is kept as it was scrobbled</dt>
+  <dd>Every listen stores the artist, release and track names your player sent, and everything else it sent with them. Whatever you
+    rename or merge later, that original stays, which is why every change can be undone.</dd>
+  <dt>Artists, releases and tracks are shared; your choices are yours</dt>
+  <dd>On a server with several accounts, everyone's listens point to the same artist, release and track rows, with their
+    MusicBrainz IDs and covers. Your renames, merges, artist lists and compilation marks belong to your account only.</dd>
+  <dt>Your edits apply to future listens too</dt>
+  <dd>A merge or a rename is a rule, not a one-off change: the next scrobble of the merged artist goes straight to the one you kept,
+    and a renamed track keeps your name when you play it again.</dd>
+  <dt>MusicBrainz fills in the rest</dt>
+  <dd>After every scrobble, Earlog looks up a few artists and releases on MusicBrainz and fetches covers from the Cover Art
+    Archive. When a match is unclear, it asks you instead of guessing. See <a href="metadata.html">MusicBrainz and covers</a>.</dd>
+  <dt>Deleted means deleted</dt>
+  <dd>A listen you delete is remembered by its time and title, so a later import never brings it back.</dd>
+</dl>
+
+<h2 id="about">About this documentation</h2>
+<p>These pages describe Earlog 1.0. The version your server runs is shown at the bottom of its sidebar. Names in
+<span class="ui">bold</span> are buttons, tabs and menus as they appear on screen, and paths such as
+<span class="path">Settings › Data › Import</span> lead to them.</p>
+<p>Earlog is free software under the GNU Affero General Public License v3.0.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="next" href="install.html"><small>Next</small>Installation</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

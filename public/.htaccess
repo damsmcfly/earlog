@@ -1,0 +1,23 @@
+RewriteEngine On
+
+# Send http:// visits to https://, so the sign-in cookie is always the same one. 308 keeps POST as POST (scrobblers).
+# Skipped for local copies (localhost, 127.0.0.1, *.test, *.local, private network addresses such as 192.168.x.x, and
+# machine names without a dot), for an address with a port of its own (Docker's http://server:4180: https cannot answer on
+# that same port) and when a proxy in front already speaks https.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{HTTP_HOST} !:\d+$
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} !\.(test|local)(:\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} !^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+(:\d+)?$
+RewriteCond %{HTTP_HOST} \.
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
+
+# Hand the Authorization header (the scrobblers' API token) to PHP: on FastCGI hosts (OVH and other shared hosting) Apache
+# drops it otherwise, and every scrobble is refused.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

@@ -1,0 +1,29 @@
+services:
+  earlog:
+    # The published image (amd64 and arm64). To build it from this folder instead, replace this line with "build: ." and start
+    # with "docker compose up -d --build". A version number instead of latest (ghcr.io/damsmcfly/earlog:1.0.0) stays on it.
+    image: ghcr.io/damsmcfly/earlog:latest
+    container_name: earlog
+    ports:
+      - "4180:80"   # host port (left) can be changed: "8080:80"
+    environment:
+      # Time zone of your listening history (days, "today"): a tz database name such as Europe/Berlin or America/New_York.
+      TZ: UTC
+      # E-mail or URL that MusicBrainz can reach you at (sent in the User-Agent of every lookup, as MusicBrainz asks).
+      EARLOG_CONTACT: ""
+      # A sign-in address of your own, such as /my-door (empty: /login).
+      EARLOG_LOGIN_PATH: ""
+      # open: anyone can create an account. closed: only the first account (default).
+      EARLOG_REGISTRATION: closed
+      # Key for the ListenBrainz relay: the output of `docker compose exec earlog php scripts/generate-app-key.php`.
+      EARLOG_APP_KEY: ""
+      # Background lookups on MusicBrainz every N minutes (0: never). EARLOG_WORKERS: "0" stops every background job.
+      EARLOG_WORKER_MINUTES: "15"
+      # Daily copies of the database kept in ./storage/backups (0: none).
+      EARLOG_BACKUPS: "7"
+    volumes:
+      # Database, covers, artist pictures, sessions and exports. Back this folder up.
+      - ./storage:/var/www/html/storage
+      # Put export files from other services here, then use Settings › Data › Import.
+      - ./import:/var/www/html/import
+    restart: unless-stopped

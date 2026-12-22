@@ -1,0 +1,13 @@
+# Data and local files never go into the image: storage/ and the import folder are mounted at run time.
+.git
+.gitignore
+.gitattributes
+.dockerignore
+storage
+import
+*.md
+!README.md
+docker-compose.yml
+tests
+.github
+config.ini

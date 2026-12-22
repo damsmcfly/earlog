@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exporting and moving - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html" aria-current="page">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Your data</div>
+        <h1>Exporting and moving</h1>
+<p class="lead">Your history is yours to take elsewhere. <span class="path">Settings › Data › Export</span> offers two
+files: one any service can read, and one that moves your whole account to another Earlog.</p>
+
+<h2 id="which">Which export?</h2>
+<table>
+  <thead><tr><th></th><th>For another platform</th><th>For another Earlog</th></tr></thead>
+  <tbody>
+    <tr><td>Format</td><td class="wrap">A ListenBrainz export (<code>.zip</code>)</td><td class="wrap">An Earlog account file (<code>.zip</code>)</td></tr>
+    <tr><td>Read by</td><td class="wrap">ListenBrainz, and the tools and services that read its exports</td><td class="wrap">The <a href="importing.html#earlog">Earlog import</a> of any server</td></tr>
+    <tr><td>Holds</td><td class="wrap">Your listens, with the names you see</td><td class="wrap">Your whole account: listens, library, merges, edits, settings, pictures</td></tr>
+  </tbody>
+</table>
+
+<h2 id="making">Making an export</h2>
+<ol class="steps">
+  <li><p>In <span class="path">Settings › Data › Export</span>, press <span class="ui">Export for another platform</span> or
+    <span class="ui">Export for another Earlog</span>.</p></li>
+  <li><p>The file is written on the server: a few seconds per 100,000 listens.</p></li>
+  <li><p>Press <span class="ui">Download</span>. The file is kept for 24 hours, with its date, number of listens and size.
+    <span class="ui">Export again</span> replaces it.</p></li>
+</ol>
+<figure class="shot">
+  <a href="assets/img/settings-export.webp"><img src="assets/img/settings-export.webp" width="940" height="802" alt="The Export panel: Export for another platform and Export for another Earlog." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Data › Export.</figcaption>
+</figure>
+
+<h2 id="platform">For another platform</h2>
+<p>A <code>.zip</code> in the format of ListenBrainz's own export: one file per month, plus a <code>user.json</code>.</p>
+<ul>
+  <li><strong>Names are as you see them</strong> in Earlog, after your renames, merges and artist edits.</li>
+  <li><strong>The original names are kept too</strong>: when a name differs from the scrobbled one, the scrobbled one is in the listen's
+    <code>additional_info</code> (<code>original_artist_name</code>, <code>original_release_name</code>, <code>original_track_name</code>).</li>
+  <li><strong>MBIDs</strong> Earlog has for the artist, release and track are included.</li>
+  <li>The rest of what the scrobbler sent (player, duration, track number…) is kept as it was.</li>
+</ul>
+<p>Listens you deleted are not in it. Merges, settings and pictures are not either: this is a file of listens.</p>
+
+<h2 id="earlog">For another Earlog</h2>
+<p>Everything a new server needs to show your account exactly as it is here:</p>
+<ul>
+  <li>every listen, with the scrobble as received;</li>
+  <li>the artists, releases and tracks of your library, with their MBIDs, the credits of combined artists, the matches waiting for review,
+    and your custom covers;</li>
+  <li>your merges (they can still be undone), name edits, artist lists, Various Artists marks, namesake choices, skipped reviews, deleted listens,
+    past imports, profile visibility and theme;</li>
+  <li>the pictures you added to artists.</li>
+</ul>
+<p><span class="ui">Include downloaded covers and artist pictures</span> (on by default) adds the covers and release details fetched from
+MusicBrainz and the Deezer pictures. The file is bigger, but the other server has nothing to download again, which would take hours for a big
+library.</p>
+<p><strong>Not in the file</strong>: your password, your API token and your ListenBrainz token, which stay on this server, and the server's own
+settings.</p>
+
+<h2 id="moving">Moving to another server</h2>
+<ol class="steps">
+  <li><p>Here: <span class="ui">Export for another Earlog</span>, then <span class="ui">Download</span>. Keep the <code>.zip</code> as it is.</p></li>
+  <li><p>On the other server: create your account and put the <code>.zip</code> in its <code>import</code> folder.</p></li>
+  <li><p>There, in <span class="path">Settings › Data › Import</span>: choose <span class="ui">Earlog</span>, press
+    <span class="ui">Check</span>, then <span class="ui">Import</span>.</p></li>
+  <li><p>Connect your scrobblers to the new server with its token. If you use the <a href="scrobblers.html#relay">relay</a>, enter your
+    ListenBrainz token there again.</p></li>
+</ol>
+
+<h3 id="matching">How the other server fits it in</h3>
+<p>Each artist, release and track of the file is matched with one the receiving server already has (an artist by its MBID, else its name; a
+release the same way within its artist; a track by name, artist and release), or created. Rows already there are shared with that server's
+other accounts and stay as they are, apart from a missing MBID or cover.</p>
+<p>Into an account that already has listens, those already there and those deleted there are skipped, and what the account already has wins
+over the file. The import is all or nothing, and importing the same file twice adds nothing the second time.</p>
+<div class="callout tip"><span class="callout-title">Also a backup</span>
+<p>The Earlog export is a complete copy of your account in one file. Keep one from time to time, next to the server's own
+<a href="administration.html#backups">backups</a>.</p></div>
+
+<h2 id="command-line">From the command line</h2>
+<p>Give the account's username (here <code>damien</code>), then the file to write:</p>
+<pre><code># For another platform
+php scripts/export-history.php damien damien-listens.zip
+
+# For another Earlog, without the downloaded covers
+php scripts/export-history.php damien damien-account.zip --earlog --no-pictures</code></pre>
+<p>Without a file name, the export stays in <code>storage/exports/</code>, where Settings offers it for download.</p>
+
+<h2 id="deleting">Deleting everything</h2>
+<p><span class="ui">Delete all scrobbles</span>, in the <strong>Danger zone</strong> of <span class="path">Settings › Data</span>, asks you to type
+<code>DELETE</code>. It removes every listen of your account, with your merges, name edits, relay queue and the record of deleted listens, so
+that a later import can bring everything back. Artists, releases, covers and MBIDs stay, since they are shared with other accounts.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="importing.html"><small>Previous</small>Importing your history</a>
+        <a class="next" href="administration.html"><small>Next</small>Running a server</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

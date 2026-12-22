@@ -1,0 +1,4 @@
+{"maloja":{"export_time":1700001000},"scrobbles":[
+  {"time":1700000000,"duration":200,"origin":"client:tester","track":{"title":"Run","artists":["Louisa","Smog"],"length":210,"album":{"albumtitle":"Supper","artists":["Smog"]}}},
+  {"time":1700000400,"duration":null,"origin":null,"track":{"title":"Single","artists":["Solo Artist"],"length":null,"album":null}}
+]}

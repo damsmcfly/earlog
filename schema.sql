@@ -1,0 +1,8 @@
+-- add canonical tables
+CREATE TABLE IF NOT EXISTS artists (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS releases (id INTEGER PRIMARY KEY AUTOINCREMENT, mbid TEXT, title TEXT, artist_id INTEGER REFERENCES artists(id), UNIQUE(title, artist_id));
+CREATE TABLE IF NOT EXISTS tracks (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, artist_id INTEGER REFERENCES artists(id), release_id INTEGER REFERENCES releases(id));
+-- add columns to listens
+ALTER TABLE listens ADD COLUMN artist_id INTEGER;
+ALTER TABLE listens ADD COLUMN release_id INTEGER;
+ALTER TABLE listens ADD COLUMN track_id INTEGER;

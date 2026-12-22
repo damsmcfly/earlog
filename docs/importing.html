@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Importing your history - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html" aria-current="page">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Your data</div>
+        <h1>Importing your history</h1>
+<p class="lead">Bring the listens you made before Earlog: from Last.fm, ListenBrainz, Spotify, Maloja, Koito, a portable
+player, or another Earlog. A file can be imported again safely: listens already in your history are skipped.</p>
+
+<div class="callout warn"><span class="callout-title">Before a big import</span>
+<p>Make a <a href="administration.html#backups">backup</a> of the database. An import can't be undone in one click, apart from deleting
+every listen.</p></div>
+
+<h2 id="steps">Importing a file</h2>
+<ol class="steps">
+  <li><p><strong>Get your export</strong> from the other service: see <a href="#sources">where to find it</a> below.</p></li>
+  <li><p><strong>Put it in the <code>import</code> folder</strong> of the server, as downloaded: don't unzip it. With Docker, that is the
+    <code>./import</code> folder next to <code>docker-compose.yml</code>.</p></li>
+  <li><p><strong>Open <span class="path">Settings › Data</span>.</strong> The <span class="ui">Import</span> section lists the files found in
+    the folder, with the format recognised for each.</p></li>
+  <li><p><strong>Choose the source</strong> under <span class="ui">Import from</span>. Each choice says how many of its files are in the folder,
+    and when you last imported from it. Only the files of that source are read.</p></li>
+  <li><p><strong>Press <span class="ui">Check</span></strong>. It counts the new listens, those already in your history and those you deleted,
+    without writing anything.</p></li>
+  <li><p><strong>Press <span class="ui">Import</span></strong>. A timer shows the work in progress. Big histories take a few minutes; for
+    very big ones, see <a href="#command-line">the command line</a>.</p></li>
+  <li><p><strong>Run the metadata jobs</strong> in <span class="path">Settings › Metadata</span> to find the MBIDs and covers of everything
+    new: see <a href="metadata.html#jobs">The jobs</a>.</p></li>
+</ol>
+<figure class="shot">
+  <a href="assets/img/settings-import.webp"><img src="assets/img/settings-import.webp" width="940" height="702" alt="The Import panel with a lastfmstats file from Last.fm in the import folder: the Last.fm source is chosen, the file is listed with its size and date, and the Check and Import buttons are ready." loading="lazy" decoding="async"></a>
+  <figcaption>Settings › Data › Import, with a Last.fm file in the import folder.</figcaption>
+</figure>
+<p>Import from one service only, if you can. If a scrobbler sent your plays to two services, importing both is safe too: the
+<a href="#duplicates">rule below</a> skips the plays they share.</p>
+
+<h2 id="sources">Where to find your export</h2>
+
+<h3 id="listenbrainz">ListenBrainz</h3>
+<p>On listenbrainz.org, open <span class="path">Settings › Export</span> and download the <code>.zip</code>. Its listens are read straight from
+the archive. Feedback and pinned recordings are not imported.</p>
+
+<h3 id="lastfm">Last.fm</h3>
+<p>Last.fm has no export of its own. On <a href="https://lastfmstats.com">lastfmstats.com</a>, enter your Last.fm username, wait for it to
+read your history, then download the <code>.json</code> file.</p>
+
+<h3 id="spotify">Spotify</h3>
+<p>In your Spotify account, open <span class="path">Account › Privacy › Download your data</span> and ask for one of the two:</p>
+<ul>
+  <li><strong>Extended streaming history</strong>: the whole life of the account, with albums. This is the one to ask for. It can take a few
+    weeks to arrive.</li>
+  <li><strong>Account data</strong>: only the last year, to the minute, and without albums.</li>
+</ul>
+<p>Put the <code>.zip</code> in the folder as it is. Spotify logs every stream, however short: each one becomes a listen, dated when it
+started. A stream Spotify marks as skipped keeps that mark in its metadata; only a stream that played nothing at all is left out.
+Podcast episodes and audiobook chapters are imported too, with the show (or book) as artist and release.</p>
+
+<h3 id="maloja">Maloja</h3>
+<p>Run <code>maloja export</code> on your Maloja server and take the <code>maloja_export_….json</code> file it writes. The artists of a track
+are credited together, as "A, B &amp; C". Maloja keeps no MusicBrainz IDs: the lookups find them afterwards.</p>
+
+<h3 id="koito">Koito</h3>
+<p>Export your data from Koito and take its <code>koito_export.json</code>. The names are the ones Koito marks as primary, and the MBIDs it has
+are used as a scrobbler's would be, so covers are queued at once.</p>
+
+<h3 id="rockbox">Rockbox and other portable players</h3>
+<p>Take the <code>.scrobbler.log</code> file the player writes at the root of its disk. Skipped plays are imported too, marked as skipped.</p>
+<div class="callout note"><span class="callout-title">The player's clock</span>
+<p>Most players don't know their time zone: their times are read as local time in the server's time zone. Set the player's clock to your
+local time. A log that says it is in UTC is read as UTC.</p></div>
+
+<h3 id="earlog">Another Earlog</h3>
+<p>The file of <span class="ui">Export for another Earlog</span> brings the whole account, not only the listens. See
+<a href="exporting.html#moving">Moving to another server</a>.</p>
+
+<h2 id="duplicates">Listens already there</h2>
+<p>A listen in the file is skipped when your history, as it was before that file, already has:</p>
+<ul>
+  <li><strong>any listen within 10 seconds of it</strong>, whatever its title: the same play, named differently by two services;</li>
+  <li>or <strong>the same track within a minute of it</strong>, with case, punctuation and "(feat. …)" ignored.</li>
+</ul>
+<p>That is what makes it safe to import a file twice, or two exports that overlap. The listens of one file are not compared with each other:
+two short tracks played back to back stay two listens.</p>
+<h3 id="deleted">Listens you deleted</h3>
+<p>Earlog remembers the time and title of every listen you delete, and an import skips any listen that matches one by the same rule.
+<span class="ui">Check</span> and <span class="ui">Import</span> count them separately.</p>
+
+<h2 id="linking">How imported listens are linked</h2>
+<p>Each imported listen is handled exactly like a live scrobble: your merges and renames apply, names in another capitalisation join what you
+already have, MBIDs in the file are stored, and release MBIDs queue their covers. The whole listen is kept in its metadata as the file had
+it.</p>
+
+<h2 id="command-line">From the command line</h2>
+<p>For histories of several hundred thousand listens, the import script does the same work without any web time-out. Give the account's username (here <code>damien</code>) and the source:</p>
+<pre><code>php scripts/import-history.php damien --source=lastfm
+php scripts/import-history.php damien --source=spotify --dry-run</code></pre>
+<p>Without a file name, it reads the files of that source in the <code>import</code> folder. <code>--dry-run</code> counts without writing,
+like <span class="ui">Check</span>. With Docker:</p>
+<pre><code>docker compose exec -u www-data earlog php scripts/import-history.php damien --source=lastfm</code></pre>
+<p>Sources: <code>listenbrainz</code>, <code>lastfm</code>, <code>spotify</code>, <code>maloja</code>, <code>koito</code>,
+<code>rockbox</code>, <code>earlog</code>. See the <a href="reference.html#scripts">script reference</a> for every option.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="settings.html"><small>Previous</small>Settings</a>
+        <a class="next" href="exporting.html"><small>Next</small>Exporting and moving</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

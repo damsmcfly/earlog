@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Running a server - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html" aria-current="page">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Running a server</div>
+        <h1>Running a server</h1>
+<p class="lead">For whoever runs the server: who can sign up, how sign-in is protected, which jobs to schedule, and how to keep
+the database safe through backups and updates.</p>
+
+<h2 id="accounts">Accounts and registration</h2>
+<p>The first account can always be created. After it, registration is <strong>closed</strong>: the sign-in page no longer offers
+<span class="ui">Create an account</span>.</p>
+<p>To let someone create an account, set <code>EARLOG_REGISTRATION=open</code>, and close it again once they have. Artists, releases, MBIDs
+and covers are shared by every account, and any signed-in user can edit them, so open it only to people you trust.</p>
+<p>While there is one account and registration is closed, its pages are at the root of the site. As soon as a second account exists or
+registration opens, every profile moves under <code>/u/name/</code>; old links lead to the right page either way.</p>
+
+<h2 id="sign-in-protection">Sign-in protection</h2>
+<p>Failed sign-ins are counted per user name (or e-mail, as typed) and per IP address, over 15 minutes. After 5 failures for one name, or 20 from
+one address, each further attempt must wait: 30 seconds, then twice as long after each new failure, up to 15 minutes. While the wait runs, the
+password is not even checked. A successful sign-in clears the count.</p>
+<p>Behind a reverse proxy, every visitor seems to come from the proxy, so only the per-name limit tells them apart; the Docker image reads the
+visitor's own address when the proxy is on a private network. See <a href="install.html#https">HTTPS and reverse proxies</a>.</p>
+
+<h2 id="sign-in-address">Hiding the sign-in page</h2>
+<p>Bots look for <code>/login</code> pages. Give yours an address of your own:</p>
+<pre><code>EARLOG_LOGIN_PATH=/my-door</code></pre>
+<ul>
+  <li><code>/login</code> then answers "not found", and the <span class="ui">Sign in</span> link disappears for visitors.</li>
+  <li>Pages that need an account, such as Settings or a private profile, answer "not found" too, instead of leading to the sign-in page.</li>
+  <li>Signing out leads to your address. <strong>Bookmark it</strong>: nothing on the site shows it.</li>
+  <li>One path segment, of letters, digits, <code>.</code> <code>_</code> <code>~</code> and <code>-</code>. A value that is not valid, or that another
+    page already uses, is ignored. Remove the setting to bring <code>/login</code> back.</li>
+</ul>
+<p>This keeps bots away; the sign-in limits above are what protect the account.</p>
+
+<h2 id="reset-password">Resetting a password</h2>
+<p>There is no reset by e-mail. On the server, run the script with the account's username (here <code>damien</code>):</p>
+<pre><code>php scripts/reset-password.php damien
+
+# With Docker
+docker compose exec -u www-data earlog php scripts/reset-password.php damien</code></pre>
+<p>It sets a new random password, prints it, and clears the account's failed sign-ins. The API token doesn't change. Sign in with it, then
+choose a new one in <span class="path">Settings › Account</span>.</p>
+
+<h2 id="background-jobs">Background jobs</h2>
+<p>Two kinds of work run outside page views: the <a href="scrobblers.html#relay">ListenBrainz relay</a>, and the MusicBrainz lookups for
+backlogs (everyday listening is covered by the <a href="metadata.html#automatic">automatic step</a> after each scrobble).</p>
+
+<h3 id="jobs-docker">With Docker</h3>
+<p>They run by themselves: the relay every minute, the three lookup workers every 15 minutes, and a backup every day. Change the pace with
+<code>EARLOG_WORKER_MINUTES</code> (<code>0</code> = never), or stop every background job with <code>EARLOG_WORKERS=0</code>.
+<code>docker compose logs -f</code> shows what they report.</p>
+
+<h3 id="jobs-cron">With cron</h3>
+<pre><code>* * * * *      php /path/to/earlog/scripts/relay-worker.php
+*/15 * * * *   php /path/to/earlog/scripts/metadata-worker.php
+*/15 * * * *   php /path/to/earlog/scripts/artist-metadata-worker.php
+*/15 * * * *   php /path/to/earlog/scripts/release-metadata-worker.php
+30 3 * * *     php /path/to/earlog/scripts/backup.php --keep=7</code></pre>
+<p>The relay line is only needed if someone uses the relay. The lookup workers share a lock with the rest of the server, so they never run twice
+at once, and they stop with exit code 2 when MusicBrainz asks clients to slow down.</p>
+
+<h3 id="jobs-windows">With the Windows Task Scheduler</h3>
+<p>In PowerShell, adapting the paths to your PHP and Earlog folders. <code>php-win.exe</code> runs without opening a window.</p>
+<pre><code>$action  = New-ScheduledTaskAction -Execute "C:\php\php-win.exe" -Argument "C:\earlog\scripts\backup.php --keep=7"
+$trigger = New-ScheduledTaskTrigger -Daily -At 3:30am
+Register-ScheduledTask -TaskName "Earlog backup" -Action $action -Trigger $trigger</code></pre>
+<p>Or, for the relay, every minute:</p>
+<pre><code>schtasks /create /sc minute /mo 1 /tn "Earlog relay" /tr "C:\php\php-win.exe C:\earlog\scripts\relay-worker.php"</code></pre>
+
+<h2 id="backups">Backups</h2>
+<p>Everything Earlog keeps is in its <code>storage</code> folder.</p>
+<table>
+  <thead><tr><th>What</th><th>Where</th><th>If it is lost</th></tr></thead>
+  <tbody>
+    <tr><td class="wrap">Every listen, the library, merges, edits, settings</td><td><code>earlog.sqlite</code></td><td class="wrap">Gone. Back it up.</td></tr>
+    <tr><td class="wrap">Covers and pictures added by hand</td><td class="wrap"><code>artwork/custom/</code>, <code>artist-images/</code></td><td class="wrap">Gone. Back them up.</td></tr>
+    <tr><td class="wrap">Covers and pictures downloaded by the jobs</td><td class="wrap"><code>artwork/</code>, <code>artist-images/</code></td><td class="wrap">Downloaded again, which takes hours for a big library.</td></tr>
+    <tr><td class="wrap">Caches, sessions, exports, locks</td><td class="wrap"><code>cache/</code>, <code>sessions/</code>, <code>exports/</code>, <code>*.lock</code></td><td>Nothing: rebuilt.</td></tr>
+  </tbody>
+</table>
+<div class="callout warn"><span class="callout-title">Don't copy the database file while the server runs</span>
+<p>A copy taken in the middle of a write can be damaged, and the latest listens may still be in <code>earlog.sqlite-wal</code>. Use the
+backup script, which is safe at any time.</p></div>
+<pre><code>php scripts/backup.php --keep=7</code></pre>
+<p>It writes a consistent copy to <code>storage/backups/earlog-YYYY-MM-DD_HHMMSS.sqlite</code> (a few seconds for 400,000 listens), checks
+it, and with <code>--keep=7</code> removes all but the 7 newest copies it made. Other files in the folder are never touched. Give a folder to
+write somewhere else, such as another disk: <code>php scripts/backup.php /mnt/backup --keep=14</code>.</p>
+<p>With Docker it runs every day by itself, keeping 7 copies (<code>EARLOG_BACKUPS</code>, <code>0</code> = none). Without
+<code>--keep</code>, the script also reads <code>EARLOG_BACKUPS</code> from <code>config.ini</code>: on shared hosting whose scheduled tasks
+take no arguments, such as OVH&rsquo;s, add <code>EARLOG_BACKUPS = 7</code> there and schedule <code>scripts/backup.php</code> every day.</p>
+<p>The script uses the best copy method this server&rsquo;s SQLite allows (<code>VACUUM INTO</code>, else SQLite&rsquo;s online backup, else
+a file copy while writes wait a moment) and says which one it used.</p>
+<p>A backup on the same disk doesn't survive the disk: now and then, copy <code>storage/backups</code>, <code>storage/artwork/custom</code> and
+<code>storage/artist-images</code> to another disk or machine. Each user can also keep their own
+<a href="exporting.html#earlog">account export</a>.</p>
+
+<h3 id="restore">Restoring</h3>
+<ol class="steps">
+  <li><p>Stop the web server and the background jobs (<code>docker compose down</code> with Docker).</p></li>
+  <li><p>Delete <code>earlog.sqlite-wal</code> and <code>earlog.sqlite-shm</code> in the storage folder.</p></li>
+  <li><p>Put the backup in place of <code>earlog.sqlite</code>, with that name.</p></li>
+  <li><p>Start the server again.</p></li>
+</ol>
+
+<h2 id="updating">Updating</h2>
+<ol class="steps">
+  <li><p>Make a backup: <code>php scripts/backup.php</code>.</p></li>
+  <li><p>Replace the project files with the new version. Keep <code>storage/</code> and <code>import/</code>: they hold your data, and the new
+    version doesn't include them.</p></li>
+  <li><p>Open the site. The database is upgraded on the first request.</p></li>
+</ol>
+<p>With Docker, after the backup: <code>docker compose pull</code>, then <code>docker compose up -d</code>. Your <code>storage</code> and
+<code>import</code> folders stay as they are. If you build the image yourself, replace the project files, then run
+<code>docker compose up -d --build</code>.</p>
+<p>Going back to an older version afterwards is not supported: restore the backup from step 1 with the old files instead. The version you run
+is at the bottom of the sidebar, and in the answer of <code>/health</code>.</p>
+
+<h2 id="security">Security notes</h2>
+<ul>
+  <li>Only <code>public/</code> is served; the code, the scripts and <code>storage/</code> stay out of the web root.</li>
+  <li>Passwords are stored with Argon2id, API tokens as hashes, and relay tokens encrypted with libsodium.</li>
+  <li>Every form is protected against cross-site requests, and session cookies are <code>HttpOnly</code>, <code>SameSite=Lax</code>, and
+    <code>Secure</code> over HTTPS.</li>
+  <li>A sign-in lasts 30 days from your last visit. Sessions are kept in <code>storage/sessions/</code>, so the host&rsquo;s own settings
+    cannot sign you out sooner. <strong>Sign out</strong> ends it at once, for example on a shared computer.</li>
+  <li>Images given by URL are fetched only from public addresses, on ports 80 and 443, up to 15 MB, and every image is re-encoded on the
+    server.</li>
+  <li>Profiles are read-only for anyone but their owner, and only the owner can delete their listens.</li>
+  <li>Covers and artist pictures can be reached by anyone with their address.</li>
+</ul>
+
+<h2 id="tests">Tests</h2>
+<p>For contributors: the project has automated tests with no dependencies. They run in a temporary folder and never touch your data.</p>
+<pre><code>php tests/run.php            # every test
+php tests/run.php Spotify    # only the tests whose name contains "Spotify"</code></pre>
+<p>A file that the importer misreads is the most useful bug report: put a small example in <code>tests/fixtures/</code> with a test next to the
+others.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="exporting.html"><small>Previous</small>Exporting and moving</a>
+        <a class="next" href="reference.html"><small>Next</small>Reference</a>
+      </nav>
+        <footer class="footer">Earlog 1.0 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>
