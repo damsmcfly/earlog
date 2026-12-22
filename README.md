@@ -14,6 +14,9 @@
   <a href="#installation">Installation</a> ·
   <a href="TECHNICAL.md">Technical reference</a>
 </p>
+<p align="center">
+  <a href="https://earlog.sweeep.fr">Online demo</a> (on shared hosting, so it may be slow)
+</p>
 
 ![The Overview: totals, listening streak, recently played and top artists](docs/assets/img/readme-overview.webp)
 
@@ -36,23 +39,25 @@ Earlog speaks the **ListenBrainz** protocol, so most scrobblers work with it as 
   any time.
 - **Several accounts** on one server, each with its own profile, public or private.
 - **Works on a phone** too.
+- **Themes:** 21 built in, dark and light, including classic palettes such as Monokai Pro and Gruvbox, and every colour & radius can be
+  changed.
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/assets/img/library.webp" alt="My Library: artists as covers, ranked by plays"><br><sub>My Library</sub></td>
-    <td width="50%"><img src="docs/assets/img/nc-pixel-grid.webp" alt="Pixel grid: one square per day, and the milestones"><br><sub>Nerd corner › Pixel grid</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/assets/img/nerd-corner.webp" alt="The Nerd corner and its views"><br><sub>The Nerd corner</sub></td>
-    <td><img src="docs/assets/img/nc-artist-race.webp" alt="Artist race: the top artists, year after year"><br><sub>Nerd corner › Artist race</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/assets/img/release-editions.webp" alt="Every edition of an album on MusicBrainz, to pick another one"><br><sub>Picking another edition</sub></td>
-    <td><img src="docs/assets/img/merge.webp" alt="Merging two misspellings of an album into the right one"><br><sub>Merging duplicates</sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/assets/img/library.webp" alt="My Library: artists as covers, ranked by plays" title="My Library" width="49%">&nbsp;
+  <img src="docs/assets/img/nerd-corner.webp" alt="The Nerd corner and its views" title="The Nerd corner" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/nc-pixel-grid.webp" alt="Pixel grid: one square per day, and the milestones" title="Nerd corner › Pixel grid" width="49%">&nbsp;
+  <img src="docs/assets/img/nc-artist-race.webp" alt="Artist race: the top artists, year after year" title="Nerd corner › Artist race" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/release-editions.webp" alt="Every edition of an album on MusicBrainz, to pick another one" title="Picking another edition" width="49%">&nbsp;
+  <img src="docs/assets/img/merge.webp" alt="Merging two misspellings of an album into the right one" title="Merging duplicates" width="49%">
+</p>
 
 <p align="center">
   <img src="docs/assets/img/phone-overview.webp" alt="The Overview on a phone" width="30%">&nbsp;
