@@ -65,9 +65,13 @@ a:hover { color: var(--strong); }
     position: sticky; top: 0; height: 100vh; overflow-y: auto;
     display: flex; flex-direction: column;
 }
-.sidebar-copy { margin: auto 0 0; padding: 24px 12px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.sidebar-copy a { color: var(--muted); }
-.sidebar-copy a:hover { color: var(--strong); }
+.sidebar-foot { margin-top: auto; padding-top: 24px; text-align: center; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: var(--muted); }
+.sidebar-version { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.sidebar-copy { margin-top: 8px; }
+.sidebar-foot a { color: var(--muted); text-decoration: none; }
+.source-link { display: inline-flex; align-items: center; gap: 4px; }
+.source-link svg { display: block; flex: none; }
+.sidebar-foot a:hover, .sidebar-foot a:focus-visible { color: var(--strong); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--strong); text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -.7px; padding: 0 10px; }
 .brand-mark { width: 31px; height: 31px; border-radius: var(--radius); background: var(--accent); color: #f2f2f2; flex: none; }
 .brand-mark svg { display: block; width: 100%; height: 100%; }
