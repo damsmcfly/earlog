@@ -10,9 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://damsmcfly.github.io/earlog/">User guide</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="TECHNICAL.md">Technical reference</a>
+  <a href="https://damsmcfly.github.io/earlog/">User guide</a>
 </p>
 <p align="center">
   <a href="https://earlog.sweeep.fr">Online demo</a> (on shared hosting, so it may be slow)
@@ -145,6 +143,11 @@ If you can, point the site at the `public/` folder; otherwise the `.htaccess` fi
 
 The [user guide](https://damsmcfly.github.io/earlog/) explains every step, every page and every setting. It is also built in:
 the **Help** link of your server.
+
+## Technical reference
+
+Read the full <a href="TECHNICAL.md">technical reference</a>
+
 
 ## License
 
