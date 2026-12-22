@@ -45,18 +45,57 @@ Earlog speaks the **ListenBrainz** protocol, so most scrobblers work with it as 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/img/library.webp" alt="My Library: artists as covers, ranked by plays" title="My Library" width="49%">&nbsp;
-  <img src="docs/assets/img/nerd-corner.webp" alt="The Nerd corner and its views" title="The Nerd corner" width="49%">
-</p>
-
-<p align="center">
-  <img src="docs/assets/img/nc-pixel-grid.webp" alt="Pixel grid: one square per day, and the milestones" title="Nerd corner › Pixel grid" width="49%">&nbsp;
-  <img src="docs/assets/img/nc-artist-race.webp" alt="Artist race: the top artists, year after year" title="Nerd corner › Artist race" width="49%">
+  <img src="docs/assets/img/readme/library.webp" alt="My Library: artists as covers, ranked by plays" title="My Library" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/year.webp" alt="A year: listens month by month, discoveries, top artists and releases" title="A year" width="49%">
 </p>
 
 <p align="center">
   <img src="docs/assets/img/release-editions.webp" alt="Every edition of an album on MusicBrainz, to pick another one" title="Picking another edition" width="49%">&nbsp;
   <img src="docs/assets/img/merge.webp" alt="Merging two misspellings of an album into the right one" title="Merging duplicates" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/settings-theme.webp" alt="Settings › Theme: a ready-made theme, then any colour changed" title="Settings › Theme" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/settings-import.webp" alt="Settings › Data: importing listens from another service" title="Settings › Import" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nerd-corner.webp" alt="The Nerd corner: 14 ways to look at the whole history" title="The Nerd corner" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-monthly-top.webp" alt="Artist of the month: the most played artist of every month" title="Artist of the month" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-pixel-grid.webp" alt="Pixel grid: one square per day, and the milestones" title="Pixel grid" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-year-to-year.webp" alt="Year to year: one bar per year, day by day" title="Year to year" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-artist-race.webp" alt="Artist race: the listens of the top artists added up over time" title="Artist race" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-lifespans.webp" alt="Lifespans: from the first listen to the last" title="Lifespans" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-binges.webp" alt="Binges: the most played in 7 days in a row" title="Binges" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-comebacks.webp" alt="Comebacks: played again after a year or more of silence" title="Comebacks" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-on-repeat.webp" alt="On repeat: tracks played over and over, back to back" title="On repeat" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-listening-clock.webp" alt="Listening clock: by day of the week and hour" title="Listening clock" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-curiosity.webp" alt="Curiosity meter: different artists in every 100 listens" title="Curiosity meter" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-decades.webp" alt="Release decades: when the music you play first came out" title="Release decades" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-fresh-or-old.webp" alt="Fresh or old: how old releases were when first played" title="Fresh or old" width="49%">&nbsp;
+  <img src="docs/assets/img/readme/nc-weird-stats.webp" alt="Weird stats: Eddington number, cut-over point and more" title="Weird stats" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/readme/nc-every-year.webp" alt="Every year: the artists heard in every single year" title="Every year" width="49%">
 </p>
 
 <p align="center">
