@@ -151,5 +151,7 @@ Read the full <a href="TECHNICAL.md">technical reference</a>
 
 ## License
 
+Copyright © 2026 Damien Gosset ([sweeep.fr](https://www.sweeep.fr))
+
 Earlog is free software under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and share it; if you
 run a changed version for other people, offer them its source code too.
