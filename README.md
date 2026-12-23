@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://damsmcfly.github.io/earlog/">User guide</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://dams.earlog.io">Online demo</a>
+  <a href="https://damsmcfly.github.io/earlog/">Documentation</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://dams.earlog.io">Online demo</a>
   <br><br>
   <a href="https://ko-fi.com/damsmcfly"><img src="docs/assets/img/donate-kofi.svg" alt="Donate on Ko-fi" width="196" height="46"></a>
 </p>
@@ -145,7 +145,7 @@ If you can, point the site at the `public/` folder; otherwise the `.htaccess` fi
    ListenBrainz-compatible scrobbler.
 3. **Import your past listens** in **Settings › Data › Import**.
 
-The [user guide](https://damsmcfly.github.io/earlog/) explains every step, every page and every setting. It is also built in:
+The [documentation](https://damsmcfly.github.io/earlog/) explains every step, every page and every setting. It is also built in:
 the **Help** link of your server.
 
 ## Technical reference
