@@ -17,7 +17,8 @@
 ![The Overview: totals, listening streak, recently played and top artists](docs/assets/img/readme-overview.webp)
 
 Earlog speaks the **ListenBrainz** protocol, so most scrobblers work with it as they are: point them at your server instead of
-(or as well as) Last.fm or ListenBrainz. It is plain PHP with a single SQLite file, and runs in Docker or on an ordinary web host.
+(or as well as) Last.fm or ListenBrainz. It is plain PHP with a single SQLite file, and runs in Docker or on an ordinary web
+host, as the [demo](https://dams.earlog.io) does.
 
 ## Features
 
