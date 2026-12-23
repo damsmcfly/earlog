@@ -1,20 +1,18 @@
 <p align="center">
-  <img src="public/assets/logo.svg" alt="" width="88" height="88">
-</p>
-
-<h1 align="center">Earlog</h1>
-
-<p align="center">
-  <strong>Your own scrobbling server.</strong><br>
-  Every track you play, kept as a personal music history: day by day, year by year, with covers and MusicBrainz data.
+   <img src="docs/assets/img/logo-wordmark.svg" alt="Earlog" width="251" height="72">
 </p>
 
 <p align="center">
-  <a href="https://damsmcfly.github.io/earlog/">User guide</a>
+  <strong>Your own scrobbling server.</strong><br><br>
+  Every track you play, kept as a personal music history:<br>day by day, year by year, with covers and MusicBrainz data.
 </p>
+
 <p align="center">
-  <a href="https://earlog.sweeep.fr">Online demo</a> (on shared hosting, so it may be slow)
+  <a href="https://damsmcfly.github.io/earlog/">User guide</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://dams.earlog.io">Online demo</a>
+  <br><br>
+  <a href="https://ko-fi.com/damsmcfly"><img src="docs/assets/img/donate-kofi.svg" alt="Donate on Ko-fi" width="196" height="46"></a>
 </p>
+<br>
 
 ![The Overview: totals, listening streak, recently played and top artists](docs/assets/img/readme-overview.webp)
 
@@ -39,6 +37,11 @@ Earlog speaks the **ListenBrainz** protocol, so most scrobblers work with it as 
 - **Works on a phone** too.
 - **Themes:** 21 built in, dark and light, including classic palettes such as Monokai Pro and Gruvbox, and every colour & radius can be
   changed.
+
+## Demo
+
+**[dams.earlog.io](https://dams.earlog.io)**: my own listening history, open to everyone (read only). On shared hosting, so it
+may be slow.
 
 ## Screenshots
 
