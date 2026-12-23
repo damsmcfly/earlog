@@ -537,6 +537,25 @@ final class Merger {
      * @param list<int> $trackIds
      * @return int tracks moved
      */
+    /**
+     * The release a "new release" destination of a move means (moving tracks or listens): the release with that MBID, title and
+     * artist when there is one (and this user did not merge it away), else a new row, whose cover is then fetched.
+     * @return array{0:int, 1:bool} [release id, created]
+     */
+    public static function newDestination(PDO $db, int $uid, string $title, ?int $artistId, string $mbid): array {
+        if ($mbid !== '') {
+            $q = $db->prepare("SELECT id FROM releases r WHERE mbid=? AND title=? AND artist_id IS ? AND NOT EXISTS (SELECT 1 FROM merge_rules m WHERE m.user_id=? AND m.kind='release' AND m.source_id=r.id) ORDER BY id LIMIT 1");
+            $q->execute([$mbid, $title, $artistId, $uid]);
+            $found = $q->fetchColumn();
+            $q->closeCursor();
+            if ($found !== false) return [(int)$found, false];
+        }
+        $db->prepare('INSERT INTO releases (title, artist_id, mbid) VALUES (?,?,?)')->execute([$title, $artistId, $mbid !== '' ? $mbid : null]);
+        $id = (int)$db->lastInsertId();
+        if ($mbid !== '') $db->prepare('INSERT INTO metadata_jobs (release_mbid) VALUES (?) ON CONFLICT(release_mbid) DO UPDATE SET status=\'pending\', attempts=0, available_at=unixepoch(), last_error=NULL WHERE metadata_jobs.status=\'done\' AND NOT EXISTS (SELECT 1 FROM release_cache c WHERE c.release_mbid=metadata_jobs.release_mbid)')->execute([$mbid]);   // fetch its cover
+        return [$id, true];
+    }
+
     public static function moveTracksToRelease(PDO $db, int $uid, array $trackIds, int $from, int $to): int {
         if ($from === $to) throw new InvalidArgumentException('Pick a different release.');
         self::row($db, 'SELECT title FROM releases WHERE id=?', $from, 'The release');

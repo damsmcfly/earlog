@@ -29,7 +29,7 @@ host, as the [demo](https://dams.earlog.io) does.
 - **MusicBrainz and the Cover Art Archive** fill in IDs, release dates, labels and covers in the background. When a match is
   unclear, Earlog asks you instead of guessing.
 - **Tidy up as you like:** rename, merge duplicates (every merge can be undone), mark compilations, fix who a track is by, pick
-  another edition of an album.
+  another edition of an album, move single listens to the right release.
 - **The Nerd corner:** pixel grid, year to year, artist race, listening clock, binges, comebacks, decades and more ways to look
   at your listening.
 - **Bring your past:** import from Last.fm, ListenBrainz, Spotify, Maloja, Koito or a Rockbox player, and export everything at

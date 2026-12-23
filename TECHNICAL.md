@@ -352,6 +352,11 @@ your library yet and the scrobble carries no release MBID, the cover is found by
   (same title, MBID optional). A scrobble that carries a release MBID goes to the release (of that title and artist) that has it; a title-only
   scrobble goes to the release you chose (**Use this release for new scrobbles of...**, default: the oldest); tracks you moved keep
   following their release.
+- **Moving single listens** (day pages and listen searches, next to Delete): the ticked listens go to another release of your library or to
+  a new one (title, MBID optional), each on the track of the same name, keeping its artist. Past listens only: no rule is added, so later
+  scrobbles go where they always went. Each move is recorded (`listen_moves`, `listen_move_items`: where every listen was) and listed under
+  **Moved listens** in Settings › Merges, where **Undo** puts the listens back (following the merges made since); undoing a merge leaves
+  moved listens where they were put.
 - **Delete MBID** (artist and release pages, in Edit MBID): removes a wrong MBID for good. Scrobbles carrying it and the workers do not put
   it back; Refresh or Edit MBID set a new one. Artist and release MBIDs are shared by all accounts.
 - When a release's MBID is changed or deleted, the old MBID's cached details and cover are dropped, unless another release still
@@ -427,6 +432,7 @@ only says how many (*99 releases merged into this ›*) and links to its group i
 - Merges also keep a record (`merge_log`) of what else they change: earlier merges they re-aimed, an MBID copied onto the kept item,
   hand-made artist lists, the Various Artists mark. Undoing puts those back too. Merges made before undo existed have no record:
   undoing them restores the listens, rules and releases, and leaves those other changes as they are (the undo page says so).
+- Listens moved by hand to another release (**Moving single listens**) are not routed again: they stay where they were put.
 - When none of the kept item's listens can be told apart (scrobbled with the same names), they all stay; undoing still separates
   the two items, so links and new scrobbles of the merged item stay on it.
 
@@ -1046,7 +1052,7 @@ earlog/
 ```
 
 ### Main tables
-`users` (with `public` and `theme`), `username_history`, `login_failures`, `listens`, `playing_now`, `artists`, `releases`, `tracks`, `merge_rules`, `merge_log`, `history_imports`, `deleted_listens`, `artist_credits`, `user_names`, `user_various_releases`, `release_cache`,
+`users` (with `public` and `theme`), `username_history`, `login_failures`, `listens`, `playing_now`, `artists`, `releases`, `tracks`, `merge_rules`, `merge_log`, `listen_moves`, `listen_move_items`, `history_imports`, `deleted_listens`, `artist_credits`, `user_names`, `user_various_releases`, `release_cache`,
 `release_artwork`, `metadata_jobs`, `relay_settings`, `relay_jobs`, and the candidate and lookup caches
 (`artist_candidates`, `artist_credit_candidates`, `release_candidates`, `release_lookup_cache`).
 The schema is created and upgraded automatically.

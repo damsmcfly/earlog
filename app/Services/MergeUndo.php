@@ -13,7 +13,8 @@ use Throwable;
  * A merge is a set of rules in merge_rules (source -> target) plus listens moved onto the kept item. Every listen keeps the names it
  * was scrobbled with (metadata_json), so undoing does not need to know what the merge moved: it removes the merge's rules, then routes
  * the listens of the kept item again exactly as a new scrobble would be routed (Library::resolve). Listens that now land on the merged
- * item go back to it; the others stay. The rules of one merge are:
+ * item go back to it; the others stay, and so do the listens the user moved to another release by hand (ListenMoves). The rules of
+ * one merge are:
  *   artist   its rule, and the release and track rules from that artist's rows to the kept artist's rows (the merge moved them);
  *   release  its rule, and the track rules from that release's tracks to the kept release's tracks;
  *   track    its rule;
@@ -366,7 +367,8 @@ final class MergeUndo
             $into->execute([$uid, $kind, $s, $uid, $kind]);
             foreach ($into->fetchAll(PDO::FETCH_COLUMN) as $src) $only[(string)UserNames::original($db, $kind, (int)$src)] = true;
         }
-        $q = $db->prepare("SELECT id, metadata_json, artist_id, release_id, track_id FROM listens WHERE user_id=? AND {$col}=?");
+        // Listens the user moved to another release by hand (ListenMoves) stay where they were put.
+        $q = $db->prepare("SELECT id, metadata_json, artist_id, release_id, track_id FROM listens WHERE user_id=? AND {$col}=? AND NOT " . ListenMoves::movedSql());
         $q->execute([$uid, $p]);
         $groups = [];
         foreach ($q->fetchAll() as $l) {

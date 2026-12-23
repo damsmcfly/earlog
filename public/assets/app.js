@@ -109,18 +109,21 @@ document.querySelectorAll('[data-entity-menu]').forEach((menu) => {   // the pag
     });
   });
 })();
-// Delete listens (search results and day pages): the checkboxes, "select all", the floating delete button and its confirmation.
+// Delete listens (search results and day pages): the checkboxes, "select all", the floating delete button and its confirmation,
+// and the Move button next to it (its window: views/partials/move-listens-modal.php).
 // Checked rows get .is-checked.
 document.querySelectorAll('[data-delete-form]').forEach((form) => {
   const boxes = Array.from(form.querySelectorAll('input[name="listen_ids[]"]'));
   const all = form.querySelector('[data-select-all]');
   const fab = form.querySelector('[data-delete-selected]');
+  const moveFab = form.querySelector('[data-move-listens-open]');
   const count = () => boxes.filter((b) => b.checked).length;
   const label = (n) => n + (n === 1 ? ' listen' : ' listens');
   const refresh = () => {
     const n = count();
     fab.hidden = n === 0;
     fab.textContent = 'Delete ' + label(n);
+    if (moveFab) { moveFab.hidden = n === 0; moveFab.textContent = 'Move ' + label(n) + '\u2026'; }
     if (all) { all.checked = n > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
     boxes.forEach((b) => b.closest('.library-row').classList.toggle('is-checked', b.checked));
   };

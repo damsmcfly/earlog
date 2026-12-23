@@ -1160,6 +1160,7 @@ a.y2y-day:hover,a.y2y-day:focus-visible{outline:1px solid var(--text-strong);pos
 .cr-split{display:grid;gap:6px}
 .cr-split-row{display:flex;gap:8px}
 .move-new{display:grid;gap:8px}
+.move-new[hidden]{display:none}
 @media (max-width:620px){.cr-item{grid-template-columns:1fr}}
 
 .candidate-actions{display:flex;gap:8px;align-items:center}
@@ -1188,6 +1189,10 @@ a.y2y-day:hover,a.y2y-day:focus-visible{outline:1px solid var(--text-strong);pos
 .button.danger:hover{background:var(--danger-hover);border-color:var(--danger-hover)}
 .delete-fab{position:fixed;right:28px;bottom:28px;z-index:40;padding:12px 18px;font-size:13px;box-shadow:0 6px 20px var(--shadow)}
 .delete-fab[hidden]{display:none}
+/* Day pages and listen searches: Move and Delete side by side, bottom right */
+.listen-fabs{position:fixed;right:28px;bottom:28px;z-index:40;display:flex;gap:10px}
+.listen-fabs .delete-fab,.listen-fabs .move-fab{position:static;padding:12px 18px;font-size:13px;box-shadow:0 6px 20px var(--shadow)}
+.listen-fabs [hidden]{display:none}
 
 /* Search in the top bar, artist covers in the Overview's top artists, combined credit toggle */
 .topbar-search{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -1376,7 +1381,7 @@ h1 .artist-badges{gap:8px;margin-left:12px}
 /* visitors of a profile: whose profile it is, and no selection columns or selection/delete buttons (the editing groups are not rendered) */
 .profile-of{margin:-26px 10px 22px;font-size:12px;color:var(--muted)}
 .profile-of strong{color:var(--text);font-weight:600}
-.read-only .library-check,.read-only .delete-fab,
+.read-only .library-check,.read-only .delete-fab,.read-only .move-fab,
 .read-only [data-move-open],.read-only [data-assign-open],.read-only [data-tracks-artists-open],.read-only [data-move-tracks-open]{display:none!important}
 /* library tables on phones: no rank or release column, so names keep some room */
 @media (max-width:620px){

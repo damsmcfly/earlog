@@ -461,6 +461,12 @@ SQL);
         // Deleted listens: their time and title only, so that an import does not bring back what the user deleted (see HistoryImport).
         $db->exec('CREATE TABLE IF NOT EXISTS deleted_listens (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, listened_at INTEGER NOT NULL, track_name TEXT NOT NULL, scrobbled_track_name TEXT, deleted_at INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS idx_deleted_listens_user ON deleted_listens(user_id, listened_at)');
+        // Listens moved by hand to another release (App\Services\ListenMoves): one row per move, and where each listen was before,
+        // so the move can be undone (Settings › Merges) and undoing a merge leaves those listens where the user put them.
+        $db->exec('CREATE TABLE IF NOT EXISTS listen_moves (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, release_id INTEGER NOT NULL, created_at INTEGER NOT NULL)');
+        $db->exec('CREATE INDEX IF NOT EXISTS idx_listen_moves_user ON listen_moves(user_id, created_at)');
+        $db->exec('CREATE TABLE IF NOT EXISTS listen_move_items (move_id INTEGER NOT NULL REFERENCES listen_moves(id) ON DELETE CASCADE, listen_id INTEGER NOT NULL REFERENCES listens(id) ON DELETE CASCADE, release_id INTEGER, release_title TEXT, track_id INTEGER, PRIMARY KEY (move_id, listen_id))');
+        $db->exec('CREATE INDEX IF NOT EXISTS idx_listen_move_items_listen ON listen_move_items(listen_id)');
         // Artist pictures added by hand (App\Services\ArtistImages, the gallery): several per artist, shared by every account; each
         // account picks the one its profile shows (picture_id 0: the Deezer picture). The artist id is not a foreign key: a merged
         // artist keeps its row, and its pictures show on the artist it was merged into.

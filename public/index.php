@@ -850,6 +850,73 @@ if ($user || $profileOwner !== null) {
         flash('success', 'Deleted ' . $res['listens'] . ($res['listens'] === 1 ? ' listen' : ' listens') . '.' . ($removed ? ' Also removed ' . implode(', ', $removed) . ' that nothing uses any more.' : ''));
         redirect($historyUrl($pageNum));
     }
+    /* Move listens of THIS user to another release (day pages, listen searches): past listens only, no rule for later scrobbles.
+       To a release of the library, or to a new one (same title or another, optional MBID). Undone in Settings › Merges. */
+    if ($method === 'POST' && $path === '/history/move-listens') {
+        verify_csrf();
+        $search = trim((string)($_POST['q'] ?? ''));
+        $pageNum = max(1, (int)($_POST['page'] ?? 1));
+        $back = (string)($_POST['back'] ?? '');
+        $back = preg_match('#^(/u/[^/]+)?/\d{4}-\d{2}-\d{2}\.html$#', $back) === 1 ? $back
+            : '/history?' . http_build_query(array_filter(['q' => $search, 'type' => 'listens', 'page' => $pageNum > 1 ? $pageNum : null], static fn($v): bool => $v !== null && $v !== ''));
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['listen_ids'] ?? [])), static fn(int $v): bool => $v > 0)));
+        if ($ids === []) { flash('error', 'Select at least one listen to move.'); redirect($back); }
+        if (count($ids) > \App\Services\ListenMoves::MAX) { flash('error', 'Select at most ' . \App\Services\ListenMoves::MAX . ' listens at a time.'); redirect($back); }
+
+        $created = false;
+        if (($_POST['dest'] ?? 'existing') === 'new') {
+            $newTitle = trim(preg_replace('/\s+/u', ' ', (string)($_POST['new_title'] ?? '')) ?? '');
+            if ($newTitle === '') { flash('error', 'Enter a title for the new release.'); redirect($back); }
+            if (mb_strlen($newTitle, 'UTF-8') > 255) { flash('error', 'The title is too long (255 characters at most).'); redirect($back); }
+            $rawMbid = trim((string)($_POST['new_mbid'] ?? ''));
+            $newMbid = $rawMbid === '' ? '' : mbid_from_input($rawMbid, 'release');
+            if ($rawMbid !== '' && $newMbid === '') { flash('error', 'Enter a release MBID or a MusicBrainz release link, or leave it empty.'); redirect($back); }
+            // The new release belongs to the artist most of the listens are by (their track's artist).
+            $in = implode(',', array_fill(0, count($ids), '?'));
+            $q = $db->prepare("SELECT COALESCE(t.artist_id, l.artist_id) AS a, COUNT(*) AS n FROM listens l LEFT JOIN tracks t ON t.id = l.track_id
+                               WHERE l.user_id = ? AND l.id IN ($in) AND COALESCE(t.artist_id, l.artist_id) IS NOT NULL GROUP BY a ORDER BY n DESC LIMIT 1");
+            $q->execute(array_merge([$uid], $ids));
+            $newArtist = $q->fetchColumn(); $q->closeCursor();
+            if ($newArtist === false) { flash('error', 'None of the selected listens could be moved.'); redirect($back); }
+            [$to, $created] = \App\Services\Merger::newDestination($db, $uid, $newTitle, (int)$newArtist, $newMbid);
+        } else {
+            $to = (int)($_POST['dest_release_id'] ?? 0);
+            if ($to < 1 || \App\Services\Merger::find($db, 'release', $to) === null || !\App\Services\Merger::inLibrary($db, $uid, 'release', $to)) {
+                flash('error', 'Pick one of your releases to move the listens to.');
+                redirect($back);
+            }
+        }
+        try {
+            $res = \App\Services\ListenMoves::move($db, $uid, $ids, $to);
+        } catch (Throwable $e) {
+            if ($created) $db->prepare('DELETE FROM releases WHERE id=?')->execute([$to]);
+            flash('error', 'Nothing was moved: ' . $e->getMessage());
+            redirect($back);
+        }
+        if ($res['moved'] === 0) {
+            if ($created) $db->prepare('DELETE FROM releases WHERE id=?')->execute([$to]);
+            flash('error', 'Nothing was moved: the selected listens are already on that release.');
+            redirect($back);
+        }
+        $dq = $db->prepare('SELECT title FROM releases WHERE id=?'); $dq->execute([$to]); $destTitle = (string)$dq->fetchColumn(); $dq->closeCursor();
+        $n = $res['moved'];
+        flash('success', 'Moved ' . number_format($n) . ($n === 1 ? ' listen' : ' listens') . ' to “' . $destTitle . '”' . ($created ? ' (a new release with its own page)' : '')
+            . '. Later scrobbles are not affected. You can undo this in Settings › Merges.');
+        redirect($back);
+    }
+    /* Undo a move of listens (Settings › Merges): they go back where they were. */
+    if ($method === 'POST' && preg_match('#^/listen-moves/(\d+)/undo$#', $path, $m)) {
+        verify_csrf();
+        try {
+            $res = \App\Services\ListenMoves::undo($db, $uid, (int)$m[1]);
+        } catch (Throwable $e) {
+            flash('error', 'Undo failed, nothing was changed: ' . $e->getMessage());
+            redirect('/settings#merges');
+        }
+        $n = $res['listens'];
+        flash('success', $n > 0 ? 'Move undone: ' . number_format($n) . ($n === 1 ? ' listen is' : ' listens are') . ' back where ' . ($n === 1 ? 'it was' : 'they were') . '.' : 'Move removed: none of its listens were still where it put them.');
+        redirect('/settings#merges');
+    }
     if ($method === 'GET' && $path === '/history') {
         $search = trim((string)($_GET['q'] ?? ''));
         if ($search === '') redirect('/today.html');   // without a search, the listening history is the day pages
@@ -1650,18 +1717,8 @@ if ($user || $profileOwner !== null) {
             $q = $db->prepare("SELECT DISTINCT artist_id FROM tracks WHERE release_id=? AND id IN ($in)"); $q->execute(array_merge([$from], $trackIds));
             $artistIds = $q->fetchAll(PDO::FETCH_COLUMN); $q->closeCursor();
             $newArtist = count($artistIds) === 1 && $artistIds[0] !== null ? (int)$artistIds[0] : $src['artist_id'];
-            $to = null;
-            if ($newMbid !== '') {   // that MBID is already a release here: it is the same release (unless this user merged it away)
-                $q = $db->prepare("SELECT id FROM releases r WHERE mbid=? AND title=? AND artist_id IS ? AND NOT EXISTS (SELECT 1 FROM merge_rules m WHERE m.user_id=? AND m.kind='release' AND m.source_id=r.id) ORDER BY id LIMIT 1"); $q->execute([$newMbid, $newTitle, $newArtist, $uid]);
-                $found = $q->fetchColumn(); $q->closeCursor();
-                if ($found !== false) $to = (int)$found;
-            }
-            if ($to === null) {
-                $db->prepare('INSERT INTO releases (title, artist_id, mbid) VALUES (?,?,?)')->execute([$newTitle, $newArtist, $newMbid !== '' ? $newMbid : null]);
-                $to = (int)$db->lastInsertId();
-                $created = true;
-                if ($newMbid !== '') $db->prepare('INSERT INTO metadata_jobs (release_mbid) VALUES (?) ON CONFLICT(release_mbid) DO UPDATE SET status=\'pending\', attempts=0, available_at=unixepoch(), last_error=NULL WHERE metadata_jobs.status=\'done\' AND NOT EXISTS (SELECT 1 FROM release_cache c WHERE c.release_mbid=metadata_jobs.release_mbid)')->execute([$newMbid]);   // fetch its cover
-            }
+            // That MBID already a release here: it is the same release (unless this user merged it away). Otherwise a new row.
+            [$to, $created] = \App\Services\Merger::newDestination($db, $uid, $newTitle, $newArtist !== null ? (int)$newArtist : null, $newMbid);
         } else {
             $to = (int)($_POST['dest_release_id'] ?? 0);
             if ($to < 1 || \App\Services\Merger::find($db, 'release', $to) === null || !\App\Services\Merger::inLibrary($db, $uid, 'release', $to)) {
@@ -2367,6 +2424,7 @@ if ($user || $profileOwner !== null) {
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
         $merges = \App\Services\MergeUndo::listing($db, $uid);
+        $listenMoves = \App\Services\ListenMoves::listing($db, $uid);
         require dirname(__DIR__) . '/views/partials/merges.php';
         exit;
     }
@@ -2612,6 +2670,7 @@ if ($user || $profileOwner !== null) {
         $db->prepare('DELETE FROM playing_now WHERE user_id = ?')->execute([$uid]);
         $db->prepare('DELETE FROM merge_rules WHERE user_id = ?')->execute([$uid]);
         $db->prepare('DELETE FROM merge_log WHERE user_id = ?')->execute([$uid]);
+        $db->prepare('DELETE FROM listen_moves WHERE user_id = ?')->execute([$uid]);
         $db->prepare('DELETE FROM history_imports WHERE user_id = ?')->execute([$uid]);
         $db->prepare('DELETE FROM deleted_listens WHERE user_id = ?')->execute([$uid]);   // a fresh start: an import may bring everything back
         $db->prepare('DELETE FROM user_names WHERE user_id = ?')->execute([$uid]);

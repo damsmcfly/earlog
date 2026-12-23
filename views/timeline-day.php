@@ -21,8 +21,12 @@
         </div>
         <?php $checkable = true; $timeFormat = 'H:i'; foreach ($listens as $row): require __DIR__ . '/partials/listen-row.php'; endforeach; ?>
       </div>
-      <button class="button danger delete-fab" type="submit" data-delete-selected hidden>Delete selected</button>
+      <div class="listen-fabs">
+        <button class="button move-fab" type="button" data-move-listens-open hidden>Move selected…</button>
+        <button class="button danger delete-fab" type="submit" data-delete-selected hidden>Delete selected</button>
+      </div>
     </form>
+    <?php require __DIR__ . '/partials/move-listens-modal.php'; ?>
   <?php endif; ?>
 </section>
 </div>

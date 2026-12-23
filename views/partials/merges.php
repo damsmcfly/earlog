@@ -1,6 +1,7 @@
 <?php
 /**
- * Settings › Merges, loaded when the tab opens (GET /merges). Expects $merges (App\Services\MergeUndo::listing).
+ * Settings › Merges, loaded when the tab opens (GET /merges). Expects $merges (App\Services\MergeUndo::listing) and $listenMoves
+ * (App\Services\ListenMoves::listing): listens moved by hand to another release, each move undone in one click.
  * Artist and label merges one per line; release and track merges grouped under the item they went into (a compilation can take dozens).
  * Every line links to the undo page, which says what undoing changes before anything is done.
  */
@@ -26,7 +27,8 @@ $sections = [
     'track' => ['Tracks', $group($merges['track'])],
     'label' => ['Labels', $merges['label']],
 ];
-$total = count($merges['artist']) + count($merges['release']) + count($merges['track']) + count($merges['label']);
+$listenMoves = $listenMoves ?? [];
+$total = count($merges['artist']) + count($merges['release']) + count($merges['track']) + count($merges['label']) + count($listenMoves);
 ?>
 <?php if ($total === 0): ?>
 <p class="field-help">You have not merged anything yet.</p>
@@ -80,4 +82,22 @@ $total = count($merges['artist']) + count($merges['release']) + count($merges['t
   <?php endif; ?>
 </section>
 <?php endforeach; ?>
+<?php if ($listenMoves): ?>
+<section class="merges-section" data-merges-section>
+  <h3>Moved listens <span class="muted">· <?= number_format(count($listenMoves)) ?></span></h3>
+  <ul class="merges-list">
+    <?php foreach ($listenMoves as $mv): $n = $mv['listens']; $from = $mv['from'] ? implode(', ', $mv['from']) : ''; ?>
+    <li class="merge-row" data-merge-text="<?= e(mb_strtolower($mv['target_label'] . ' ' . $mv['target_sub'] . ' ' . $from)) ?>">
+      <span class="merge-names"><span class="merge-from"><?= number_format($n) ?> <?= $n === 1 ? 'listen' : 'listens' ?><?= $from !== '' ? ' from ' . e($from) : '' ?></span>
+        <span class="merge-arrow" aria-label="moved to">→</span> <?= $name($mv['target_href'], $mv['target_label'], $mv['target_sub']) ?></span>
+      <span class="merge-date muted"><?= e($day($mv['created_at'])) ?></span>
+      <form method="post" action="/listen-moves/<?= (int)$mv['id'] ?>/undo" data-confirm="Undo this move? <?= $n === 1 ? 'The listen goes' : 'The ' . number_format($n) . ' listens go' ?> back to the release <?= $n === 1 ? 'it was' : 'they were' ?> on.">
+        <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+        <button class="button small" type="submit">Undo</button>
+      </form>
+    </li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
 <?php endif; ?>

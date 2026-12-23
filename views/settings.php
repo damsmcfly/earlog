@@ -751,7 +751,7 @@ $auto = $autoStatus ?? ['on' => true, 'last' => null];
   <div class="panel-heading">
     <div>
       <h2>Merges</h2>
-      <p>Everything you merged, newest first. <strong>Undo…</strong> first shows what undoing changes: the listens scrobbled as the merged item go back to it (every listen keeps the names it was scrobbled with), and later scrobbles stay on it. Release and track merges are grouped under the item they went into; the releases and tracks an artist merge moved come back with it.</p>
+      <p>Everything you merged, newest first. <strong>Undo…</strong> first shows what undoing changes: the listens scrobbled as the merged item go back to it (every listen keeps the names it was scrobbled with), and later scrobbles stay on it. Release and track merges are grouped under the item they went into; the releases and tracks an artist merge moved come back with it. <strong>Moved listens</strong> lists the listens you moved to another release from a day page or a search; undoing a move puts them back where they were.</p>
     </div>
   </div>
   <div class="merges" data-lazy-src="/merges"><p class="field-help">Loading…</p></div>

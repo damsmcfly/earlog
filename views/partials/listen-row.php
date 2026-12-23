@@ -7,7 +7,7 @@ $lTid = !empty($row['track_id']) ? (int)$row['track_id'] : null;
 $lTrackHref = track_href($lAid, $row['artist_name'], $lRid, $row['release_name'] ?? '', $lTid, $row['track_name']);
 ?>
 <div class="library-row">
-  <?php if (!empty($checkable)): ?><div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" aria-label="Select <?= e((string)$row['track_name']) ?>"></div><?php endif; ?>
+  <?php if (!empty($checkable)): ?><div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" data-artist-id="<?= (int)$lAid ?>" aria-label="Select <?= e((string)$row['track_name']) ?>"></div><?php endif; ?>
   <div class="library-art"><?= art_link($lTrackHref, $row['artwork_url'] ?? null, '♫') ?></div>
   <div class="library-name">
     <strong><?= link_or_text($lTrackHref, (string)$row['track_name']) ?></strong>

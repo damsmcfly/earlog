@@ -52,7 +52,7 @@
           $hTid = !empty($row['track_id']) ? (int)$row['track_id'] : null;
           $artistNames = implode(', ', array_column($row['artists'], 'name')); ?>
           <div class="library-row">
-            <div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" aria-label="Select <?= e($row['track_name']) ?>"></div>
+            <div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" data-artist-id="<?= (int)$hAid ?>" aria-label="Select <?= e($row['track_name']) ?>"></div>
             <?php $hHref = track_href($hAid, $row['artist_name'], $hRid, $row['release_name'] ?? '', $hTid, $row['track_name']); ?>
             <div class="library-art"><?= art_link($hHref, $row['artwork_url'] ?? null, '♫') ?></div>
 
@@ -67,8 +67,12 @@
           </div>
         <?php endforeach; ?>
       </div>
-      <button class="button danger delete-fab" type="submit" data-delete-selected hidden>Delete selected</button>
+      <div class="listen-fabs">
+        <button class="button move-fab" type="button" data-move-listens-open hidden>Move selected…</button>
+        <button class="button danger delete-fab" type="submit" data-delete-selected hidden>Delete selected</button>
+      </div>
     </form>
+    <?php require __DIR__ . '/partials/move-listens-modal.php'; ?>
 
     <div class="pagination">
       <span>Page <?= $pageNum ?> · <?= number_format($count) ?> results</span>
