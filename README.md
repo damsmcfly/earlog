@@ -9,8 +9,6 @@
 
 <p align="center">
   <a href="https://damsmcfly.github.io/earlog/">Documentation</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://dams.earlog.io">Online demo</a>
-  <br><br>
-  <a href="https://ko-fi.com/damsmcfly"><img src="docs/assets/img/donate-kofi.svg" alt="Donate on Ko-fi" width="196" height="46"></a>
 </p>
 <br>
 
@@ -159,3 +157,9 @@ Copyright © 2026 Damien Gosset ([sweeep.fr](https://www.sweeep.fr))
 
 Earlog is free software under the [GNU Affero General Public License v3.0](LICENSE). You may use, change and share it; if you
 run a changed version for other people, offer them its source code too.
+
+## Support
+
+Earlog is free and made in my spare time. If you'd like to say thanks, a coffee or a beer keeps it going:
+
+<a href="https://ko-fi.com/damsmcfly"><img src="docs/assets/img/donate-kofi.svg" alt="Donate on Ko-fi" width="140" height="33"></a>
