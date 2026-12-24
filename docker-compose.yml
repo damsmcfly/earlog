@@ -11,6 +11,8 @@ services:
       TZ: UTC
       # E-mail or URL that MusicBrainz can reach you at (sent in the User-Agent of every lookup, as MusicBrainz asks).
       EARLOG_CONTACT: ""
+      # Your own MusicBrainz mirror (without /ws/2), used instead of musicbrainz.org and without the one-request-per-second pace.
+      # EARLOG_MUSICBRAINZ_URL: "http://192.168.1.20:5000"
       # A sign-in address of your own, such as /my-door (empty: /login).
       EARLOG_LOGIN_PATH: ""
       # open: anyone can create an account. closed: only the first account (default).

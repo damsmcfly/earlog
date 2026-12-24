@@ -63,6 +63,9 @@ EARLOG_LOGIN_PATH = /my-door</code></pre>
   <tbody>
     <tr><td><code>EARLOG_CONTACT</code></td><td class="wrap">An e-mail or URL sent to MusicBrainz with every request, as it asks. It identifies whoever runs
       the server, never a user. Until it is set, Settings › Metadata shows a reminder.</td><td class="wrap"><code>self-hosted scrobbler</code></td></tr>
+    <tr><td><code>EARLOG_MUSICBRAINZ_URL</code></td><td class="wrap">The address of your own MusicBrainz mirror, such as
+      <code>http://192.168.1.20:5000</code>, used instead of musicbrainz.org and without the one-request-per-second pace. See
+      <a href="metadata.html#mirror">Using a MusicBrainz mirror</a>.</td><td class="wrap">musicbrainz.org</td></tr>
     <tr><td><code>EARLOG_REGISTRATION</code></td><td class="wrap"><code>open</code>: anyone who reaches the site can create an account.
       <code>closed</code>: only the first account.</td><td><code>closed</code></td></tr>
     <tr><td><code>EARLOG_LOGIN_PATH</code></td><td class="wrap">A sign-in address of your own. See

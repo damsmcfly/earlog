@@ -175,6 +175,15 @@ A picture you add by hand is never replaced: see <a href="editing.html#pictures"
 <p>MusicBrainz asks every client to identify itself and to send no more than one request per second. Earlog keeps that pace across all
 its jobs, and pauses for two minutes when MusicBrainz says it is busy. Whoever runs the server should set <code>EARLOG_CONTACT</code> to an
 e-mail or URL: until then, the Metadata tab shows a reminder.</p>
+
+
+<h3 id="mirror">Using a MusicBrainz mirror</h3>
+<p>At one request per second, a large imported history takes hours to look up the first time. If you run your own MusicBrainz mirror
+(for example with <a href="https://github.com/metabrainz/musicbrainz-docker">musicbrainz-docker</a>), set
+<code>EARLOG_MUSICBRAINZ_URL</code> to its address, without <code>/ws/2</code>. Earlog then sends every MusicBrainz request there,
+without the pause between requests. The mirror needs its search indexes: most lookups are searches by name. Covers still come from
+the Cover Art Archive.</p>
+<p>Use a mirror only if it is yours, or if its owner allows it.</p>
       <nav class="pager" aria-label="Previous and next page">
         <a class="prev" href="merging.html"><small>Previous</small>Merging</a>
         <a class="next" href="settings.html"><small>Next</small>Settings</a>

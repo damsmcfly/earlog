@@ -77,11 +77,27 @@ function batch_http_get(string $url, int $timeout = 15, bool $follow = false, ?C
     return $r;
 }
 
-/** MusicBrainz GET: ~1 request/second measured start-to-start, with a kept-alive connection. */
+/**
+ * EARLOG_MUSICBRAINZ_URL: the address of a MusicBrainz mirror (such as one run with musicbrainz-docker), without /ws/2, used
+ * in place of musicbrainz.org and without the 1 request/second pacing. '' while unset (or not an http(s) address): musicbrainz.org.
+ */
+function mb_mirror(): string {
+    static $mirror = null;
+    if ($mirror === null) {
+        $set = rtrim(trim((string)(\App\Config::env('MUSICBRAINZ_URL') ?: '')), '/');
+        $host = strtolower((string)parse_url($set, PHP_URL_HOST));
+        $mirror = preg_match('#^https?://#i', $set) === 1 && $host !== '' && $host !== 'musicbrainz.org' ? $set : '';
+    }
+    return $mirror;
+}
+
+/** MusicBrainz GET: ~1 request/second measured start-to-start, with a kept-alive connection; a mirror (mb_mirror) is not paced. */
 function mb_get(string $url): array {
     static $ch = null, $lastStart = null;
+    $mirror = mb_mirror();
+    if ($mirror !== '' && str_starts_with($url, 'https://musicbrainz.org/')) $url = $mirror . substr($url, strlen('https://musicbrainz.org'));
     if ($lastStart === null) $lastStart = (float)(batch_lock_state()['last'] ?? 0.0);   // the previous request may have just used MusicBrainz
-    if ($lastStart > 0.0) {
+    if ($lastStart > 0.0 && $mirror === '') {
         $wait = MB_MIN_INTERVAL - (microtime(true) - $lastStart);
         if ($wait > 0) usleep((int)round(min($wait, 2.0) * 1000000));
     }
