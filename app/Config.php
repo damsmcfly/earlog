@@ -6,7 +6,7 @@ namespace App;
 /** Environment settings (EARLOG_<NAME>), the version and the database path. */
 final class Config {
     /** The Earlog version (semantic versioning), shown in the sidebar and by /health. */
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.1.1';
 
     /** Settings read from config.ini at the project root (see config.example.ini), loaded once. */
     private static ?array $file = null;
