@@ -18,7 +18,7 @@
             <strong><?= link_or_text($it['href'], $it['name']) ?><?= artist_badges($it['aid'] ?? null) ?></strong>
             <?php if ($it['sub'] !== null): ?><span><?= link_or_text($it['subHref'], $it['sub']) ?><?= artist_badges($it['subAid'] ?? null) ?></span><?php endif; ?>
           </div>
-          <div class="top-bar" title="<?= number_format($it['plays']) ?> plays"><span style="width:<?= round($it['pct'], 3) ?>%"></span></div>
+          <div class="top-bar" title="<?= count_title((int)$it['plays'], 'play', 'plays') ?>"><span style="width:<?= round($it['pct'], 3) ?>%"></span></div>
           <span class="top-count"><?= number_format($it['plays']) ?></span>
         </div>
       <?php endforeach; ?>

@@ -25,7 +25,7 @@ $artistView = list_view('artist');
     <div class="entity-text">
       <h1 class="entity-title"><?php if (!empty($mbid)): ?><span class="h1-mb"><?= label_mb_anchor($mbid) ?></span><?php endif; ?><?= e($name) ?></h1>
       <p class="muted"><?= number_format(count($releases)) ?> <?= count($releases) === 1 ? 'release' : 'releases' ?> · <?= number_format(count($artists)) ?> <?= count($artists) === 1 ? 'artist' : 'artists' ?></p>
-      <p class="muted"><?= number_format($plays) ?> plays<?= first_heard($firstHeard ?? null) ?></p>
+      <p class="muted"><?= count_title((int)$plays, 'play', 'plays') ?><?= first_heard($firstHeard ?? null) ?></p>
       <?php $mergePart = 'line'; require __DIR__ . '/partials/merged-here.php'; ?>
     </div>
   </div>

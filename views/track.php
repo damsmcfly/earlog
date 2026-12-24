@@ -17,7 +17,7 @@
     <div class="entity-text">
       <h1 class="entity-title"><?= e($name) ?><?= rank_badge('track', $rank ?? null) ?></h1>
       <?php if ($byLine !== ''): ?><p class="entity-by"><?= $byLine ?></p><?php endif; ?>
-      <p class="muted"><?= number_format($plays) ?> plays<?= first_heard($firstHeard ?? null) ?></p><?= rank_line('track', $rank ?? null) ?>
+      <p class="muted"><?= count_title((int)$plays, 'play', 'plays') ?><?= first_heard($firstHeard ?? null) ?></p><?= rank_line('track', $rank ?? null) ?>
       <?php $mergePart = 'line'; require __DIR__ . '/partials/merged-here.php'; ?>
       <?php if ($name !== $originalName): ?>
       <p class="muted">Originally “<?= e($originalName) ?>”</p>

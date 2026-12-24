@@ -190,7 +190,7 @@ $amNoMb = !empty($amNoMb);
       var name = document.createElement('strong');
       name.textContent = a.name;
       var meta = document.createElement('span');
-      meta.textContent = (a.sub ? a.sub + ' \u00B7 ' : '') + Number(a.plays).toLocaleString() + ' plays';
+      meta.textContent = (a.sub ? a.sub + ' \u00B7 ' : '') + Number(a.plays).toLocaleString() + (Number(a.plays) === 1 ? ' play' : ' plays');
       text.appendChild(name); text.appendChild(meta);
       li.appendChild(text);
       var pick = function () { say(''); addEntry({ id: a.id, name: a.name, sub: a.sub }); search.value = ''; run(); };

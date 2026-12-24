@@ -82,7 +82,7 @@ $editionsSelf = (int)($mergeInfo['total'] ?? 0) > 0;
         li.setAttribute('role', 'option');
         var text = el('div', 'merge-result-text');
         text.appendChild(el('strong', '', item.label));
-        text.appendChild(el('span', '', (item.sub || '') + (item.plays != null ? ' · ' + Number(item.plays).toLocaleString() + ' plays' : '')));
+        text.appendChild(el('span', '', (item.sub || '') + (item.plays != null ? ' · ' + Number(item.plays).toLocaleString() + (Number(item.plays) === 1 ? ' play' : ' plays') : '')));
         li.appendChild(art(item.art));
         li.appendChild(text);
         li.addEventListener('click', function () { pick(item); });

@@ -70,7 +70,7 @@ $covers = $gridKind !== null && list_view($gridKind) === 'covers';
           <div class="library-name"><strong><?= !empty($row['mbid']) ? '<span class="mb-line">' . label_mb_anchor($row['mbid']) . '</span>' : '' ?><?= link_or_text($lHref, $row['name']) ?></strong>
             <span><?= number_format($row['releases']) ?> <?= $row['releases'] === 1 ? 'release' : 'releases' ?> · <?= number_format($row['artists']) ?> <?= $row['artists'] === 1 ? 'artist' : 'artists' ?></span></div>
           <div class="library-mb"><?= label_mb_anchor($row['mbid'] ?: null) ?></div>
-          <div class="library-plays plays-plain"><?= number_format((int)$row['plays']) ?><span class="plays-word"> plays</span></div>
+          <div class="library-plays plays-plain"><?= number_format((int)$row['plays']) ?><span class="plays-word"> <?= (int)$row['plays'] === 1 ? 'play' : 'plays' ?></span></div>
           <div class="library-date library-last"><?= played_date_link((int)$row['last_played']) ?></div>
         </div>
       <?php endforeach; ?>
@@ -91,7 +91,7 @@ $covers = $gridKind !== null && list_view($gridKind) === 'covers';
           <?php endif; ?>
           </div>
           <?php if (!$isTracks): ?><div class="library-mb"><?= $isArtists ? artist_mb_anchor($row['artist_mbid']) : release_mb_anchor($row['release_mbid']) ?></div><?php endif; ?>
-          <div class="library-plays plays-plain"><?= number_format((int)$row['plays']) ?><span class="plays-word"> plays</span></div>
+          <div class="library-plays plays-plain"><?= number_format((int)$row['plays']) ?><span class="plays-word"> <?= (int)$row['plays'] === 1 ? 'play' : 'plays' ?></span></div>
           <div class="library-date library-last"><?= played_date_link((int)$row['last_played']) ?></div>
         </div>
       <?php endforeach; ?>

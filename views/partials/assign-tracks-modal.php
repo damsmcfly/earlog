@@ -99,7 +99,7 @@
       var name = document.createElement('strong');
       name.textContent = item.label;
       var meta = document.createElement('span');
-      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + Number(item.plays).toLocaleString() + ' plays';
+      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + Number(item.plays).toLocaleString() + (Number(item.plays) === 1 ? ' play' : ' plays');
       text.appendChild(name); text.appendChild(meta);
       li.appendChild(art); li.appendChild(text);
       li.addEventListener('click', function () { choose(item, li); });

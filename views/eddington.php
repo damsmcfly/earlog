@@ -28,7 +28,7 @@ require __DIR__ . '/partials/timeline-head.php';
           <div class="library-art"><?= art_link($href, $d['art']) ?></div>
           <div class="library-name"><strong><a href="<?= e($href) ?>"><?= e(date('l, F j, Y', (int)strtotime($d['ymd'] . ' 12:00'))) ?></a></strong>
             <?php if ($d['artist'] !== ''): ?><span>Most played: <?= link_or_text($d['artistHref'], $d['artist']) ?><?= artist_badges($d['aid']) ?> (<?= number_format($d['artistPlays']) ?>)</span><?php endif; ?></div>
-          <div class="library-plays plays-plain"><?= number_format($d['n']) ?><span class="plays-word"> plays</span></div>
+          <div class="library-plays plays-plain"><?= number_format($d['n']) ?><span class="plays-word"> <?= (int)$d['n'] === 1 ? 'play' : 'plays' ?></span></div>
           <div class="library-date library-last"></div>
         </div>
       <?php endforeach; ?>

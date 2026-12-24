@@ -186,7 +186,7 @@ $mergeMulti = $mergeKind === 'release';
       name.textContent = item.label;
       li.title = item.label + (item.sub ? ' — ' + item.sub : '');
       var meta = document.createElement('span');
-      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + Number(item.plays).toLocaleString() + ' plays';
+      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + Number(item.plays).toLocaleString() + (Number(item.plays) === 1 ? ' play' : ' plays');
       text.appendChild(name);
       text.appendChild(meta);
       li.appendChild(art);

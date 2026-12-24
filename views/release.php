@@ -40,7 +40,7 @@ $trackMax = max_plays($tracks ?? []);
       <?php if ($relDate !== null || $labelText !== ''): ?>
       <div class="muted release-facts"><?php if ($relDate !== null): ?>Released <?= e($relDate) ?><?php endif; ?><?php if ($relDate !== null && $labelText !== ''): ?> · <?php endif; ?><?php if ($labelText !== ''): ?><span class="release-labels"><?= count($labelLinks) > 1 ? 'Labels' : 'Label' ?>: <?= $labelText ?></span><?php endif; ?></div>
       <?php endif; ?>
-      <p class="muted"><?= number_format($plays) ?> plays<?= first_heard($firstHeard ?? null) ?></p><?= rank_line('release', $rank ?? null) ?>
+      <p class="muted"><?= count_title((int)$plays, 'play', 'plays') ?><?= first_heard($firstHeard ?? null) ?></p><?= rank_line('release', $rank ?? null) ?>
       <?php if (!empty($nextHabit)): ?><p class="muted next-line"><a class="first-heard" href="<?= e(purl('/release/' . (int)$rid . '/next')) ?>" data-next-open>What comes next</a></p><?php endif; ?>
       <?php $mergePart = 'line'; require __DIR__ . '/partials/merged-here.php'; ?>
     </div>
@@ -213,7 +213,7 @@ require __DIR__ . '/partials/artwork-modal.php';
     <li class="candidate">
       <div class="candidate-main">
         <strong><a href="<?= e(release_href((int)$aid, $artist, (int)$st['id'], $originalName)) ?>"><?= e($originalName) ?></a> <span class="candidate-meta">#<?= (int)$st['id'] ?></span></strong>
-        <span class="candidate-meta"><?= !empty($st['mbid']) ? e($st['mbid']) : 'no MBID' ?> · <?= number_format((int)$st['plays']) ?> plays<?= $titleDefaultId === (int)$st['id'] ? ' · gets new scrobbles with this title' : '' ?></span>
+        <span class="candidate-meta"><?= !empty($st['mbid']) ? e($st['mbid']) : 'no MBID' ?> · <?= count_title((int)$st['plays'], 'play', 'plays') ?><?= $titleDefaultId === (int)$st['id'] ? ' · gets new scrobbles with this title' : '' ?></span>
       </div>
     </li>
     <?php endforeach; ?>

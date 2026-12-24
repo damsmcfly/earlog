@@ -119,7 +119,7 @@
       var name = document.createElement('strong');
       name.textContent = a.name;
       var meta = document.createElement('span');
-      meta.textContent = (a.sub ? a.sub + ' \u00B7 ' : '') + Number(a.plays).toLocaleString() + ' plays';
+      meta.textContent = (a.sub ? a.sub + ' \u00B7 ' : '') + Number(a.plays).toLocaleString() + (Number(a.plays) === 1 ? ' play' : ' plays');
       text.appendChild(name); text.appendChild(meta);
       li.appendChild(text);
       li.addEventListener('click', function () { pick(a, li); });

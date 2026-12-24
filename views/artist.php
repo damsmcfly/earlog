@@ -27,7 +27,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
       <p class="muted">Originally “<?= e($originalName) ?>”</p>
       <?php endif; ?>
       <p class="muted"><?php $ownPlays = $ownPlays ?? $plays; $creditedPlays = $creditedPlays ?? 0; ?>
-        <?php if ($ownPlays > 0 || $creditedPlays === 0): ?><?= number_format($ownPlays) ?> plays<?php endif; ?><?php if ($creditedPlays > 0): ?><?= $ownPlays > 0 ? ' + ' : '' ?><span class="credited-plays" title="Listens of tracks or releases you credited to this artist, scrobbled under another artist"><?= number_format($creditedPlays) ?> credited plays</span><?php endif; ?><?= first_heard($firstHeard ?? null) ?><?= !empty($sameName) ? ' · artist #' . (int)$aid : '' ?>
+        <?php if ($ownPlays > 0 || $creditedPlays === 0): ?><?= count_title($ownPlays, 'play', 'plays') ?><?php endif; ?><?php if ($creditedPlays > 0): ?><?= $ownPlays > 0 ? ' + ' : '' ?><span class="credited-plays" title="Listens of tracks or releases you credited to this artist, scrobbled under another artist"><?= count_title($creditedPlays, 'credited play', 'credited plays') ?></span><?php endif; ?><?= first_heard($firstHeard ?? null) ?><?= !empty($sameName) ? ' · artist #' . (int)$aid : '' ?>
       </p><?= rank_line('artist', $rank ?? null) ?>
       <?php if (!empty($nextHabit)): ?><p class="muted next-line"><a class="first-heard" href="<?= e(purl('/artist/' . (int)$aid . '/next')) ?>" data-next-open>What comes next</a></p><?php endif; ?>
       <?php $mergePart = 'line'; require __DIR__ . '/partials/merged-here.php'; ?>
@@ -153,7 +153,7 @@ require __DIR__ . '/partials/merge-modal.php';
     <li class="candidate">
       <div class="candidate-main">
         <strong><a href="<?= e(artist_href((int)$sn['id'], $originalName)) ?>"><?= e($originalName) ?></a> <span class="candidate-meta">#<?= (int)$sn['id'] ?></span></strong>
-        <span class="candidate-meta"><?= !empty($sn['mbid']) ? e($sn['mbid']) : 'no MBID' ?> · <?= number_format((int)$sn['plays']) ?> plays<?= $nameDefaultId === (int)$sn['id'] ? ' · gets new scrobbles with this name' : '' ?></span>
+        <span class="candidate-meta"><?= !empty($sn['mbid']) ? e($sn['mbid']) : 'no MBID' ?> · <?= count_title((int)$sn['plays'], 'play', 'plays') ?><?= $nameDefaultId === (int)$sn['id'] ? ' · gets new scrobbles with this name' : '' ?></span>
       </div>
     </li>
     <?php endforeach; ?>
