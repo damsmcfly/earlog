@@ -484,11 +484,11 @@ docker compose up -d
 
 Then open `http://localhost:4180` (or the server's address on port 4180; to use another port, change the left number of `ports:` in `docker-compose.yml`) and go on with step 3 below.
 
-- **Versions:** `:latest` is the newest release; a version number (`ghcr.io/damsmcfly/earlog:1.1.2`) stays on that version.
+- **Versions:** `:latest` is the newest release; a version number (`ghcr.io/damsmcfly/earlog:1.1.3`) stays on that version.
 - **Building it yourself** from the project files: in `docker-compose.yml`, replace the `image:` line with `build: .`, then run
   `docker compose up -d --build` in the project folder.
 - **Publishing** (for whoever maintains a copy): `.github/workflows/docker.yml` runs the tests, builds both images and publishes
-  them to `ghcr.io/<owner>/<repository>` when a version tag such as `v1.1.2` is pushed (`:1.1.2`, `:1.1` and `:latest`); **Run
+  them to `ghcr.io/<owner>/<repository>` when a version tag such as `v1.1.3` is pushed (`:1.1.3`, `:1.1` and `:latest`); **Run
   workflow** on the Actions tab publishes the current branch as `:edge`. A new package is private: make it public once, in its
   package settings on GitHub.
 

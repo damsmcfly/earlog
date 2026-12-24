@@ -1,7 +1,7 @@
 services:
   earlog:
     # The published image (amd64 and arm64). To build it from this folder instead, replace this line with "build: ." and start
-    # with "docker compose up -d --build". A version number instead of latest (ghcr.io/damsmcfly/earlog:1.1.2) stays on it.
+    # with "docker compose up -d --build". A version number instead of latest (ghcr.io/damsmcfly/earlog:1.1.3) stays on it.
     image: ghcr.io/damsmcfly/earlog:latest
     container_name: earlog
     ports:

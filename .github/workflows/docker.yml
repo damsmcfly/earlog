@@ -1,7 +1,7 @@
 name: Docker image
 
 # Publishes the Docker image to the GitHub Container Registry (ghcr.io/<owner>/<repo>) when a version is tagged:
-# pushing the tag v1.1.2 publishes :1.1.2, :1.1 and :latest, for PCs and servers (amd64) and ARM boards (arm64: Raspberry Pi,
+# pushing the tag v1.1.3 publishes :1.1.3, :1.1 and :latest, for PCs and servers (amd64) and ARM boards (arm64: Raspberry Pi,
 # many NAS). "Run workflow" on the Actions tab builds the current branch as :edge, for trying it before a release.
 on:
   push:
