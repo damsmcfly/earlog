@@ -75,6 +75,16 @@ scrobbler you use.</p>
     <tr><td>Token or authorization</td><td class="wrap">Your API token. Where a full header is asked for: <code>Token YOUR_API_TOKEN</code></td></tr>
   </tbody>
 </table>
+<p>Some players ask for a single API address and add <code>validate-token</code> and <code>submit-listens</code> themselves.
+Give them your site's address followed by <code>/1/</code>, and nothing after it.</p>
+
+<h3 id="navidrome">Navidrome</h3>
+<p>In <code>navidrome.toml</code>, point the ListenBrainz address at Earlog, then restart Navidrome:</p>
+<pre><code>ListenBrainz.BaseURL = "https://music.example.com/1/"</code></pre>
+<p>Then, in Navidrome, open <span class="ui">Personal</span> from the user menu, turn on
+<span class="ui">Scrobble to ListenBrainz</span> and paste your Earlog API token when asked. If Navidrome answers "Invalid token", check that the address ends with <code>/1/</code> and not with
+<code>/1/submit-listens/</code>.</p>
+
 <p>To check a token by hand:</p>
 <pre><code>curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/validate-token</code></pre>
 
