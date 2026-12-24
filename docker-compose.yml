@@ -1,7 +1,7 @@
 services:
   earlog:
     # The published image (amd64 and arm64). To build it from this folder instead, replace this line with "build: ." and start
-    # with "docker compose up -d --build". A version number instead of latest (ghcr.io/damsmcfly/earlog:1.1.1) stays on it.
+    # with "docker compose up -d --build". A version number instead of latest (ghcr.io/damsmcfly/earlog:1.1.2) stays on it.
     image: ghcr.io/damsmcfly/earlog:latest
     container_name: earlog
     ports:
@@ -13,6 +13,8 @@ services:
       EARLOG_CONTACT: ""
       # Your own MusicBrainz mirror (without /ws/2), used instead of musicbrainz.org and without the one-request-per-second pace.
       # EARLOG_MUSICBRAINZ_URL: "http://192.168.1.20:5000"
+      # "0": never ask GitHub whether a newer Earlog is out (once a day; nothing but the version is sent).
+      # EARLOG_UPDATE_CHECK: "0"
       # A sign-in address of your own, such as /my-door (empty: /login).
       EARLOG_LOGIN_PATH: ""
       # open: anyone can create an account. closed: only the first account (default).

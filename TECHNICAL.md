@@ -484,11 +484,11 @@ docker compose up -d
 
 Then open `http://localhost:4180` (or the server's address on port 4180; to use another port, change the left number of `ports:` in `docker-compose.yml`) and go on with step 3 below.
 
-- **Versions:** `:latest` is the newest release; a version number (`ghcr.io/damsmcfly/earlog:1.1.1`) stays on that version.
+- **Versions:** `:latest` is the newest release; a version number (`ghcr.io/damsmcfly/earlog:1.1.2`) stays on that version.
 - **Building it yourself** from the project files: in `docker-compose.yml`, replace the `image:` line with `build: .`, then run
   `docker compose up -d --build` in the project folder.
 - **Publishing** (for whoever maintains a copy): `.github/workflows/docker.yml` runs the tests, builds both images and publishes
-  them to `ghcr.io/<owner>/<repository>` when a version tag such as `v1.1.1` is pushed (`:1.1.1`, `:1.1` and `:latest`); **Run
+  them to `ghcr.io/<owner>/<repository>` when a version tag such as `v1.1.2` is pushed (`:1.1.2`, `:1.1` and `:latest`); **Run
   workflow** on the Actions tab publishes the current branch as `:edge`. A new package is private: make it public once, in its
   package settings on GitHub.
 
@@ -547,6 +547,7 @@ The token is shown **once** when it is generated. It is stored only as a hash, s
 | `EARLOG_AUTO_METADATA` | Set to `0` to switch off the automatic background lookups after each scrobble | on |
 | `EARLOG_CONTACT` | E-mail or URL put in the User-Agent sent to MusicBrainz (`Earlog/<version> ( … )`), as MusicBrainz asks. It identifies whoever runs the server, never a user. While it is unset, Settings → Metadata shows a reminder, and a job's log suggests it when MusicBrainz starts throttling | `self-hosted scrobbler` |
 | `EARLOG_MUSICBRAINZ_URL` | Address of a MusicBrainz mirror (such as one run with musicbrainz-docker), without `/ws/2`, for example `http://192.168.1.20:5000`. Every MusicBrainz request goes there instead, without the one-request-per-second pace. The mirror needs its search indexes, since most lookups are searches by name. Covers still come from the Cover Art Archive. An address that is not `http(s)://` is ignored | musicbrainz.org |
+| `EARLOG_UPDATE_CHECK` | `0` stops the daily question to GitHub about a newer version (see *Updating*) | on |
 | `EARLOG_MILESTONE` | A milestone every N listens on the pixel grid and year-to-year pages | `25000` |
 | `EARLOG_REGISTRATION` | `open`: anyone who reaches the site can create an account. `closed`: only the first account can be created, and the sign-in page no longer offers to create one. Artists, releases and MBIDs are shared between accounts, so open it only to people you trust (for example while they sign up, then close it again) | `closed` |
 | `EARLOG_LOGIN_PATH` | A sign-in address of your own, such as `/my-door` (one path segment: letters, digits, `.` `_` `~` `-`). `/login` then answers 404, the *Sign in* link disappears for visitors, and pages that need an account (Settings, a private profile) answer 404 instead of leading to the sign-in page. Signing out leads to it. Bookmark it: nothing on the site shows it. This keeps bots that look for sign-in pages away; the sign-in limits below are what protect the account. A value that is not valid or that another page already uses is ignored (the page stays at `/login`), and removing the setting brings `/login` back | `/login` |
@@ -617,6 +618,13 @@ in place of `earlog.sqlite`, then start the server again.
 
 With Docker: back up, then `docker compose pull` and `docker compose up -d` (built yourself: replace the project files, then
 `docker compose up -d --build`). The version you run is shown at the bottom of the sidebar and by `/health`.
+
+**New version notice.** Once a day at most, the server asks GitHub for the latest release of the repository of `EARLOG_SOURCE_URL`
+(`App\Services\UpdateCheck`; only the User-Agent `Earlog/<version>` is sent) and keeps the answer in `storage/cache/update-check.json`.
+The question is asked after the page has been sent where PHP allows it (PHP-FPM, LiteSpeed); elsewhere it is asked during one page a day,
+for 4 seconds at most. When the release is newer than the running version, signed-in accounts see an **earlog x.y.z is out** button
+above the version, linking to the release notes. A source address that is not on GitHub means no question. `EARLOG_UPDATE_CHECK=0`
+switches it off.
 
 ## The library model
 

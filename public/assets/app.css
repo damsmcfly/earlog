@@ -2422,3 +2422,8 @@ a.pg-link:hover{border-color:var(--accent);color:var(--accent)}
 /* "sections tabs" (Every year): the section, then the tabs, on the right; on narrow screens the tabs take a second line */
 .mini-bar.has-tabs .mini-tools{gap:16px}
 @media (max-width:900px){.mini-bar.has-tabs .mini-inner{flex-wrap:wrap;row-gap:6px}.mini-bar.has-tabs .mini-tools{display:contents}.mini-bar.has-tabs .mini-tabs{flex:1 1 100%}}
+
+/* A newer Earlog is out (App\Services\UpdateCheck): signed-in accounts only, above the version */
+.update-button{display:flex;align-items:center;justify-content:center;gap:7px;margin:14px 0 -4px;padding:8px 10px;border-radius:var(--radius-button);background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:600;text-align:center;text-decoration:none}
+.update-button:hover,.update-button:focus-visible{background:var(--accent-light);color:var(--on-accent)}
+.update-button svg{display:block;flex:none}
