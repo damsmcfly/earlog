@@ -844,9 +844,10 @@ td strong {
 
 /* Artist and album page headers */
 .entity-header{display:flex;align-items:center;gap:16px}
-.entity-cover{width:72px;height:72px;background:var(--inset-bg);overflow:hidden;flex-shrink:0}
+.entity-cover{width:180px;height:180px;background:var(--inset-bg);overflow:hidden;flex-shrink:0;border:1px solid var(--line);border-radius:var(--radius-button)}   /* the size, border and corners of a cover in the Covers grid (.library-grid.is-covers .library-art) */
 .entity-cover-img{width:100%;height:100%;object-fit:cover}
-.entity-cover-fallback{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:24px;border:1px solid var(--line);}
+.entity-cover-fallback{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:34px}
+@media (max-width:620px){.entity-cover{width:130px;height:130px}}
 .entity-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .inline-form{display:inline}
 .mbid-input{width:100%;background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-button);padding:10px 12px;color:var(--input-text);outline:none}
@@ -1740,7 +1741,7 @@ h1 .artist-badges{gap:8px;margin-left:12px}
 .entity-title + .muted{margin-top:5px}
 .first-heard{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .first-heard:hover{color:var(--accent)}
-/* Same place on every artist, release and track page: the cover, the title and the buttons start at the top of the heading,
+/* Same place on every artist, release and track page: the cover and the title start at the top of the heading,
    whatever the number of lines under the title (no vertical centring). */
 .page-heading:has(.entity-header){align-items:flex-start}
 .entity-header{align-items:flex-start}
@@ -1822,11 +1823,17 @@ h1 .artist-badges > .eya-badge{top:-3px}
 .pictures-settings{margin-top:18px}
 @media (max-width:620px){.meta-section{padding:12px}.meta-section-actions{margin-left:0}}
 
-/* Artist and release headers: the title on its own row, full width; the actions and the status line on the row under it. */
-.page-heading:has(.entity-header){flex-direction:column;align-items:stretch;gap:14px}
-.entity-main,.entity-side{width:100%}
-.entity-side{margin-left:0;align-items:flex-end}
+/* Artist, release, track and label headers: the actions and the status line on the right of the cover and title, their bottom
+   on the cover's bottom (the buttons wrap, right-aligned, when room runs out). Phones: the actions on the row under the title. */
+.page-heading:has(.entity-header){flex-direction:row;align-items:flex-end;gap:16px}
+.entity-main{flex:1 1 auto}
+.entity-side{margin-left:0;flex:0 1 auto;max-width:50%;align-items:flex-end}
+.entity-side .entity-actions{justify-content:flex-end}
 .entity-side .meta-status{max-width:100%;margin-top:0}
+@media (max-width:620px){
+    .page-heading:has(.entity-header){flex-direction:column;align-items:stretch;gap:14px}
+    .entity-main,.entity-side{width:100%;max-width:none}
+}
 /* Panel headings (title + actions) and credited artists (name + MBID form): the second part goes under the first when room runs out. */
 .panel-heading{flex-wrap:wrap;gap:10px 16px}
 .panel-heading > div:first-child{flex:1 1 220px;min-width:0}
