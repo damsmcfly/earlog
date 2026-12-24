@@ -20,7 +20,7 @@ $bTop = $binges['artist'][0] ?? null;
   <section class="panel"><div class="empty-small">No listens yet.</div></section>
 <?php else: ?>
 <?php if ($bTop !== null): $peak = max($bTop['perDay']); $peakDay = array_search($peak, $bTop['perDay'], true); ?>
-<blockquote class="ls-summary binge-summary">The biggest binge: <strong><?= e($bTop['name']) ?></strong>, <?= number_format($bTop['plays']) ?> listens from
+<blockquote class="ls-summary binge-summary">The biggest binge: <strong><?= e($bTop['name']) ?></strong>, <?= count_title((int)$bTop['plays'], 'listen', 'listens') ?> from
   <?= e($bRange($bTop['from'], $bTop['to'])) ?>, about <?= number_format($bTop['plays'] / $bDays) ?> a day<?php if ($peak > 0): ?>, and <?= number_format($peak) ?> on
   <?= e(date('l, M j', strtotime($bTop['from']) + (int)$peakDay * 86400 + 43200)) ?> alone<?php endif; ?>.</blockquote>
 <?php endif; ?>

@@ -92,7 +92,7 @@
   <div class="panel-heading">
     <div>
       <h2>The last 12 months</h2>
-      <p><?= number_format($hm['total']) ?> listens · one square per day</p>
+      <p><?= count_title((int)$hm['total'], 'listen', 'listens') ?> · one square per day</p>
     </div>
     <a href="<?= e(purl('/pixel-grid.html')) ?>">Full pixel grid →</a>
   </div>
@@ -119,10 +119,10 @@
     <div class="ov-fig"><span>Active days</span><strong><?= number_format($hm['active']) ?> <small>/ <?= number_format($hm['days']) ?></small></strong><em><?= $hm['days'] > 0 ? round($hm['active'] / $hm['days'] * 100) : 0 ?>% of days with music</em></div>
     <div class="ov-fig"><span>Daily average</span><strong><?= number_format($hm['days'] > 0 ? $hm['total'] / $hm['days'] : 0, 1) ?></strong><em><?= number_format($hm['active'] > 0 ? $hm['total'] / $hm['active'] : 0, 1) ?> on active days</em></div>
     <?php if ($hm['busiest']): ?>
-    <div class="ov-fig"><span>Busiest day</span><strong><a href="<?= e(purl('/' . $hm['busiest']['date'] . '.html')) ?>"><?= e(date('M j', strtotime($hm['busiest']['date']))) ?></a></strong><em><?= number_format($hm['busiest']['n']) ?> listens · <?= e(date('Y', strtotime($hm['busiest']['date']))) ?></em></div>
+    <div class="ov-fig"><span>Busiest day</span><strong><a href="<?= e(purl('/' . $hm['busiest']['date'] . '.html')) ?>"><?= e(date('M j', strtotime($hm['busiest']['date']))) ?></a></strong><em><?= count_title((int)$hm['busiest']['n'], 'listen', 'listens') ?> · <?= e(date('Y', strtotime($hm['busiest']['date']))) ?></em></div>
     <?php endif; ?>
     <?php if ($hm['bestMonth']): ?>
-    <div class="ov-fig"><span>Best month</span><strong><a href="<?= e(purl('/' . $hm['bestMonth']['ym'] . '.html')) ?>"><?= e(date('F', strtotime($hm['bestMonth']['ym'] . '-01'))) ?></a></strong><em><?= number_format($hm['bestMonth']['n']) ?> listens · <?= e(substr($hm['bestMonth']['ym'], 0, 4)) ?></em></div>
+    <div class="ov-fig"><span>Best month</span><strong><a href="<?= e(purl('/' . $hm['bestMonth']['ym'] . '.html')) ?>"><?= e(date('F', strtotime($hm['bestMonth']['ym'] . '-01'))) ?></a></strong><em><?= count_title((int)$hm['bestMonth']['n'], 'listen', 'listens') ?> · <?= e(substr($hm['bestMonth']['ym'], 0, 4)) ?></em></div>
     <?php endif; ?>
   </aside>
   </div>

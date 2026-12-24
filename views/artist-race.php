@@ -22,7 +22,7 @@
     <input class="race-search" type="search" placeholder="Search" aria-label="Search the artists" data-race-search>
     <div class="race-chips" data-race-chips>
       <?php foreach ($candidates as $i => $c): ?>
-      <button class="race-chip" type="button" data-id="<?= (int)$c['id'] ?>" data-rank="<?= $i + 1 ?>" aria-pressed="false" title="<?= e(number_format($c['plays'])) ?> listens"><?= e($c['name']) ?><?= artist_badges((int)$c['id']) ?></button>
+      <button class="race-chip" type="button" data-id="<?= (int)$c['id'] ?>" data-rank="<?= $i + 1 ?>" aria-pressed="false" title="<?= e(count_title((int)$c['plays'], 'listen', 'listens')) ?>"><?= e($c['name']) ?><?= artist_badges((int)$c['id']) ?></button>
       <?php endforeach; ?>
     </div>
     <p class="race-note muted" data-race-note hidden></p>

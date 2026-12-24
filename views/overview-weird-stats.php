@@ -42,7 +42,7 @@ $g = $general;
   <a class="stat-card" href="<?= e(purl('/eddington.html')) ?>">
     <span>Eddington number</span>
     <strong><?= number_format($g['eddington']) ?></strong>
-    <small class="ws-small"><?= number_format($g['eddington']) ?> days with <?= number_format($g['eddington']) ?> listens or more · see them</small>
+    <small class="ws-small"><?= count_title((int)$g['eddington'], 'day', 'days') ?> with <?= count_title((int)$g['eddington'], 'listen', 'listens') ?> or more · see them</small>
   </a>
   <?php if ($g['year'] !== null): ?>
   <a class="stat-card" href="<?= e(purl('/' . $g['year'][0] . '.html')) ?>">

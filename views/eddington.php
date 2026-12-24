@@ -5,7 +5,7 @@
  */
 $crumbs = [['Nerd corner', purl('/nerd-corner.html')], ['Weird stats', purl('/weird-stats.html')], ['Eddington number', null]];
 $heading = 'Eddington number';
-$headSub = number_format($e) . ' days with ' . number_format($e) . ' listens or more';
+$headSub = count_title((int)$e, 'day', 'days') . ' with ' . count_title((int)$e, 'listen', 'listens') . ' or more';
 $level = 'all'; $total = 0; $prevUrl = $nextUrl = null;
 require __DIR__ . '/partials/timeline-head.php';
 ?>
@@ -13,7 +13,7 @@ require __DIR__ . '/partials/timeline-head.php';
   <?php if (!$days): ?>
     <div class="empty-state"><strong>Nothing here yet</strong><p>Days appear here once you have listens.</p></div>
   <?php else: ?>
-    <p class="muted ed-note">The Eddington number is the largest number E of days with at least E listens each. To reach <?= number_format($e + 1) ?>, you need <?= number_format($e + 1) ?> days with <?= number_format($e + 1) ?> listens or more.</p>
+    <p class="muted ed-note">The Eddington number is the largest number E of days with at least E listens each. To reach <?= number_format($e + 1) ?>, you need <?= count_title((int)$e + 1, 'day', 'days') ?> with <?= count_title((int)$e + 1, 'listen', 'listens') ?> or more.</p>
     <div class="library-grid">
       <div class="library-row library-header">
         <div class="library-rank">#</div>

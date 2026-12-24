@@ -50,7 +50,7 @@ $stride = $nYears > 24 ? 2 : 1;
   <blockquote class="ls-summary">
   <?php if ($full !== []): $t = $full[0]; ?>
     <?= count($full) === 1 ? 'One ' . e($one) . ' was' : number_format(count($full)) . ' ' . e($noun) . ' were' ?> heard in all <?= $nYears ?> years since <?= (int)$years[0] ?>.
-    The most played: <?= $eyWho($t) ?>, with <?= number_format($t['total']) ?> listens, <?= number_format(min($t['plays'])) ?> in its quietest year (<?= (int)$years[array_search(min($t['plays']), $t['plays'], true)] ?>) and <?= number_format($t['peak']) ?> in its busiest (<?= (int)$years[array_search($t['peak'], $t['plays'], true)] ?>).
+    The most played: <?= $eyWho($t) ?>, with <?= count_title((int)$t['total'], 'listen', 'listens') ?>, <?= number_format(min($t['plays'])) ?> in its quietest year (<?= (int)$years[array_search(min($t['plays']), $t['plays'], true)] ?>) and <?= number_format($t['peak']) ?> in its busiest (<?= (int)$years[array_search($t['peak'], $t['plays'], true)] ?>).
   <?php else: $t = $sec['items'][0]; ?>
     No <?= e($one) ?> was heard in all <?= $nYears ?> years since <?= (int)$years[0] ?>. The closest: <?= $eyWho($t) ?>, missing only <?= e($eyList($t['missed'])) ?>.
   <?php endif; ?>

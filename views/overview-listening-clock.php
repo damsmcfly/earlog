@@ -69,7 +69,7 @@ $ckSpan = static fn(array $p): string => sprintf('%02d:00–%02d:00', $p[0], $p[
         <div class="top-art"><?= art_link($it['href'], $it['art'] ?? null) ?></div>
         <div class="top-text">
           <strong><?= link_or_text($it['href'], $it['name']) ?><?= artist_badges($it['aid'] ?? null) ?></strong>
-          <span><?= number_format($it['hits']) ?> of <?= number_format($it['plays']) ?> listens <?= e($when) ?></span>
+          <span><?= number_format($it['hits']) ?> of <?= count_title((int)$it['plays'], 'listen', 'listens') ?> <?= e($when) ?></span>
         </div>
         <div class="top-bar" title="<?= e($ckPct($it['share']) . ' of the listens ' . $when) ?>"><span style="width:<?= round($it['share'] * 100, 2) ?>%"></span></div>
         <span class="ck-share"><?= e($ckPct($it['share'])) ?></span>

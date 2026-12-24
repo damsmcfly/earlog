@@ -21,7 +21,7 @@ require __DIR__ . '/partials/timeline-head.php';
           <div class="mt-cell mt-empty" aria-hidden="true"><span class="mt-month"><?= e(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][$i]) ?></span></div>
           <?php else: $share = $c['total'] > 0 ? (int)round($c['plays'] / $c['total'] * 100) : 0; ?>
           <div class="mt-cell">
-            <a class="mt-art" href="<?= e(purl('/' . $c['key'] . '.html')) ?>" data-tip="<?= e($c['label']) ?>" data-n="<?= (int)$c['plays'] ?>" data-tip-extra="<?= e($c['name'] . ' · ' . $share . ' % of ' . number_format($c['total']) . ' listens') ?>"<?= !empty($c['art']) ? ' data-tip-art="' . e($c['art']) . '"' : '' ?>>
+            <a class="mt-art" href="<?= e(purl('/' . $c['key'] . '.html')) ?>" data-tip="<?= e($c['label']) ?>" data-n="<?= (int)$c['plays'] ?>" data-tip-extra="<?= e($c['name'] . ' · ' . $share . ' % of ' . count_title((int)$c['total'], 'listen', 'listens')) ?>"<?= !empty($c['art']) ? ' data-tip-art="' . e($c['art']) . '"' : '' ?>>
               <?php if (!empty($c['art'])): ?><img src="<?= e($c['art']) ?>" alt="" loading="lazy"><?php else: ?><span class="mt-fallback">♪</span><?php endif; ?>
               <span class="mt-month"><?= e($c['short']) ?></span>
             </a>

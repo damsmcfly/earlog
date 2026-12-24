@@ -75,7 +75,7 @@ $cuLow = $loyal[0] ?? null;
         <div class="top-art"><?= art_link($cuArt['href'] ?? null, $cuArt['art'] ?? null) ?></div>
         <div class="top-text">
           <strong><a href="<?= e(purl('/' . $m['ym'] . '.html')) ?>"><?= e($cuMonth($m['ym'])) ?></a></strong>
-          <span><?= number_format($m['listens']) ?> listens · <?= number_format($m['artists']) ?> artists, <?= number_format($m['new']) ?> new</span>
+          <span><?= count_title((int)$m['listens'], 'listen', 'listens') ?> · <?= number_format($m['artists']) ?> artists, <?= number_format($m['new']) ?> new</span>
           <?php if ($m['tops']): ?><span>Most played: <?= implode(', ', array_map(static fn(array $a): string => link_or_text($a['href'], $a['name']) . artist_badges($a['aid'] ?? null) . ' (' . e($cuNum($a['share'] * 100)) . '%)', $part === 'curious' ? $m['tops'] : array_slice($m['tops'], 0, 1))) ?></span><?php endif; ?>
         </div>
         <div class="top-bar" title="<?= e($cuNum($m['score']) . ' different artists in ' . $cuBlock . ' listens') ?>"><span style="width:<?= round(min(100, $m['score'] / $cuBlock * 100), 2) ?>%"></span></div>

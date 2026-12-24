@@ -39,7 +39,7 @@ $dcTick = static fn(float $v): string => $v >= 1000 ? rtrim(rtrim(number_format(
   <?php if ($dcFirstY !== null && $dcLastY !== $dcFirstY && $years[$dcFirstY]['avgAge'] !== null && $years[$dcLastY]['avgAge'] !== null): ?>In <?= (int)$dcFirstY ?> it was <?= e($dcAge($years[$dcFirstY]['avgAge'])) ?> old; in <?= (int)$dcLastY ?>, <?= e($dcAge($years[$dcLastY]['avgAge'])) ?>.<?php endif; ?></blockquote>
 
 <section class="panel dc-panel">
-  <div class="panel-heading"><div><h2>By release year</h2><p>Listens by the year the release first came out. Based on <?= number_format($dated) ?> listens (<?= e($dcPct($dcCoverage)) ?>%) whose release has a known original date; compilations are left out</p></div></div>
+  <div class="panel-heading"><div><h2>By release year</h2><p>Listens by the year the release first came out. Based on <?= count_title((int)$dated, 'listen', 'listens') ?> (<?= e($dcPct($dcCoverage)) ?>%) whose release has a known original date; compilations are left out</p></div></div>
   <div class="rp-chart dc-chart">
     <div class="rp-plot dc-plot">
       <?php for ($v = $dcStep; $v <= $dcScale; $v += $dcStep): ?><span class="rp-hline" style="bottom:<?= round($v / $dcScale * 100, 3) ?>%"><b><?= e($dcTick($v)) ?></b></span><?php endfor; ?>
@@ -81,7 +81,7 @@ $dcTick = static fn(float $v): string => $v >= 1000 ? rtrim(rtrim(number_format(
     <div class="top-art"><?= art_link($top['href'] ?? null, $top['art'] ?? null) ?></div>
     <div class="top-text">
       <strong><?= e(Overviews::decadeLabel((int)$dec)) ?></strong>
-      <span><?= number_format($d['listens']) ?> listens · <?= number_format($d['releases']) ?> release<?= $d['releases'] === 1 ? '' : 's' ?></span>
+      <span><?= count_title((int)$d['listens'], 'listen', 'listens') ?> · <?= number_format($d['releases']) ?> release<?= $d['releases'] === 1 ? '' : 's' ?></span>
       <?php if ($d['tops']): ?><span>Most played: <?= implode(', ', array_map(static fn(array $r): string => link_or_text($r['href'], $r['name']) . ' (' . (int)$r['year'] . ')', $d['tops'])) ?></span><?php endif; ?>
     </div>
     <div class="top-bar" title="<?= e($dcPct($d['listens'] / $dated * 100) . '% of the listens') ?>"><span class="dc-c<?= $dcSlot((int)$dec) ?>" style="width:<?= round($d['listens'] / $dcTop * 100, 2) ?>%"></span></div>
