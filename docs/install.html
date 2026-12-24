@@ -103,6 +103,19 @@ the left number of <code>ports:</code>: change <code>"4180:80"</code> to <code>"
   <dd>Where you put export files from other services before <a href="importing.html">importing</a> them.</dd>
 </dl>
 
+<h3 id="synology">On a Synology NAS</h3>
+<p>In <span class="ui">Container Manager</span>, create a project from <code>docker-compose.yml</code> in a folder of the
+<code>docker</code> shared folder, such as <code>docker/earlog</code>, with <code>storage</code> and <code>import</code> folders in it.</p>
+<p>Synology's folder permissions keep the container out of those folders at first: the page shows "Permission denied" and
+"unable to open database file", and the container's log says which folder it cannot write to. To let it in:</p>
+<ol class="steps">
+  <li><p>In <span class="ui">File Station</span>, open the properties of the project folder, then <span class="ui">Permission</span>.</p></li>
+  <li><p>Press <span class="ui">Create</span>: user or group <span class="ui">Everyone</span>, <span class="ui">Read</span> and
+    <span class="ui">Write</span>, applied to this folder, child folders and files. Save.</p></li>
+  <li><p>Stop and start the project in Container Manager.</p></li>
+</ol>
+<p>Everyone here means the accounts and programs of the NAS itself: the folder is not shared on the network by this.</p>
+
 <h3 id="docker-commands">Useful commands</h3>
 <pre><code># What the background jobs report
 docker compose logs -f

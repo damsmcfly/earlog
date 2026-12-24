@@ -497,6 +497,10 @@ Then open `http://localhost:4180` (or the server's address on port 4180; to use 
   `docker compose up -d` again. Every setting of *Configuration* below can be added there.
 - **Your data** is in `./storage` (database, covers, artist pictures, sessions, exports): back this folder up.
 - **Importing:** put export files in `./import`, then use Settings › Data › Import.
+- **Folder permissions:** the web server and the jobs run as `www-data` (id 33). At start-up the container hands `./storage` and
+  `./import` to that user, then checks that it can write to them; when it cannot, the container's log says which folder and what to
+  do. A Synology NAS applies its own permissions (ACLs) on top: in File Station, give *Everyone* Read and Write on the project folder,
+  its child folders and files, then restart the project.
 - **Background jobs** run inside the container, as the cron lines of *Command-line scripts* would: the ListenBrainz relay every
   minute, and the three MusicBrainz lookup workers every 15 minutes (`EARLOG_WORKER_MINUTES`, `0` = never;
   `EARLOG_WORKERS=0` stops every background job). `docker compose logs -f` shows what they report.
