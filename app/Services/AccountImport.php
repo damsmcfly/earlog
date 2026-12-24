@@ -58,7 +58,11 @@ final class AccountImport
             }
             $account = self::json($fh, $entries, 'account.json');
 
-            $db->beginTransaction();
+            // The import has priority over the background jobs, and takes the write lock first (see HistoryImport::run).
+            ImportGate::hold();
+            $timeout = (int)$db->query('PRAGMA busy_timeout')->fetchColumn();
+            $db->exec('PRAGMA busy_timeout = 300000');
+            $db->exec('BEGIN IMMEDIATE');
             try {
                 $before = (int)$db->query('SELECT COALESCE(MAX(id), 0) FROM listens')->fetchColumn();
                 $q = $db->prepare('SELECT EXISTS(SELECT 1 FROM listens WHERE user_id = ?), EXISTS(SELECT 1 FROM deleted_listens WHERE user_id = ?)');
@@ -79,12 +83,13 @@ final class AccountImport
                     $db->prepare('INSERT INTO history_imports (user_id, source, files, imported, duplicates, ignored, created_at) VALUES (?,?,?,?,?,?,?)')
                         ->execute([$uid, 'earlog', json_encode([basename($file)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $c['listens'], $c['duplicates'], 0, time()]);
                 }
-                $dryRun ? $db->rollBack() : $db->commit();
+                $db->exec($dryRun ? 'ROLLBACK' : 'COMMIT');
             } catch (Throwable $e) {
-                if ($db->inTransaction()) {
-                    $db->rollBack();
-                }
+                try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {}
                 throw $e;
+            } finally {
+                $db->exec('PRAGMA busy_timeout = ' . max(0, $timeout));
+                ImportGate::release();
             }
 
             if (!$dryRun) {

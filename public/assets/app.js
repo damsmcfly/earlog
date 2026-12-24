@@ -212,6 +212,8 @@ document.querySelectorAll('[data-scroll-end]').forEach((el) => {
       form.appendChild(h);
     }
     form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    // The message of the previous import or check no longer applies: the page that comes back brings the new one, if any.
+    document.querySelectorAll('.content > .notice').forEach(function (n) { n.remove(); });
     var status = form.querySelector('.import-status');
     if (status) {
       status.querySelector('.import-status-text').textContent = check

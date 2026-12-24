@@ -95,7 +95,9 @@ backlogs (everyday listening is covered by the <a href="metadata.html#automatic"
 <h3 id="jobs-docker">With Docker</h3>
 <p>They run by themselves: the relay every minute, the three lookup workers every 15 minutes, and a backup every day. Change the pace with
 <code>EARLOG_WORKER_MINUTES</code> (<code>0</code> = never), or stop every background job with <code>EARLOG_WORKERS=0</code>.
-<code>docker compose logs -f</code> shows what they report.</p>
+<code>docker compose logs -f</code> shows what they report: one line per lookup worker that found something, such as
+<code>release-metadata-worker: Done: 412 ok, 37 to review, 9 without a match or failed.</code> A job you start in
+<span class="path">Settings › Metadata</span> meanwhile takes turns with them, batch by batch.</p>
 
 <h3 id="jobs-cron">With cron</h3>
 <pre><code>* * * * *      php /path/to/earlog/scripts/relay-worker.php

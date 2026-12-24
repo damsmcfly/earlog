@@ -26,8 +26,12 @@ use App\Services\ArtistFromReleases;
 
 $db = Database::connection();
 
-if (!batch_lock()) {
+if (!worker_run_lock()) {
     fwrite(STDOUT, "Another worker is already running, nothing to do.\n");
+    exit(0);
+}
+if (!batch_take_turn()) {
+    fwrite(STDOUT, "Another job has had the MusicBrainz turn for 5 minutes: stopping, the next run continues.\n");
     exit(0);
 }
 
@@ -42,6 +46,10 @@ $ok = $failed = $review = 0;
 
 while (true) {
     batch_started(true);
+    if (\App\Services\ImportGate::busy()) {   // an import has priority: leave the database to it
+        fwrite(STDOUT, "An import is running: stopping here, the next run continues.\n");
+        break;
+    }
     $artists = ArtistFromReleases::queue($db, $cursor, ARTIST_BATCH_MAX);
     if ($artists === []) {
         break;
@@ -61,6 +69,10 @@ while (true) {
         break;
     }
     $cursor = $result['cursor'];
+    if (!batch_take_turn()) {   // the turn is handed over between two batches: a job started in Settings goes in between
+        fwrite(STDOUT, "Another job has had the MusicBrainz turn for 5 minutes: stopping, the next run continues.\n");
+        break;
+    }
 }
 
 fwrite(STDOUT, "Done: {$ok} MBIDs stored, {$review} to look at, {$failed} not found.\n");

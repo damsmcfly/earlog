@@ -503,7 +503,9 @@ Then open `http://localhost:4180` (or the server's address on port 4180; to use 
   its child folders and files, then restart the project.
 - **Background jobs** run inside the container, as the cron lines of *Command-line scripts* would: the ListenBrainz relay every
   minute, and the three MusicBrainz lookup workers every 15 minutes (`EARLOG_WORKER_MINUTES`, `0` = never;
-  `EARLOG_WORKERS=0` stops every background job). `docker compose logs -f` shows what they report.
+  `EARLOG_WORKERS=0` stops every background job). A round starts only when the previous one is over. `docker compose logs -f`
+  shows what they report: one line per worker that did something, such as
+  `release-metadata-worker: Done: 412 ok, 37 to review, 9 without a match or failed.`
 - **Command-line scripts:** `docker compose exec -u www-data earlog php scripts/<script>.php …`, for example
   `docker compose exec -u www-data earlog php scripts/import-history.php <username> --source=lastfm`.
 - **Backups:** a copy of the database every day in `./storage/backups`, the newest 7 kept (`EARLOG_BACKUPS`); see
@@ -658,6 +660,10 @@ rules. There are three ways to run them, and they can be combined.
   for MusicBrainz and the Cover Art Archive (all jobs except artist pictures, plus the automatic lookups after a scrobble), and
   `storage/worker-deezer.lock` for artist pictures. So artist pictures can run at the same time as a MusicBrainz job.
   The lock file also remembers when MusicBrainz was last asked and when a cool-down ends.
+- The **command-line workers hand the turn over between their batches** (`batch_take_turn`: half a second without the lock, then
+  they queue for it again), so a job started in Settings goes in between and the two alternate batch by batch, instead of the
+  Settings job waiting for a whole run. A Settings job waits at most 20 seconds for the turn, then its log says another job has it,
+  and the page asks again a few seconds later. A second command-line run is refused while one is going (`storage/worker-run.lock`).
 - If MusicBrainz or the Cover Art Archive answers with a rate-limit status (429/503), the item is **not** counted as a
   failure. The worker stops, and automatic runs pause for 2 minutes.
 
@@ -951,6 +957,11 @@ lists the files found there with their format. An import comes from one source a
 shows how many of its files are in the folder and when it was last imported, with the number of listens added), and only the files and
 listens of that source are read. **Check** counts the new listens without writing anything; **Import** imports them. A spinner and a timer
 show the work in progress.
+
+An import has priority over the background jobs (`App\Services\ImportGate`, the lock file `storage/import.lock`): while it runs,
+the lookup scripts stop at their next batch, the automatic step after a scrobble is skipped, and the job buttons of Settings wait
+and go on afterwards. Each chunk of 2,000 listens takes the write lock first (`BEGIN IMMEDIATE`) and waits up to 5 minutes for a
+write in progress, such as a scrobble, instead of failing with "database is locked".
 
 Formats, recognised per file:
 - **ListenBrainz**: the export `.zip` of *Settings › Export* on listenbrainz.org, as downloaded (its `listens/` files are read from it directly;

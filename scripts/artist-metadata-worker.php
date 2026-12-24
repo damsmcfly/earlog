@@ -27,8 +27,12 @@ use App\Database\Database;
 
 $db = Database::connection();
 
-if (!batch_lock()) {
+if (!worker_run_lock()) {
     fwrite(STDOUT, "Another worker is already running, nothing to do.\n");
+    exit(0);
+}
+if (!batch_take_turn()) {
+    fwrite(STDOUT, "Another job has had the MusicBrainz turn for 5 minutes: stopping, the next run continues.\n");
     exit(0);
 }
 
@@ -46,6 +50,10 @@ $review = 0;
 
 while (true) {
     batch_started(true);
+    if (\App\Services\ImportGate::busy()) {   // an import has priority: leave the database to it
+        fwrite(STDOUT, "An import is running: stopping here, the next run continues.\n");
+        break;
+    }
 
     $q = $db->prepare('SELECT id, name FROM artists WHERE mbid IS NULL AND id > ? ORDER BY id LIMIT ?');
     $q->bindValue(1, $cursor, PDO::PARAM_INT);
@@ -72,6 +80,10 @@ while (true) {
     }
 
     $cursor = $result['cursor'];
+    if (!batch_take_turn()) {   // the turn is handed over between two batches: a job started in Settings goes in between
+        fwrite(STDOUT, "Another job has had the MusicBrainz turn for 5 minutes: stopping, the next run continues.\n");
+        break;
+    }
 }
 
 fwrite(STDOUT, "Done: {$ok} ok, {$review} to review, {$failed} without a match or failed.\n");

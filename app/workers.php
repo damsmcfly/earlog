@@ -96,7 +96,8 @@ function mb_get(string $url): array {
     static $ch = null, $lastStart = null;
     $mirror = mb_mirror();
     if ($mirror !== '' && str_starts_with($url, 'https://musicbrainz.org/')) $url = $mirror . substr($url, strlen('https://musicbrainz.org'));
-    if ($lastStart === null) $lastStart = (float)(batch_lock_state()['last'] ?? 0.0);   // the previous request may have just used MusicBrainz
+    // The last request of anyone holding the turn before (another job, or this one before it handed the turn over): read again each time.
+    $lastStart = max((float)($lastStart ?? 0.0), (float)(batch_lock_state()['last'] ?? 0.0));
     if ($lastStart > 0.0 && $mirror === '') {
         $wait = MB_MIN_INTERVAL - (microtime(true) - $lastStart);
         if ($wait > 0) usleep((int)round(min($wait, 2.0) * 1000000));
@@ -192,6 +193,39 @@ function batch_unlock(): void {
     fclose($fh);
 }
 
+/**
+ * Command-line workers: one run at a time (storage/worker-run.lock, kept until the process ends). Separate from the MusicBrainz
+ * turn, which a run hands over between its batches (batch_take_turn): a second run started meanwhile would otherwise slip in.
+ */
+function worker_run_lock(): bool {
+    static $fh = null;
+    if (is_resource($fh)) return true;
+    $dir = \App\Config::storage();
+    if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) throw new RuntimeException('Cannot create the storage directory.');
+    $h = fopen($dir . '/worker-run.lock', 'c');
+    if ($h === false || !flock($h, LOCK_EX | LOCK_NB)) { if ($h) fclose($h); return false; }
+    $fh = $h;
+    return true;
+}
+
+/**
+ * Command-line workers, before each batch: give the MusicBrainz turn back for a moment, then take it again, waiting up to $wait
+ * seconds. A job started in Settings (which looks every 0.1 s, see batch_begin) gets it in between, so the two take turns batch by
+ * batch instead of the Settings job waiting for the whole run. False when the turn could not be taken back in time.
+ */
+function batch_take_turn(float $wait = 300.0): bool {
+    if (is_resource(batch_lock_handle())) {
+        batch_unlock();
+        usleep(500000);
+    }
+    $until = microtime(true) + $wait;
+    while (!batch_lock()) {
+        if (microtime(true) > $until) return false;
+        usleep(250000);
+    }
+    return true;
+}
+
 /** The upstream service of the current batch request ('musicbrainz' or 'deezer'), set by batch_begin(). */
 function batch_service(?string $set = null): string { static $s = 'musicbrainz'; if ($set !== null) $s = $set; return $s; }
 
@@ -211,15 +245,28 @@ function batch_begin(string $service = 'musicbrainz'): void {
             echo json_encode(['ok' => false, 'error' => 'PHP fatal error: ' . $err['message']]);
         }
     });
-    // Busy (another job's chunk, a Refresh): wait in line for the turn rather than give up at once. A job that gave up and asked again
-    // a few seconds later always lost the turn to the job that held it, which asks again the moment its chunk ends; waiting, the two
-    // take turns chunk by chunk. The wait does not count in this request's time budget (its clock starts once the turn is taken).
-    if (!batch_lock($service) && batch_lock($service, true)) { batch_started(true); @set_time_limit(60); }
+    // An import has priority (ImportGate): the job waits until it is over, then goes on where it was.
+    if (\App\Services\ImportGate::busy()) {
+        batch_respond([
+            'ok' => true, 'cursor' => batch_cursor(), 'processed' => 0, 'succeeded' => 0, 'failed' => 0,
+            'remaining' => null, 'import_busy' => true, 'done' => false, 'stats' => null,
+            'lines' => [['level' => 'info', 'text' => 'An import is running: this job waits for it to finish, then goes on.']],
+        ]);
+    }
+    // Busy (another job's chunk, a Refresh, the background lookups): wait for the turn rather than give up at once, looking every
+    // 0.1 s, sooner than a job that just finished its chunk asks again, so the two take turns chunk by chunk (the background lookups
+    // leave a gap between their batches for this: batch_take_turn). At most 20 s: then the answer says so and the page asks again,
+    // instead of waiting past the page's own time limit. The wait does not count in this request's time budget.
+    if (!batch_lock($service)) {
+        $until = microtime(true) + 20.0;
+        do { usleep(100000); $got = batch_lock($service); } while (!$got && microtime(true) < $until);
+        if ($got) { batch_started(true); @set_time_limit(60); }
+    }
     if (!is_resource(batch_lock_handle())) {
         batch_respond([
             'ok' => true, 'cursor' => batch_cursor(), 'processed' => 0, 'succeeded' => 0, 'failed' => 0,
             'remaining' => null, 'backoff' => true, 'lock_busy' => true, 'done' => false, 'stats' => null,
-            'lines' => [['level' => 'warn', 'text' => 'Another ' . ($service === 'musicbrainz' ? 'MusicBrainz' : 'Deezer') . ' job request is already running (another tab or user). Waiting for it to finish.']],
+            'lines' => [['level' => 'info', 'text' => 'Another ' . ($service === 'musicbrainz' ? 'MusicBrainz' : 'Deezer') . ' job has the turn (the background lookups, another tab or another user): waiting for it.']],
         ]);
     }
 }
@@ -1613,6 +1660,7 @@ function after_response(callable $work, string $label): void {
 function auto_metadata_schedule(PDO $db): void {
     if (\App\Config::env('AUTO_METADATA') === '0') return;
     after_response(static function () use ($db): void {
+        if (\App\Services\ImportGate::busy()) return;   // an import has priority: the next scrobble after it catches up
         @file_put_contents(auto_metadata_stamp_file(), (string)json_encode(['at' => time()]), LOCK_EX);   // shown in Settings › Metadata
         try {
             auto_metadata_tick($db);

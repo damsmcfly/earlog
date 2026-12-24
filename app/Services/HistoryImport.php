@@ -186,11 +186,17 @@ final class HistoryImport
         $q = $db->prepare('SELECT 1 FROM deleted_listens WHERE user_id = ? LIMIT 1');
         $q->execute([$uid]);
         $anyDeleted = $q->fetchColumn() !== false;
+        $q->closeCursor();   // no read left open: it would keep an old snapshot, and the first write would fail at once
 
         $counts = ['imported' => 0, 'duplicates' => 0, 'deleted' => 0, 'ignored' => 0, 'files' => 0];
         $inBatch = 0;
 
-        $db->beginTransaction();
+        // The import has priority: the background jobs stop while it runs (ImportGate). Each chunk takes the write lock first
+        // (BEGIN IMMEDIATE), waiting up to 5 minutes for a job or a scrobble that is writing, rather than failing after reading.
+        ImportGate::hold();
+        $timeout = (int)$db->query('PRAGMA busy_timeout')->fetchColumn();
+        $db->exec('PRAGMA busy_timeout = 300000');
+        $db->exec('BEGIN IMMEDIATE');
         try {
             foreach ($files as $file) {
                 $counts['files']++;
@@ -261,8 +267,8 @@ final class HistoryImport
 
                     if (++$inBatch >= 2000) {
                         if (!$dryRun) {
-                            $db->commit();
-                            $db->beginTransaction();
+                            $db->exec('COMMIT');
+                            $db->exec('BEGIN IMMEDIATE');
                         }
                         $inBatch = 0;
                         if ($progress && $counts['imported'] % 20000 === 0) {
@@ -275,12 +281,13 @@ final class HistoryImport
                 $db->prepare('INSERT INTO history_imports (user_id, source, files, imported, duplicates, ignored, created_at) VALUES (?,?,?,?,?,?,?)')
                     ->execute([$uid, $source, json_encode(array_map('basename', $files), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $counts['imported'], $counts['duplicates'], $counts['ignored'], time()]);
             }
-            $dryRun ? $db->rollBack() : $db->commit();
+            $db->exec($dryRun ? 'ROLLBACK' : 'COMMIT');
         } catch (Throwable $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
+            try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {}
             throw $e;
+        } finally {
+            $db->exec('PRAGMA busy_timeout = ' . max(0, $timeout));
+            ImportGate::release();
         }
 
         return $counts;

@@ -1323,7 +1323,7 @@ window.earlogSubtabs = (function () {
       setStatus('Starting\u2026');
       log.append([{ level: 'info', text: opts.fresh ? (opts.retry ? 'Retrying failed items\u2026' : 'Starting\u2026') : (opts.note || 'Resuming after cursor ' + cursor + '\u2026') }]);
 
-      var backoffs = 0, reason = 'done', contactHinted = false;
+      var backoffs = 0, reason = 'done', contactHinted = false, importWaitShown = false, turnWaitShown = false;
       function fail(msg) {
         log.append([{ level: 'error', text: msg }]);
         setStatus('Stopped on error: ' + msg);
@@ -1375,6 +1375,21 @@ window.earlogSubtabs = (function () {
           setProgress();
           persist();
           var lines = (data.lines || []).slice();
+
+          if (data.import_busy) {   // an import is running: wait for it, then go on
+            if (!importWaitShown) { importWaitShown = true; log.append(lines); }
+            setStatus('Waiting for the import to finish \u00B7 ' + summary());
+            await sleep(20000);
+            continue;
+          }
+          importWaitShown = false;
+          if (data.lock_busy) {   // another job has the turn (the background lookups, another tab): ask again shortly
+            if (!turnWaitShown) { turnWaitShown = true; log.append(lines); }
+            setStatus('Waiting for a turn \u00B7 ' + summary());
+            await sleep(3000);
+            continue;
+          }
+          turnWaitShown = false;
 
           if (data.backoff) {
             if (data.no_contact && !contactHinted) {
