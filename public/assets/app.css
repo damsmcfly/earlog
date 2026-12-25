@@ -1395,6 +1395,7 @@ h1 .artist-badges{gap:8px;margin-left:12px}
 .library-row{display:table-row}
 .library-row:not(.library-header):nth-child(even){background:var(--row-alt)}   /* the header is the first child, so the first data row is striped */
 .library-row > *{display:table-cell;vertical-align:middle;padding:6px 0 6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.library-row:not(.library-header) > *{padding-top:11px;padding-bottom:11px}   /* rows with a 38px picture: the spacing of the Overview lists (Recently played, Top artists) */
 .library-row > :first-child{padding-left:0}
 .library-rank,.library-check,.library-art,.library-plays,.library-date{width:1%}   /* as narrow as their content */
 .library-name,.library-artist,.library-release{max-width:0;overflow:hidden;text-overflow:ellipsis}   /* share the rest; long names end in "…" */
@@ -1404,8 +1405,8 @@ h1 .artist-badges{gap:8px;margin-left:12px}
 .library-name span{font-size:12px;color:var(--muted)}
 .library-rank{color:var(--muted);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 .library-check{text-align:center}
-.library-art{box-sizing:content-box;width:34px;min-width:34px;height:34px;background:var(--inset-bg);background-clip:content-box;color:var(--muted);text-align:center;line-height:34px}
-.library-art img{width:34px;height:34px;object-fit:cover;display:block}
+.library-art{box-sizing:content-box;width:38px;min-width:38px;height:38px;background:linear-gradient(var(--inset-bg),var(--inset-bg)) center/38px 38px no-repeat content-box;color:var(--muted);text-align:center;line-height:38px}   /* the grey square behind a cover or the placeholder: 38px, as on the Overview, centred like the image, even when the row is taller */
+.library-art img{width:38px;height:38px;object-fit:cover;display:block}
 .library-header .library-art{background:none}
 .library-plays{text-align:right;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
 .library-date{text-align:right;font-size:12px;color:var(--muted)}
@@ -2303,8 +2304,8 @@ a.ov-stat:hover{background:var(--bg)}
 /* A logo in a list (My Library › Labels): whole, on its white tile, in rows and in the Covers grid (the room around it is the image's
    own padding, so the tile keeps the size of a cover) */
 .library-grid .library-art.label-logo-tile{background:none}   /* rows: only the image is white (the cell has padding) */
-.library-grid:not(.is-covers) .library-row > .library-art.label-logo-tile{display:table-cell;box-sizing:content-box;padding:6px 0 6px 12px}   /* rows: a table cell like the other pictures (34px), not the tile's flex box and 8px padding */
-.library-grid:not(.is-covers) .library-art.label-logo-tile :is(.art-link,img){width:34px;height:34px}
+.library-grid:not(.is-covers) .library-row > .library-art.label-logo-tile{display:table-cell;box-sizing:content-box;padding:11px 0 11px 12px}   /* rows: a table cell like the other pictures (38px), not the tile's flex box and 8px padding */
+.library-grid:not(.is-covers) .library-art.label-logo-tile :is(.art-link,img){width:38px;height:38px}
 .library-grid.is-covers .library-art.label-logo-tile{background:#fff}
 .library-art.label-logo-tile .art-link{display:block;width:100%;height:100%}   /* a logo is rarely square: the image fills the tile, the logo fits in it */
 .library-grid.is-covers .library-art.label-logo-tile .art-link{position:absolute;inset:0;width:auto;height:auto}   /* the tile's height comes from its aspect ratio: 100% would mean nothing */
