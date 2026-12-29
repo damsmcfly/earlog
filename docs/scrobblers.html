@@ -88,6 +88,34 @@ Give them your site's address followed by <code>/1/</code>, and nothing after it
 <p>To check a token by hand:</p>
 <pre><code>curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/validate-token</code></pre>
 
+<h3 id="multi-scrobbler">multi-scrobbler</h3>
+<p><a href="https://foxxmd.github.io/multi-scrobbler/">multi-scrobbler</a> gathers plays from your players and services and sends
+them on. Add Earlog to it as a <strong>ListenBrainz client</strong> with your own address, in <code>config/listenbrainz.json</code>:</p>
+<pre><code>[
+  {
+    "id": "earlog",
+    "name": "Earlog",
+    "configureAs": "client",
+    "data": {
+      "url": "https://music.example.com",
+      "token": "YOUR_API_TOKEN",
+      "username": "YOUR_EARLOG_USERNAME"
+    }
+  }
+]</code></pre>
+<p>Or with environment variables: <code>LZ_ID</code> (any name), <code>LZ_URL</code>, <code>LZ_TOKEN</code> and <code>LZ_USER</code>. Then restart multi-scrobbler: it
+reads its configuration only when it starts.</p>
+<ul>
+  <li><strong>The address</strong> is your site's address alone, without <code>/1/</code>. If multi-scrobbler runs in Docker on the same
+    machine as Earlog, <code>localhost</code> means multi-scrobbler's own container: use the machine's address and Earlog's port instead,
+    such as <code>http://192.168.1.10:4180</code>.</li>
+  <li><strong>The username</strong> must be the one of the token's account, as shown at the bottom of the sidebar. Before sending,
+    multi-scrobbler reads your recent listens from Earlog to avoid sending a play twice, and Earlog only shows them to their owner: a
+    token from another account, or an old token, gives "Unauthorized" (HTTP 401) and nothing is sent.</li>
+  <li><strong>If you regenerate your token</strong>, put the new one in this configuration and restart multi-scrobbler. Plays that failed
+    meanwhile can be sent again with the retry button next to each of them in multi-scrobbler.</li>
+</ul>
+
 <h2 id="what-is-kept">What Earlog keeps from each scrobble</h2>
 <ul>
   <li><strong>Everything the scrobbler sends</strong> is stored as received: player, duration, track number, MusicBrainz IDs and so on.
@@ -110,7 +138,7 @@ public profile see it too.</p>
 <p>You can connect as many players and scrobblers as you like with the same token. A play sent again with the same time, artist and track,
 as a scrobbler does when it retries, is stored once. But two scrobblers rarely date the same play to the same second, so each
 would usually be stored: Earlog looks for near doubles only when <a href="importing.html#duplicates">importing</a> files. Prefer one scrobbler per
-player, or a tool such as multi-scrobbler that gathers your players and sends each play once.</p>
+player, or a tool such as <a href="#multi-scrobbler">multi-scrobbler</a> that gathers your players and sends each play once.</p>
 
 <h2 id="relay">Forwarding to ListenBrainz</h2>
 <p>The relay sends a copy of every new listen to your ListenBrainz profile, so ListenBrainz stays up to date without a second
