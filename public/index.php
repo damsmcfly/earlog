@@ -415,6 +415,7 @@ if ($method === 'POST' && $path === '/1/submit-listens') {
                 $af = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?');
                 $af->execute([$rm]);
                 if (!$af->fetchColumn()) $newMbids[$rm] = true;
+                $af->closeCursor();   // a half-read query would keep an old snapshot of the database during the lookups after the response
             }
         } else {
             $ts = filter_var($listen['listened_at'] ?? null, FILTER_VALIDATE_INT);
@@ -432,7 +433,9 @@ if ($method === 'POST' && $path === '/1/submit-listens') {
             $listenId = (int)$db->lastInsertId();
             $relay = $db->prepare('SELECT enabled FROM relay_settings WHERE user_id=?');
             $relay->execute([$user['id']]);
-            if ((int)$relay->fetchColumn() === 1) {
+            $relayOn = (int)$relay->fetchColumn() === 1;
+            $relay->closeCursor();   // as above
+            if ($relayOn) {
                 $db->prepare('INSERT OR IGNORE INTO relay_jobs (user_id,listen_id) VALUES (?,?)')->execute([$user['id'], $listenId]);
             }
 $releaseMbid = '';
@@ -453,7 +456,7 @@ if (preg_match('/^[a-f0-9-]{36}$/', $releaseMbid)) {
         }
     }
     // New release MBIDs are queued above; the lookups run right after the response (see auto_metadata_tick), paced and locked.
-    auto_metadata_schedule($db);
+    auto_metadata_schedule();
     json_response(['status' => 'ok']);
 }
 
@@ -2632,7 +2635,7 @@ if ($user || $profileOwner !== null) {
             if ($dryRun) {
                 flash('success', tn((int)$c['listens'], 'Check (Earlog, {file}): {n} new listen to import with “Import”.', 'Check (Earlog, {file}): {n} new listens to import with “Import”.', ['file' => basename($files[0])]) . "\n" . \App\Services\AccountImport::summary($c) . ' ' . t('Nothing was written.'));
             } else {
-                auto_metadata_schedule($db);
+                auto_metadata_schedule();
                 flash('success', tn((int)$c['listens'], 'Imported {n} listen from Earlog ({file}).', 'Imported {n} listens from Earlog ({file}).', ['file' => basename($files[0])]) . "\n" . \App\Services\AccountImport::summary($c));
             }
             redirect('/settings#data');
@@ -2653,7 +2656,7 @@ if ($user || $profileOwner !== null) {
         if ($dryRun) {
             flash('success', tn((int)$c['imported'], 'Check ({source}, {files}): {n} new listen to import with “Import”.', 'Check ({source}, {files}): {n} new listens to import with “Import”.', ['source' => $label, 'files' => $fileCount]) . "\n" . $rest . ' ' . t('Nothing was written.'));
         } else {
-            if ($c['imported'] > 0) auto_metadata_schedule($db);
+            if ($c['imported'] > 0) auto_metadata_schedule();
             flash('success', tn((int)$c['imported'], 'Imported {n} listen from {source} ({files}).', 'Imported {n} listens from {source} ({files}).', ['source' => $label, 'files' => $fileCount]) . "\n" . $rest);
         }
         redirect('/settings#data');

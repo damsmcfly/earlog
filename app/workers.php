@@ -1052,7 +1052,9 @@ function artist_run_batch(PDO $db, array $artists): array
                 // Artists may share a name: an MBID that another artist already has is not this one's. Match again without it.
                 $taken = $db->prepare('SELECT 1 FROM artists WHERE mbid = ? AND id <> ?');
                 $taken->execute([$match['mbid'], $aid]);
-                if ($taken->fetchColumn()) {
+                $isTaken = (bool)$taken->fetchColumn();
+                $taken->closeCursor();   // left half-read, it would make the writes after the next search fail (see auto_metadata_tick)
+                if ($isTaken) {
                     $data['artists'] = array_values(array_filter((array)($data['artists'] ?? []), static fn($c): bool => !is_array($c) || ($c['id'] ?? '') !== $match['mbid']));
                     $match = artist_match($name, $data);
                 }
@@ -1067,7 +1069,9 @@ function artist_run_batch(PDO $db, array $artists): array
                 $fdata['artists'] = array_values(array_filter((array)($fdata['artists'] ?? []), static function ($c) use ($taken, $aid): bool {
                     if (!is_array($c) || !is_string($c['id'] ?? null)) return false;
                     $taken->execute([$c['id'], $aid]);
-                    return !$taken->fetchColumn();
+                    $isTaken = (bool)$taken->fetchColumn();
+                    $taken->closeCursor();
+                    return !$isTaken;
                 }));
                 $match = artist_match($name, $fdata, true);
             }
@@ -1825,10 +1829,12 @@ function after_response(callable $work, string $label): void {
 }
 
 /** Call right before answering a scrobble: the work runs after the response is on its way (set EARLOG_AUTO_METADATA=0 to disable). */
-function auto_metadata_schedule(PDO $db): void {
+function auto_metadata_schedule(): void {
     if (\App\Config::env('AUTO_METADATA') === '0') return;
-    after_response(static function () use ($db): void {
+    after_response(static function (): void {
         if (\App\Services\ImportGate::busy()) return;   // an import has priority: the next scrobble after it catches up
+        // A connection of its own: the request's connection may still hold half-read queries (an old snapshot) and could not write.
+        $db = \App\Database\Database::open();
         @file_put_contents(auto_metadata_stamp_file(), (string)json_encode(['at' => time()]), LOCK_EX);   // shown in Settings › Metadata
         try {
             auto_metadata_tick($db);
