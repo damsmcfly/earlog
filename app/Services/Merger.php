@@ -489,34 +489,40 @@ final class Merger {
     }
 
     /**
-     * Merge several releases into one kept release in a single all-or-nothing operation: either every merge is applied or none.
-     * Duplicates and the kept release itself are ignored. Marks the kept release as Various Artists when asked, or when any merged
-     * release already was one.
+     * Merge several artists, releases or tracks into one kept item in a single all-or-nothing operation: either every merge is
+     * applied or none. Duplicates and the kept item itself are ignored. Each merge is recorded on its own, right after it runs, so
+     * each can be undone on its own (its record lists only the rules it created). Releases: marks the kept release as Various
+     * Artists when asked, or when any merged release already was one.
      *
      * @param list<int> $secondaries
-     * @return int releases merged
+     * @return int items merged
      */
-    public static function mergeMany(PDO $db, int $uid, int $primary, array $secondaries, bool $various = false): int {
+    public static function mergeMany(PDO $db, int $uid, string $kind, int $primary, array $secondaries, bool $various = false): int {
+        if (!in_array($kind, self::KINDS, true)) throw new InvalidArgumentException('Unknown kind.');
         $secondaries = array_values(array_unique(array_filter(array_map('intval', $secondaries), static fn(int $v): bool => $v > 0 && $v !== $primary)));
         if ($secondaries === []) throw new InvalidArgumentException('Nothing to merge.');
 
         $db->exec('BEGIN IMMEDIATE');
         try {
             $anyVarious = false;
-            $logs = [];
             foreach ($secondaries as $secondary) {
-                $before = MergeUndo::before($db, $uid, 'release', $primary, $secondary);
+                $before = MergeUndo::before($db, $uid, $kind, $primary, $secondary);
                 Library::$journal = [];
-                self::mergeRelease($db, $uid, $primary, $secondary);
-                if (Library::isVarious($db, $uid, $secondary)) {
-                    $anyVarious = true;
-                    Library::setVarious($db, $uid, $secondary, false);
+                match ($kind) {
+                    'artist' => self::mergeArtist($db, $uid, $primary, $secondary),
+                    'release' => self::mergeRelease($db, $uid, $primary, $secondary),
+                    'track' => self::mergeTrack($db, $uid, $primary, $secondary),
+                };
+                if ($kind === 'release') {
+                    if (Library::isVarious($db, $uid, $secondary)) {
+                        $anyVarious = true;
+                        Library::setVarious($db, $uid, $secondary, false);
+                    }
+                    $db->prepare('DELETE FROM user_release_artists WHERE user_id = ? AND release_id = ?')->execute([$uid, $secondary]);
                 }
-                $db->prepare('DELETE FROM user_release_artists WHERE user_id = ? AND release_id = ?')->execute([$uid, $secondary]);
-                $logs[] = [$secondary, $before, Library::$journal];
+                MergeUndo::record($db, $uid, $kind, $primary, $secondary, $before, Library::$journal);
             }
-            if ($various || $anyVarious) Library::setVarious($db, $uid, $primary, true);
-            foreach ($logs as [$secondary, $before, $journal]) MergeUndo::record($db, $uid, 'release', $primary, $secondary, $before, $journal);
+            if ($kind === 'release' && ($various || $anyVarious)) Library::setVarious($db, $uid, $primary, true);
             Library::$journal = null;
             UserNames::reapply($db, $uid);
             $db->exec('COMMIT');

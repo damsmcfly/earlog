@@ -61,7 +61,7 @@ $covers = $gridKind !== null && list_view($gridKind) === 'covers';
     <div class="empty-state">
       <div class="empty-icon">♫</div>
       <strong><?= e(t('Nothing here yet')) ?></strong>
-      <p><?= e($isLabels ? your_t('Your labels appear once the releases you listened to have their labels (Settings › Metadata › Releases › Labels).') : your_t(['artists' => 'Your artists will appear once scrobbles arrive.', 'releases' => 'Your releases will appear once scrobbles arrive.', 'tracks' => 'Your tracks will appear once scrobbles arrive.'][$kind] ?? 'Your artists will appear once scrobbles arrive.')) ?></p>
+      <p><?= e($isLabels ? your_t('Your labels appear once the releases you listened to have their labels (Settings › Metadata › Releases › Covers).') : your_t(['artists' => 'Your artists will appear once scrobbles arrive.', 'releases' => 'Your releases will appear once scrobbles arrive.', 'tracks' => 'Your tracks will appear once scrobbles arrive.'][$kind] ?? 'Your artists will appear once scrobbles arrive.')) ?></p>
     </div>
   <?php else: ?>
     <?= $pager($kind, $pageNum, $hasNext, $offset, count($rows)) ?>

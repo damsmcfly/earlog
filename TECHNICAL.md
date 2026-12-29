@@ -366,8 +366,9 @@ your library yet and the scrobble carries no release MBID, the cover is found by
   it back; Refresh or Edit MBID set a new one. Artist and release MBIDs are shared by all accounts.
 - When a release's MBID is changed or deleted, the old MBID's cached details and cover are dropped, unless another release still
   uses that MBID. If the old MBID is used again later, its details and cover are fetched again.
-- **Merging many releases at once**: the merge modal of a release has a checkbox per candidate and **Select all shown**. They are merged
-  into the release you are on in one all-or-nothing operation (everything is checked first, duplicates count once, one confirmation).
+- **Merging several at once**: the merge modal of an artist, release or track has a checkbox per candidate and **Select all shown** (a
+  label merges one at a time). They are merged into the item you are on in one all-or-nothing operation (everything is checked first,
+  duplicates count once, one confirmation). Each merge is recorded right after it runs, so each can be undone on its own.
 
 ### Track artists
 Edit the artists of a track in your library, from the **track page** (**Edit artists**) or from a **release page** (tick one or more

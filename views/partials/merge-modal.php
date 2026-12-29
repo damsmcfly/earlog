@@ -8,20 +8,20 @@
  *   $mergeLabel  display name of this item (artist name, release title, track name)
  *   $mergeVarious optional, releases only: whether the "Various Artists" box starts ticked (the release is one already)
  *   $mergeSub    optional second line (artist of a release, artist · release of a track)
- * Releases can be ticked several at a time (other_ids[]) and are merged into this one in a single all-or-nothing operation;
- * artists, tracks and labels are merged one at a time (other_id).
+ * Artists, releases and tracks can be ticked several at a time (other_ids[]) and are merged into this one in a single
+ * all-or-nothing operation; labels are merged one at a time (other_id).
  */
 $mergeText = [   // [title, how to find, search placeholder, search label, what merging does]
-    'artist' => ['Merge artist', 'Search for the artist to merge with this one. Close matches are listed first.', 'Search artists…', 'Search artists',
-        "In your library, the merged artist's releases, tracks and listens are moved to the kept artist, and the merged artist no longer appears. Future scrobbles of it go to the kept artist automatically. Other accounts are not affected. You can undo it later in Settings › Merges."],
+    'artist' => ['Merge artist', 'Tick the artists to merge into this one. Close matches are listed first; search to find others.', 'Search artists…', 'Search artists',
+        "In your library, the merged artist's releases, tracks and listens are moved to the kept artist, and the merged artist no longer appears. Future scrobbles of it go to the kept artist automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several artists are merged all at once: if one of them cannot be merged, none is."],
     'release' => ['Merge release', 'Tick the releases to merge into this one. Close matches are listed first; search to find others.', 'Search releases…', 'Search releases',
         "In your library, the merged release's tracks and listens are moved to the kept release, and the merged release no longer appears. Future scrobbles of it go to the kept release automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several releases are merged all at once: if one of them cannot be merged, none is."],
-    'track' => ['Merge track', 'Search for the track to merge with this one. Close matches are listed first.', 'Search tracks…', 'Search tracks',
-        "In your library, the merged track's listens are moved to the kept track, and the merged track no longer appears. Future scrobbles of it go to the kept track automatically. Other accounts are not affected. You can undo it later in Settings › Merges."],
+    'track' => ['Merge track', 'Tick the tracks to merge into this one. Close matches are listed first; search to find others.', 'Search tracks…', 'Search tracks',
+        "In your library, the merged track's listens are moved to the kept track, and the merged track no longer appears. Future scrobbles of it go to the kept track automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several tracks are merged all at once: if one of them cannot be merged, none is."],
     'label' => ['Merge label', 'Search for the label to merge with this one. Close matches are listed first.', 'Search labels…', 'Search labels',
         'In your library, the releases of the merged label are listed under the kept label, and the merged label no longer appears. Releases that come in later with the merged label go to the kept one too. MusicBrainz data and other accounts are not affected. You can undo it later in Settings › Merges.'],
 ][$mergeKind];
-$mergeMulti = $mergeKind === 'release';
+$mergeMulti = $mergeKind !== 'label';
 ?>
 <dialog id="mergeModal" class="merge-modal" data-search-url="/merge/search" data-kind="<?= e($mergeKind) ?>" data-id="<?= (int)$mergeId ?>" data-label="<?= e($mergeLabel) ?>" data-sub="<?= e($mergeSub ?? '') ?>" data-multi="<?= $mergeMulti ? '1' : '0' ?>">
   <form method="post" action="<?= e($mergePath) ?>" class="merge-form">
@@ -68,8 +68,8 @@ $mergeMulti = $mergeKind === 'release';
   var selected = [];   // the chosen items, in the order they were chosen (at most one unless several can be ticked)
   var shown = [];      // the items of the last search
   var timer = null, ctrl = null, seq = 0;
-  var pickText = { artist: earlogT('Pick the artist to merge with, from the list above.'), release: earlogT('Pick the releases to merge with, from the list above.'),
-    track: earlogT('Pick the track to merge with, from the list above.'), label: earlogT('Pick the label to merge with, from the list above.') }[noun];
+  var pickText = { artist: earlogT('Pick the artists to merge with, from the list above.'), release: earlogT('Pick the releases to merge with, from the list above.'),
+    track: earlogT('Pick the tracks to merge with, from the list above.'), label: earlogT('Pick the label to merge with, from the list above.') }[noun];
   var noneText = { artist: earlogT('No matching artist found.'), release: earlogT('No matching release found.'), track: earlogT('No matching track found.'),
     label: earlogT('No matching label found.') }[noun];
 
@@ -117,7 +117,8 @@ $mergeMulti = $mergeKind === 'release';
       idsBox.appendChild(i);
     });
     submit.disabled = selected.length === 0;
-    submit.textContent = selected.length > 1 ? earlogT('Merge {n} releases', { n: selected.length }) : earlogT('Merge');
+    submit.textContent = selected.length > 1 ? { artist: earlogT('Merge {n} artists', { n: selected.length }), release: earlogT('Merge {n} releases', { n: selected.length }),
+      track: earlogT('Merge {n} tracks', { n: selected.length }) }[noun] : earlogT('Merge');
     if (counter) counter.textContent = earlogT('{n} selected', { n: selected.length });
     if (reverse) {
       reverse.disabled = selected.length > 1;   // with several, the page you are on is always the one kept
@@ -262,7 +263,10 @@ $mergeMulti = $mergeKind === 'release';
     } else {
       var lines = selected.slice(0, 10).map(function (it) { return '- ' + full(it); }).join('\n');
       if (selected.length > 10) lines += '\n' + earlogT('- and {n} more', { n: selected.length - 10 });
-      msg = earlogT('Merge {n} releases into \u0022{keep}\u0022?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.', { n: selected.length, keep: full(current), lines: lines });
+      var many = { n: selected.length, keep: full(current), lines: lines };
+      msg = { artist: earlogT('Merge {n} artists into \u0022{keep}\u0022?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.', many),
+        release: earlogT('Merge {n} releases into \u0022{keep}\u0022?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.', many),
+        track: earlogT('Merge {n} tracks into \u0022{keep}\u0022?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.', many) }[noun];
     }
     if (various && various.checked) msg += '\n\n' + earlogT('The kept release will be marked as Various Artists.');
     if (!window.confirm(msg)) e.preventDefault();

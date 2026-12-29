@@ -1066,7 +1066,7 @@ if ($user || $profileOwner !== null) {
             $isVarious = release_mbid_various($db, $newMbid, $chosenCredit !== false ? (string)$chosenCredit : null);
             if ($isVarious === true) {
                 try {
-                    $mergedN = \App\Services\Merger::mergeMany($db, $uid, $rid, $alsoIds, true);
+                    $mergedN = \App\Services\Merger::mergeMany($db, $uid, 'release', $rid, $alsoIds, true);
                 } catch (Throwable $e) {
                     $mergeError = $e->getMessage();
                 }
@@ -1901,8 +1901,8 @@ if ($user || $profileOwner !== null) {
         $back = \App\Services\Merger::url($db, $kind, $cur, $uid) ?? '/' . $kind . 's';
         $pageItem = \App\Services\Merger::find($db, $kind, $cur);
         if (!$pageItem || $others === []) { flash('error', t('Pick a different item to merge with.')); redirect($back); }
-        if (count($others) > 1 && ($kind !== 'release' || $reverse)) {
-            flash('error', t('Several items can only be merged into this release, not the other way round.'));
+        if (count($others) > 1 && $reverse) {
+            flash('error', t('Several items can only be merged into the one you are on, not the other way round.'));
             redirect($back);
         }
         $problems = [];
@@ -1918,15 +1918,20 @@ if ($user || $profileOwner !== null) {
 
         if (count($items) > 1) {
             try {
-                $n = \App\Services\Merger::mergeMany($db, $uid, $cur, $others, !empty($_POST['various']));
+                $n = \App\Services\Merger::mergeMany($db, $uid, $kind, $cur, $others, $kind === 'release' && !empty($_POST['various']));
             } catch (Throwable $e) {
                 flash('error', t('Merge failed, nothing was changed: {error}', ['error' => $e->getMessage()]));
                 redirect($back);
             }
             $names = array_map(static fn(array $it): string => (string)$it['label'], $items);
-            $note = \App\Services\Library::isVarious($db, $uid, $cur) ? ' ' . t('The release is marked as Various Artists; its tracks keep their own artists.') : '';
-            flash('success', t('Merged {n} releases into "{keep}": {names}.', ['n' => num($n), 'keep' => $pageItem['label'], 'names' => implode(', ', array_slice($names, 0, 6)) . (count($names) > 6 ? t(' and {n} more', ['n' => num(count($names) - 6)]) : '')]) . $note);
-            redirect(\App\Services\Merger::url($db, 'release', $cur, $uid) ?? $back);
+            $note = $kind === 'release' && \App\Services\Library::isVarious($db, $uid, $cur) ? ' ' . t('The release is marked as Various Artists; its tracks keep their own artists.') : '';
+            $args = ['n' => num($n), 'keep' => $pageItem['label'], 'names' => implode(', ', array_slice($names, 0, 6)) . (count($names) > 6 ? t(' and {n} more', ['n' => num(count($names) - 6)]) : '')];
+            flash('success', match ($kind) {
+                'artist' => t('Merged {n} artists into "{keep}": {names}.', $args),
+                'track' => t('Merged {n} tracks into "{keep}": {names}.', $args),
+                default => t('Merged {n} releases into "{keep}": {names}.', $args),
+            } . $note);
+            redirect(\App\Services\Merger::url($db, $kind, $cur, $uid) ?? $back);
         }
 
         $other = $others[0];

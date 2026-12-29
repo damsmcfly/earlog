@@ -57,9 +57,9 @@ return [
     'Pick the release the selected tracks belong to.',
     '{n} track selected.',
     '{n} tracks selected.',
-    'Pick the artist to merge with, from the list above.',
+    'Pick the artists to merge with, from the list above.',
     'Pick the releases to merge with, from the list above.',
-    'Pick the track to merge with, from the list above.',
+    'Pick the tracks to merge with, from the list above.',
     'Pick the label to merge with, from the list above.',
     'No matching artist found.',
     'No matching release found.',
@@ -71,7 +71,9 @@ return [
     'Merged into it and deleted ({n}): ',
     ' and {n} more',
     'The kept release is marked as Various Artists; its tracks keep their own artists.',
+    'Merge {n} artists',
     'Merge {n} releases',
+    'Merge {n} tracks',
     'Merge',
     '{n} selected',
     'Select {name}',
@@ -81,7 +83,17 @@ return [
 
 "{gone}" will be merged into it. You can undo it later in Settings › Merges.',
     '- and {n} more',
+    'Merge {n} artists into "{keep}"?
+
+{lines}
+
+They will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.',
     'Merge {n} releases into "{keep}"?
+
+{lines}
+
+They will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.',
+    'Merge {n} tracks into "{keep}"?
 
 {lines}
 
