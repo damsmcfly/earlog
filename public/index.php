@@ -505,14 +505,13 @@ if ($method === 'GET' && preg_match('#^/artwork/([a-fA-F0-9-]{36})/full$#', $pat
     $q = $db->prepare('SELECT artwork_file, release_group_mbid FROM release_cache WHERE release_mbid=?');
     $q->execute([$mbid]);
     $row = $q->fetch();
-    $small = $row && $row['artwork_file'] ? \App\Config::storage() . '/artwork/' . basename((string)$row['artwork_file']) : '';
+    $small = $row && $row['artwork_file'] ? \App\Shards::file(\App\Config::storage() . '/artwork', basename((string)$row['artwork_file'])) : '';
     if ($small === '' || !is_file($small)) { http_response_code(404); exit; }
     $dir = \App\Config::storage() . '/artwork/full';
-    $found = array_values(array_filter(array_map(static fn(string $x): string => $dir . '/' . $mbid . '.' . $x, ['jpg', 'png', 'webp']), 'is_file'));
-    $miss = $dir . '/' . $mbid . '.none';
+    $found = array_values(array_filter(array_map(static fn(string $x): string => \App\Shards::file($dir, $mbid . '.' . $x), ['jpg', 'png', 'webp']), 'is_file'));
+    $miss = \App\Shards::file($dir, $mbid . '.none', true);
     if ($found === [] && !(is_file($miss) && filemtime($miss) > time() - 86400)) {
         @set_time_limit(40);
-        if (!is_dir($dir)) @mkdir($dir, 0750, true);
         $urls = ['https://coverartarchive.org/release/' . $mbid . '/front-1200', 'https://coverartarchive.org/release/' . $mbid . '/front-500'];
         $rg = (string)($row['release_group_mbid'] ?? '');
         if (preg_match('/^[a-f0-9-]{36}$/', $rg) === 1) {
@@ -524,7 +523,8 @@ if ($method === 'GET' && preg_match('#^/artwork/([a-fA-F0-9-]{36})/full$#', $pat
             [$img, $mime] = cover_classify($res, 'cover');
             if ($img !== null && @getimagesizefromstring($img) !== false) {
                 $ext = str_contains($mime, 'png') ? 'png' : (str_contains($mime, 'webp') ? 'webp' : 'jpg');
-                if (@file_put_contents($dir . '/' . $mbid . '.' . $ext, $img, LOCK_EX) !== false) $found = [$dir . '/' . $mbid . '.' . $ext];
+                $to = \App\Shards::file($dir, $mbid . '.' . $ext, true);
+                if (@file_put_contents($to, $img, LOCK_EX) !== false) $found = [$to];
                 break;
             }
             if ($res['status'] !== 404) break;   // an error, not "no cover there": do not try the release group's
@@ -543,7 +543,7 @@ if ($method === 'GET' && preg_match('#^/artwork/([a-fA-F0-9-]{36})$#', $path, $m
     $q = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?');
     $q->execute([strtolower($m[1])]);
     $file = $q->fetchColumn();
-    $full = $file ? \App\Config::storage() . '/artwork/' . basename((string)$file) : '';
+    $full = $file ? \App\Shards::file(\App\Config::storage() . '/artwork', basename((string)$file)) : '';
     if (!$file || !is_file($full)) { http_response_code(404); exit; }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
     if (!str_starts_with($mime, 'image/')) { http_response_code(404); exit; }
@@ -1028,7 +1028,7 @@ if ($user || $profileOwner !== null) {
                 $q = $db->prepare('SELECT COUNT(*) FROM releases WHERE mbid=? AND id<>?'); $q->execute([$oldMbid, $rid]);
                 if ((int)$q->fetchColumn() === 0) {   // no other release uses this MBID: drop its cached cover too
                     $q = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?'); $q->execute([$oldMbid]); $oldFile = $q->fetchColumn();
-                    if ($oldFile) { $full = \App\Config::storage() . '/artwork/' . basename((string)$oldFile); if (is_file($full)) @unlink($full); artwork_full_forget(pathinfo((string)$oldFile, PATHINFO_FILENAME)); }
+                    if ($oldFile) { \App\Shards::delete(\App\Config::storage() . '/artwork', basename((string)$oldFile)); artwork_full_forget(pathinfo((string)$oldFile, PATHINFO_FILENAME)); }
                     $db->prepare('DELETE FROM release_cache WHERE release_mbid=?')->execute([$oldMbid]);
                     $db->prepare('DELETE FROM metadata_jobs WHERE release_mbid=?')->execute([$oldMbid]);   // fetched again if it is ever used again
                 }

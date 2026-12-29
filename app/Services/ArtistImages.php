@@ -92,9 +92,10 @@ final class ArtistImages
         return substr(sha1($n !== '' ? $n : mb_strtolower(trim($name), 'UTF-8')), 0, 16);
     }
 
-    private static function metaFile(string $key): string
+    /** The record of a key (meta/<sub>/<key>.json, see App\Shards); with $create, ready to be written. */
+    private static function metaFile(string $key, bool $create = false): string
     {
-        return self::directory() . '/meta/' . $key . '.json';
+        return \App\Shards::file(self::directory() . '/meta', $key . '.json', $create);
     }
 
     /**
@@ -123,11 +124,8 @@ final class ArtistImages
             return self::$metaIndex = $d;
         }
         return self::updateIndex(static function (array $idx): array {   // first use: read every meta file once
-            foreach (glob(self::directory() . '/meta/*.json') ?: [] as $f) {
+            foreach (\App\Shards::all(self::directory() . '/meta', '/^[a-f0-9]{16}\.json$/') as $f) {
                 $key = basename($f, '.json');
-                if (preg_match('/^[a-f0-9]{16}$/', $key) !== 1) {
-                    continue;
-                }
                 $m = json_decode((string)@file_get_contents($f), true);
                 if (is_array($m)) {
                     $idx[$key] = $m;
@@ -184,7 +182,7 @@ final class ArtistImages
     {
         $meta['method'] = self::METHOD;
         $meta['at'] = time();
-        file_put_contents(self::metaFile($key), json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        file_put_contents(self::metaFile($key, true), json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
         if (self::$metaIndex === null) {
             self::metaIndex();   // built from the files, this one included
             return;
@@ -197,7 +195,7 @@ final class ArtistImages
 
     private static function deleteMeta(string $key): void
     {
-        @unlink(self::metaFile($key));
+        \App\Shards::delete(self::directory() . '/meta', $key . '.json');
         self::metaIndex();
         self::updateIndex(static function (array $idx) use ($key): array {
             unset($idx[$key]);
@@ -224,9 +222,7 @@ final class ArtistImages
         if (preg_match('/^[a-f0-9]{16}$/', $key) !== 1) {
             return null;
         }
-        $file = \App\Config::storage() . '/artist-images/' . $key . ($full ? '' : '-250') . '.jpg';
-
-        return is_file($file) ? $file : null;
+        return \App\Shards::find(\App\Config::storage() . '/artist-images', $key . ($full ? '' : '-250') . '.jpg');
     }
 
     /** Local file of the cached picture of an artist, or null. Never touches the network. */
@@ -264,9 +260,7 @@ final class ArtistImages
         if (preg_match('/^\d+-[a-f0-9]{12}$/', $file) !== 1) {
             return null;
         }
-        $path = self::directory() . '/gallery/' . $file . ($full ? '' : '-250') . '.jpg';
-
-        return is_file($path) ? $path : null;
+        return \App\Shards::find(self::directory() . '/gallery', $file . ($full ? '' : '-250') . '.jpg');
     }
 
     /**
@@ -541,8 +535,8 @@ final class ArtistImages
         }
         $file = $artistId . '-' . bin2hex(random_bytes(6));
         $dir = self::galleryDir();
-        foreach ([$dir . '/' . $file . '.jpg' => $full, $dir . '/' . $file . '-250.jpg' => $thumb] as $path => $data) {
-            if (file_put_contents($path, $data, LOCK_EX) === false) {
+        foreach ([$file . '.jpg' => $full, $file . '-250.jpg' => $thumb] as $name => $data) {
+            if (file_put_contents(\App\Shards::file($dir, $name, true), $data, LOCK_EX) === false) {
                 throw new RuntimeException('could not write the picture file (is storage/artist-images writable?)');
             }
         }
@@ -602,10 +596,7 @@ final class ArtistImages
         $key = self::key($name);
         $had = false;
         foreach ([$key . '.jpg', $key . '-250.jpg'] as $f) {
-            $p = self::directory() . '/' . $f;
-            if (is_file($p)) {
-                $had = @unlink($p) || $had;
-            }
+            $had = \App\Shards::delete(self::directory(), $f) || $had;
         }
         if (self::readMeta($key) !== null) {
             self::writeMeta($key, ['status' => 'none', 'reason' => 'removed by hand']);
@@ -647,13 +638,13 @@ final class ArtistImages
             $insert = $db->prepare('INSERT INTO artist_pictures (artist_id, file, source, user_id, width, height, created_at) VALUES (?,?,?,NULL,?,?,?)');
             foreach (is_array($idx) ? $idx : [] as $key => $v) {
                 $aid = (int)($v['artist_id'] ?? 0);
-                $big = self::directory() . '/' . $key . '.jpg';
-                $small = self::directory() . '/' . $key . '-250.jpg';
-                if ($aid <= 0 || !is_file($big)) {
+                $big = \App\Shards::find(self::directory(), $key . '.jpg');
+                $small = \App\Shards::find(self::directory(), $key . '-250.jpg');
+                if ($aid <= 0 || $big === null) {
                     continue;
                 }
                 $file = $aid . '-' . bin2hex(random_bytes(6));
-                if (!@copy($big, $dir . '/' . $file . '.jpg') || !@copy(is_file($small) ? $small : $big, $dir . '/' . $file . '-250.jpg')) {
+                if (!@copy($big, \App\Shards::file($dir, $file . '.jpg', true)) || !@copy($small ?? $big, \App\Shards::file($dir, $file . '-250.jpg', true))) {
                     continue;
                 }
                 $meta = self::readMeta((string)$key) ?? [];
@@ -808,7 +799,7 @@ final class ArtistImages
         foreach (self::queue($db, $uid) as $a) {
             $meta = self::readMeta($a['key']);
             if ($meta !== null && ($meta['status'] ?? '') === 'error') {
-                @unlink(self::metaFile($a['key']));
+                \App\Shards::delete(self::directory() . '/meta', $a['key'] . '.json');
                 $keys[] = $a['key'];
             }
         }
@@ -1210,7 +1201,7 @@ final class ArtistImages
                 if ($info === false || $info[2] !== IMAGETYPE_JPEG) throw new RuntimeException('not a JPEG image');
                 $full = $bytes;
             }
-            $file = self::directory() . '/' . $key . '.jpg';
+            $file = \App\Shards::file(self::directory(), $key . '.jpg', true);
             if (file_put_contents($file . '.tmp', $full, LOCK_EX) === false || !@rename($file . '.tmp', $file)) {
                 @unlink($file . '.tmp');
                 throw new RuntimeException('could not write the picture file');
@@ -1221,7 +1212,7 @@ final class ArtistImages
             $meta['xl_failed_at'] = time();
         }
         // Written as is, not through writeMeta(): the record keeps the date the picture was found.
-        file_put_contents(self::metaFile($key), json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        file_put_contents(self::metaFile($key, true), json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
         self::updateIndex(static function (array $idx) use ($key, $meta): array {
             $idx[$key] = $meta;
             return $idx;
@@ -1243,7 +1234,8 @@ final class ArtistImages
             }
             $full = $thumb = $bytes;
         }
-        foreach ([$dir . '/' . $key . '.jpg' => $full, $dir . '/' . $key . '-250.jpg' => $thumb] as $file => $data) {
+        foreach ([$key . '.jpg' => $full, $key . '-250.jpg' => $thumb] as $name => $data) {
+            $file = \App\Shards::file($dir, $name, true);
             $tmp = $file . '.tmp';
             if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) {
                 @unlink($tmp);

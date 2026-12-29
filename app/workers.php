@@ -662,7 +662,7 @@ function artist_commons_fail(PDO $db, int $id, string $mbid, int $attempts, stri
 function artwork_full_forget(string $mbid): void {
     if (preg_match('/^[a-f0-9-]{36}$/', $mbid) !== 1) return;
     $dir = \App\Config::storage() . '/artwork/full';
-    foreach (['jpg', 'png', 'webp', 'none'] as $x) @unlink($dir . '/' . $mbid . '.' . $x);
+    foreach (['jpg', 'png', 'webp', 'none'] as $x) \App\Shards::delete($dir, $mbid . '.' . $x);
 }
 
 /**
@@ -680,15 +680,15 @@ function metadata_store(PDO $db, string $mbid, array $meta, ?string $image, stri
             try {
                 $small = \App\Services\Artwork::process($image)['thumb'];   // JPEG, 250 px
                 $fullDir = $artDir . '/full';
-                if (is_dir($fullDir) || @mkdir($fullDir, 0750, true)) @file_put_contents($fullDir . '/' . $mbid . '.' . $ext, $image, LOCK_EX);
+                @file_put_contents(\App\Shards::file($fullDir, $mbid . '.' . $ext, true), $image, LOCK_EX);
                 $ext = 'jpg';
             } catch (Throwable $e) {
                 $small = $image;   // not decodable here: kept as downloaded
             }
         }
-        foreach (['jpg', 'png', 'webp'] as $x) if ($x !== $ext) @unlink($artDir . '/' . $mbid . '.' . $x);   // an older cover in another format
-        $artFile = $mbid . '.' . $ext;
-        if (file_put_contents($artDir . '/' . $artFile, $small, LOCK_EX) === false) throw new RuntimeException('Could not write the artwork file.');
+        foreach (['jpg', 'png', 'webp'] as $x) if ($x !== $ext) \App\Shards::delete($artDir, $mbid . '.' . $x);   // an older cover in another format
+        $artFile = $mbid . '.' . $ext;   // the name only: the file is in its subfolder (see App\Shards)
+        if (file_put_contents(\App\Shards::file($artDir, $artFile, true), $small, LOCK_EX) === false) throw new RuntimeException('Could not write the artwork file.');
     }
     $db->prepare("INSERT INTO release_cache(release_mbid,release_title,artist_credit,release_date,release_group_mbid,artwork_file,fetched_at,last_error,labels)
       VALUES(?,?,?,?,?,?,?,NULL,?) ON CONFLICT(release_mbid) DO UPDATE SET release_title=excluded.release_title,artist_credit=excluded.artist_credit,release_date=excluded.release_date,release_group_mbid=excluded.release_group_mbid,artwork_file=excluded.artwork_file,fetched_at=excluded.fetched_at,last_error=NULL,labels=excluded.labels,labels_attempts=0,labels_error=NULL")
@@ -1839,7 +1839,11 @@ function auto_metadata_schedule(): void {
         try {
             auto_metadata_tick($db);
         } finally {
-            auto_artist_picture_tick($db);   // Deezer, not MusicBrainz: runs even when the MusicBrainz part had nothing to do or failed
+            try {
+                auto_artist_picture_tick($db);   // Deezer, not MusicBrainz: runs even when the MusicBrainz part had nothing to do or failed
+            } finally {
+                \App\Shards::migrate(2.0, 500);   // files from before the subfolder layout, a few hundred per scrobble (nothing once done)
+            }
         }
     }, 'auto metadata');
 }
@@ -2170,7 +2174,7 @@ function release_mbid_replace(PDO $db, int $rid, string $newMbid): void {
     $q = $db->prepare('SELECT COUNT(*) FROM releases WHERE mbid=? AND id<>?'); $q->execute([$oldMbid, $rid]); $oldShared = (int)$q->fetchColumn() > 0; $q->closeCursor();
     if ($oldMbid && $oldMbid !== $newMbid && !$oldShared) {   // no other release uses the old MBID: drop its cached data and cover
         $q = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?'); $q->execute([$oldMbid]); $oldFile = $q->fetchColumn(); $q->closeCursor();
-        if ($oldFile) { $full = \App\Config::storage() . '/artwork/' . basename((string)$oldFile); if (is_file($full)) @unlink($full); artwork_full_forget(pathinfo((string)$oldFile, PATHINFO_FILENAME)); }
+        if ($oldFile) { \App\Shards::delete(\App\Config::storage() . '/artwork', basename((string)$oldFile)); artwork_full_forget(pathinfo((string)$oldFile, PATHINFO_FILENAME)); }
         $db->prepare('DELETE FROM release_cache WHERE release_mbid=?')->execute([$oldMbid]);
         $db->prepare('DELETE FROM metadata_jobs WHERE release_mbid=?')->execute([$oldMbid]);   // fetched again if it is ever used again
     }

@@ -49,11 +49,18 @@ final class Artwork
         return $dir;
     }
 
-    public static function path(int $releaseId, string $hash, bool $full): string
+    /** File of a release's own cover (in its subfolder, see App\Shards); with $create, ready to be written. */
+    public static function path(int $releaseId, string $hash, bool $full, bool $create = false): string
+    {
+        return \App\Shards::file(self::directory(), self::fileName($releaseId, $hash, $full), $create);
+    }
+
+    /** Name of the file of a release's own cover: "<release id>-<hash>.jpg", its thumbnail "<release id>-<hash>-250.jpg". */
+    public static function fileName(int $releaseId, string $hash, bool $full): string
     {
         $hash = preg_replace('/[^a-f0-9]/', '', $hash) ?? '';
 
-        return self::directory() . '/' . $releaseId . '-' . $hash . ($full ? '' : '-' . self::THUMB_SIDE) . '.jpg';
+        return $releaseId . '-' . $hash . ($full ? '' : '-' . self::THUMB_SIDE) . '.jpg';
     }
 
     public static function url(int $releaseId, string $hash, bool $full = false): string
@@ -88,7 +95,7 @@ final class Artwork
             ['full' => false, 'data' => $image['thumb']],
         ];
         foreach ($files as $file) {
-            $target = self::path($releaseId, $hash, $file['full']);
+            $target = self::path($releaseId, $hash, $file['full'], true);
             if (file_put_contents($target, $file['data'], LOCK_EX) === false) {
                 throw new RuntimeException('Could not write the artwork file. Check that storage/artwork is writable.');
             }
@@ -126,10 +133,7 @@ final class Artwork
     private static function deleteFiles(int $releaseId, string $hash): void
     {
         foreach ([true, false] as $full) {
-            $file = self::path($releaseId, $hash, $full);
-            if (is_file($file)) {
-                @unlink($file);
-            }
+            \App\Shards::delete(self::directory(), self::fileName($releaseId, $hash, $full));
         }
     }
 

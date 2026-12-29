@@ -518,7 +518,7 @@ final class AccountImport
                     continue;   // its picture is not in the file: the row would stop the cover from being downloaded, so the job below fetches both
                 }
                 if (self::insertRow($db, 'release_cache', ['release_mbid' => $mbid, 'artwork_file' => $file] + $r) && $file !== null) {
-                    $copies[] = ['pictures/covers/' . $file, AccountExport::coverDir() . '/' . $file];
+                    $copies[] = ['pictures/covers/' . $file, \App\Shards::file(AccountExport::coverDir(), $file)];
                     $c['covers']++;
                 }   // a release with no cover anywhere keeps that state (with its date and release group)
             }
@@ -548,7 +548,7 @@ final class AccountImport
         if (isset($entries['library/artist-pictures.jsonl'])) {
             foreach (self::lines($fh, $entries, 'library/artist-pictures.jsonl') as $p) {
                 $key = (string)($p['key'] ?? '');
-                if (preg_match('/^[a-f0-9]{16}$/', $key) !== 1 || !is_array($p['meta'] ?? null) || is_file($dir . '/meta/' . $key . '.json')) {
+                if (preg_match('/^[a-f0-9]{16}$/', $key) !== 1 || !is_array($p['meta'] ?? null) || \App\Shards::find($dir . '/meta', $key . '.json') !== null) {
                     continue;
                 }
                 $ok = ($p['meta']['status'] ?? '') === 'ok' && isset($entries['pictures/artists/' . $key . '.jpg']);
@@ -556,12 +556,11 @@ final class AccountImport
                     continue;   // a picture without its file: looked up again here
                 }
                 if (!$dryRun) {
-                    @mkdir($dir . '/meta', 0775, true);
-                    @file_put_contents($dir . '/meta/' . $key . '.json', json_encode($p['meta'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                    @file_put_contents(\App\Shards::file($dir . '/meta', $key . '.json', true), json_encode($p['meta'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 }
                 if ($ok) {
-                    $copies[] = ['pictures/artists/' . $key . '.jpg', $dir . '/' . $key . '.jpg'];
-                    $copies[] = ['pictures/artists/' . $key . '-250.jpg', $dir . '/' . $key . '-250.jpg'];
+                    $copies[] = ['pictures/artists/' . $key . '.jpg', \App\Shards::file($dir, $key . '.jpg')];
+                    $copies[] = ['pictures/artists/' . $key . '-250.jpg', \App\Shards::file($dir, $key . '-250.jpg')];
                     $c['artist_pictures']++;
                 }
             }
@@ -601,8 +600,8 @@ final class AccountImport
                 $insert->execute([$artistId, $file, $source, !empty($pic['mine']) ? $uid : null, (int)($pic['created_at'] ?? time()), $credit]);
                 $known[$file] = (int)$db->lastInsertId();
                 $added[$old] = $file;
-                $copies[] = [$from . '.jpg', $gallery . '/' . $file . '.jpg'];
-                $copies[] = [isset($entries[$from . '-250.jpg']) ? $from . '-250.jpg' : $from . '.jpg', $gallery . '/' . $file . '-250.jpg'];
+                $copies[] = [$from . '.jpg', \App\Shards::file($gallery, $file . '.jpg')];
+                $copies[] = [isset($entries[$from . '-250.jpg']) ? $from . '-250.jpg' : $from . '.jpg', \App\Shards::file($gallery, $file . '-250.jpg')];
                 $c['artist_pictures']++;
             }
             $pick = $p['pick'] ?? (isset($p['legacy']) && $added !== [] ? end($added) : null);

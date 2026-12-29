@@ -69,8 +69,8 @@ final class AccountExport
                 if (isset($custom[$id])) {   // the gallery: pictures added by hand ("mine": added by this account) and this account's pick
                     $line += $custom[$id];
                     foreach ($custom[$id]['pictures'] ?? [] as $p) {
-                        $pictureFiles[] = ['pictures/artists/gallery/' . $p['file'] . '.jpg', ArtistImages::directory() . '/gallery/' . $p['file'] . '.jpg'];
-                        $pictureFiles[] = ['pictures/artists/gallery/' . $p['file'] . '-250.jpg', ArtistImages::directory() . '/gallery/' . $p['file'] . '-250.jpg'];
+                        $pictureFiles[] = ['pictures/artists/gallery/' . $p['file'] . '.jpg', \App\Shards::file(ArtistImages::directory() . '/gallery', $p['file'] . '.jpg')];
+                        $pictureFiles[] = ['pictures/artists/gallery/' . $p['file'] . '-250.jpg', \App\Shards::file(ArtistImages::directory() . '/gallery', $p['file'] . '-250.jpg')];
                     }
                 }
                 $zip->add(self::json($line) . "\n");
@@ -121,8 +121,8 @@ final class AccountExport
                     $q->execute($chunk);
                     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) {
                         $art = is_string($c['artwork_file']) ? basename($c['artwork_file']) : '';
-                        if ($art !== '' && is_file(self::coverDir() . '/' . $art)) {
-                            $pictureFiles[] = ['pictures/covers/' . $art, self::coverDir() . '/' . $art];
+                        if ($art !== '' && ($artPath = \App\Shards::find(self::coverDir(), $art)) !== null) {
+                            $pictureFiles[] = ['pictures/covers/' . $art, $artPath];
                             $counts['covers']++;
                         }   // a row naming a file that is not there is skipped by the import (its cover is downloaded again)
                         $zip->add(self::json($c) . "\n");
@@ -132,7 +132,7 @@ final class AccountExport
                 $seen = [];
                 foreach ($artists as $a) {
                     $key = ArtistImages::key((string)$a['name']);
-                    $meta = ArtistImages::directory() . '/meta/' . $key . '.json';
+                    $meta = \App\Shards::file(ArtistImages::directory() . '/meta', $key . '.json');
                     if (isset($seen[$key]) || !is_file($meta)) {
                         continue;
                     }
@@ -142,9 +142,9 @@ final class AccountExport
                         continue;
                     }
                     $zip->add(self::json(['key' => $key, 'meta' => $m]) . "\n");
-                    if (($m['status'] ?? '') === 'ok' && is_file(ArtistImages::directory() . '/' . $key . '.jpg')) {
-                        $pictureFiles[] = ['pictures/artists/' . $key . '.jpg', ArtistImages::directory() . '/' . $key . '.jpg'];
-                        $pictureFiles[] = ['pictures/artists/' . $key . '-250.jpg', ArtistImages::directory() . '/' . $key . '-250.jpg'];
+                    if (($m['status'] ?? '') === 'ok' && ArtistImages::imagePathForKey($key, true) !== null) {
+                        $pictureFiles[] = ['pictures/artists/' . $key . '.jpg', \App\Shards::file(ArtistImages::directory(), $key . '.jpg')];
+                        $pictureFiles[] = ['pictures/artists/' . $key . '-250.jpg', \App\Shards::file(ArtistImages::directory(), $key . '-250.jpg')];
                         $counts['artist_pictures']++;
                     }
                 }

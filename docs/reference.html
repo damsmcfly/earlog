@@ -156,6 +156,9 @@ EARLOG_LOGIN_PATH = /my-door</code></pre>
     <tr><td><code>sessions/</code></td><td class="wrap">Sign-in sessions, kept 30 days after the last visit. Deleting them signs everyone out.</td></tr>
   </tbody>
 </table>
+<p>Covers, artist pictures, their records and label logos sit in subfolders named after the first two characters of the file
+  name (<code>artwork/6f/</code>, <code>artist-images/meta/a3/</code>…), so each folder stays small enough for FTP clients to list
+  whole. A file copied directly into its folder is still read, and moved to its subfolder by the background work.</p>
 <p>Export files to import go in the <code>import</code> folder at the root of the project, not in <code>storage</code>.</p>
 
 <h2 id="speed">Speed</h2>

@@ -1239,6 +1239,14 @@ day or month pages are opened in between.
 - **Artist pictures' records** (one `artist-images/meta/<key>.json` per artist) are also gathered in
   `artist-images/meta/index.json`, so Settings and the pictures job read one file instead of thousands. The index is built
   from the per-artist files when it is missing (after an account import too); it can be deleted at any time.
+- **Picture files and their records are spread over subfolders** (`App\Shards`) named after the first two characters of the file
+  name: `artwork/6f/6f0c….jpg`, `artwork/full/6f/…`, `artwork/custom/12/12-….jpg`, `artist-images/a3/a3….jpg`,
+  `artist-images/meta/a3/a3….json`, `artist-images/gallery/7-/7-….jpg`, `label-logos/45/45-….png`. A folder then holds a few
+  hundred files, so FTP clients list it whole (some hosts stop listing after a few thousand entries). `index.json`, `state.json`,
+  `custom.json` and the locks stay in their folder. A file found directly in its folder (from a copy made the old way, or an
+  older version) is still read, and moved to its subfolder by the background work: up to 500 files in 2 seconds after each
+  scrobble, and up to 20 seconds per run of `scripts/metadata-worker.php`. A folder with nothing left to move is noted in
+  `storage/shards.json` and looked at again a day later.
 
 SQLite's table statistics (`sqlite_stat1`, which let it pick the right index) are built when missing and refreshed once a week, from a
 sample of each index (`PRAGMA analysis_limit`), in a fraction of a second. The listen search reads its own covering index

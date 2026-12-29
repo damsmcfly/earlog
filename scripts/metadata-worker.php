@@ -41,6 +41,11 @@ if (in_array('--retry-failed', $argv, true)) {
     fwrite(STDOUT, "Failed jobs put back in the queue: {$reset}\n");
 }
 
+$moved = \App\Shards::migrate(20.0, 20000);   // files from before the subfolder layout (nothing once done)
+if ($moved > 0) {
+    fwrite(STDOUT, "Files moved into subfolders: {$moved}" . (\App\Shards::done() ? '' : ' (more next run)') . "\n");
+}
+
 $artworkDir = \App\Config::storage() . '/artwork';
 $cursor = 0;
 $ok = 0;

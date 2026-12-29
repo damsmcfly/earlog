@@ -28,9 +28,10 @@ final class LabelLogos
         return $dir;
     }
 
-    public static function path(int $labelId, string $hash): string
+    /** File of a label's logo (in its subfolder, see App\Shards); with $create, ready to be written. */
+    public static function path(int $labelId, string $hash, bool $create = false): string
     {
-        return self::directory() . '/' . $labelId . '-' . (preg_replace('/[^a-f0-9]/', '', $hash) ?? '') . '.png';
+        return \App\Shards::file(self::directory(), $labelId . '-' . (preg_replace('/[^a-f0-9]/', '', $hash) ?? '') . '.png', $create);
     }
 
     public static function url(int $labelId, string $hash): string
@@ -57,7 +58,7 @@ final class LabelLogos
         $image = self::process($bytes);
         $hash = substr(sha1($image['png']), 0, 12);
         $previous = self::forLabel($db, $labelId);
-        if (file_put_contents(self::path($labelId, $hash), $image['png'], LOCK_EX) === false) {
+        if (file_put_contents(self::path($labelId, $hash, true), $image['png'], LOCK_EX) === false) {
             throw new RuntimeException('Could not write the logo file. Check that storage/label-logos is writable.');
         }
         $db->prepare('UPDATE labels SET logo_hash = ?, logo_source = ?, logo_url = ?, logo_checked_at = COALESCE(logo_checked_at, ?), logo_error = NULL WHERE id = ?')
@@ -86,7 +87,7 @@ final class LabelLogos
         imagepng($image, null, 9);
         $png = (string)ob_get_clean();
         $hash = substr(sha1($png), 0, 12);
-        if (file_put_contents(self::path($labelId, $hash), $png, LOCK_EX) === false) {
+        if (file_put_contents(self::path($labelId, $hash, true), $png, LOCK_EX) === false) {
             throw new RuntimeException('Could not write the logo file. Check that storage/label-logos is writable.');
         }
         $db->prepare('UPDATE labels SET logo_hash = ? WHERE id = ?')->execute([$hash, $labelId]);
