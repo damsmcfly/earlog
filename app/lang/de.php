@@ -1447,8 +1447,8 @@ return [
     'No more items' => 'Keine weiteren Einträge',
     'Back to the first page' => 'Zurück zur ersten Seite',
     'No listens in this period.' => 'Keine Wiedergaben in diesem Zeitraum.',
-    'Your labels appear once the releases you listened to have their labels (Settings › Metadata › Releases › Labels).' => [
-        'own' => 'Deine Labels erscheinen, sobald die gehörten Alben ihre Labels haben (Einstellungen › Metadaten › Alben › Label-Logos).',
+    'Your labels appear once the releases you listened to have their labels (Settings › Metadata › Releases › Covers).' => [
+        'own' => 'Deine Labels erscheinen, sobald die gehörten Alben ihre Labels haben (Einstellungen › Metadaten › Alben › Cover).',
         'other' => 'Die Labels von {name} erscheinen, sobald die gehörten Alben ihre Labels haben.',
         'solo' => 'Labels erscheinen, sobald die gehörten Alben ihre Labels haben.',
     ],
@@ -1642,9 +1642,11 @@ return [
     'Switched {n} release to its edition. Their covers and details are being fetched from MusicBrainz.' => '{n} Album auf seine Ausgabe umgestellt. Cover und Details werden von MusicBrainz geladen.',
     'Switched {n} releases to their editions. Their covers and details are being fetched from MusicBrainz.' => '{n} Alben auf ihre Ausgaben umgestellt. Cover und Details werden von MusicBrainz geladen.',
     'Pick a different item to merge with.' => 'Wähle einen anderen Eintrag zum Zusammenführen.',
-    'Several items can only be merged into this release, not the other way round.' => 'Mehrere Einträge können nur in diesem Album aufgehen, nicht umgekehrt.',
+    'Several items can only be merged into the one you are on, not the other way round.' => 'Mehrere Einträge können nur in dem aufgehen, auf dessen Seite du bist, nicht umgekehrt.',
     'The release is marked as Various Artists; its tracks keep their own artists.' => 'Das Album ist als Various Artists markiert; seine Titel behalten ihre Künstler.',
     'Merged {n} releases into "{keep}": {names}.' => '{n} Alben mit „{keep}“ zusammengeführt: {names}.',
+    'Merged {n} artists into "{keep}": {names}.' => '{n} Künstler mit „{keep}“ zusammengeführt: {names}.',
+    'Merged {n} tracks into "{keep}": {names}.' => '{n} Titel mit „{keep}“ zusammengeführt: {names}.',
     ' and {n} more' => ' und {n} weitere',
     'Label not found.' => 'Label nicht gefunden.',
     'This label has no MusicBrainz id, so there is no logo to suggest. You can still upload an image or paste a link.' => 'Dieses Label hat keine MusicBrainz-ID, daher gibt es keinen Logo-Vorschlag. Du kannst trotzdem ein Bild hochladen oder einen Link einfügen.',
@@ -1858,18 +1860,18 @@ return [
     'Buttons, inputs, covers, tooltips' => 'Knöpfe, Eingabefelder, Cover, Tooltips',
     'Bars, pixel squares, swatches' => 'Balken, Pixel, Farbfelder',
     'Merge artist' => 'Künstler zusammenführen',
-    'Search for the artist to merge with this one. Close matches are listed first.' => 'Suche den Künstler, der mit diesem zusammengeführt werden soll. Ähnliche stehen zuerst.',
+    'Tick the artists to merge into this one. Close matches are listed first; search to find others.' => 'Wähle die Künstler aus, die in diesem aufgehen sollen. Ähnliche stehen zuerst; weitere findest du über die Suche.',
     'Search artists…' => 'Künstler suchen…',
-    'In your library, the merged artist\'s releases, tracks and listens are moved to the kept artist, and the merged artist no longer appears. Future scrobbles of it go to the kept artist automatically. Other accounts are not affected. You can undo it later in Settings › Merges.' => 'In deiner Bibliothek gehen Alben, Titel und Wiedergaben des zusammengeführten Künstlers an den bleibenden, und er selbst erscheint nicht mehr. Künftige Scrobbles gehen automatisch an den bleibenden Künstler. Andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen.',
+    'In your library, the merged artist\'s releases, tracks and listens are moved to the kept artist, and the merged artist no longer appears. Future scrobbles of it go to the kept artist automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several artists are merged all at once: if one of them cannot be merged, none is.' => 'In deiner Bibliothek gehen Alben, Titel und Wiedergaben des zusammengeführten Künstlers an den bleibenden, und er selbst erscheint nicht mehr. Künftige Scrobbles gehen automatisch an den bleibenden Künstler. Andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen. Mehrere Künstler werden auf einmal zusammengeführt: Geht es bei einem nicht, dann bei keinem.',
     'Merge release' => 'Album zusammenführen',
     'Tick the releases to merge into this one. Close matches are listed first; search to find others.' => 'Wähle die Alben aus, die in diesem aufgehen sollen. Ähnliche stehen zuerst; weitere findest du über die Suche.',
     'Search releases…' => 'Alben suchen…',
     'In your library, the merged release\'s tracks and listens are moved to the kept release, and the merged release no longer appears. Future scrobbles of it go to the kept release automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several releases are merged all at once: if one of them cannot be merged, none is.' => 'In deiner Bibliothek gehen Titel und Wiedergaben des zusammengeführten Albums an das bleibende, und es selbst erscheint nicht mehr. Künftige Scrobbles gehen automatisch an das bleibende Album. Andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen. Mehrere Alben werden auf einmal zusammengeführt: Geht es bei einem nicht, dann bei keinem.',
     'Merge track' => 'Titel zusammenführen',
-    'Search for the track to merge with this one. Close matches are listed first.' => 'Suche den Titel, der mit diesem zusammengeführt werden soll. Ähnliche stehen zuerst.',
+    'Tick the tracks to merge into this one. Close matches are listed first; search to find others.' => 'Wähle die Titel aus, die in diesem aufgehen sollen. Ähnliche stehen zuerst; weitere findest du über die Suche.',
     'Search tracks…' => 'Titel suchen…',
     'Search tracks' => 'Titel suchen',
-    'In your library, the merged track\'s listens are moved to the kept track, and the merged track no longer appears. Future scrobbles of it go to the kept track automatically. Other accounts are not affected. You can undo it later in Settings › Merges.' => 'In deiner Bibliothek gehen die Wiedergaben des zusammengeführten Titels an den bleibenden, und er selbst erscheint nicht mehr. Künftige Scrobbles gehen automatisch an den bleibenden Titel. Andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen.',
+    'In your library, the merged track\'s listens are moved to the kept track, and the merged track no longer appears. Future scrobbles of it go to the kept track automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several tracks are merged all at once: if one of them cannot be merged, none is.' => 'In deiner Bibliothek gehen die Wiedergaben des zusammengeführten Titels an den bleibenden, und er selbst erscheint nicht mehr. Künftige Scrobbles gehen automatisch an den bleibenden Titel. Andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen. Mehrere Titel werden auf einmal zusammengeführt: Geht es bei einem nicht, dann bei keinem.',
     'Merge label' => 'Label zusammenführen',
     'Search for the label to merge with this one. Close matches are listed first.' => 'Suche das Label, das mit diesem zusammengeführt werden soll. Ähnliche stehen zuerst.',
     'In your library, the releases of the merged label are listed under the kept label, and the merged label no longer appears. Releases that come in later with the merged label go to the kept one too. MusicBrainz data and other accounts are not affected. You can undo it later in Settings › Merges.' => 'In deiner Bibliothek stehen die Alben des zusammengeführten Labels beim bleibenden, und es selbst erscheint nicht mehr. Auch spätere Alben dieses Labels kommen zum bleibenden. MusicBrainz-Daten und andere Konten sind nicht betroffen. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen.',
@@ -2059,19 +2061,11 @@ return [
     'Check failed: {error}' => 'Prüfung fehlgeschlagen: {error}',
     '{found} of {n} release has an edition on {label}{extra}. Untick the ones to keep as they are.' => '{found} von {n} Album hat eine Ausgabe bei {label}{extra}. Entferne den Haken bei allen, die bleiben sollen, wie sie sind.',
     '{found} of {n} releases have an edition on {label}{extra}. Untick the ones to keep as they are.' => '{found} von {n} Alben haben eine Ausgabe bei {label}{extra}. Entferne den Haken bei allen, die bleiben sollen, wie sie sind.',
-    'Switch {n} release to its edition on "{label}"?
-
-Each gets the MusicBrainz ID of the edition shown, as with Edit › MBID, for every account on this server.' => '{n} Album auf seine Ausgabe bei „{label}“ umstellen?
-
-Es bekommt die MusicBrainz-ID der gezeigten Ausgabe, wie bei Bearbeiten › MBID, für alle Konten auf diesem Server.',
-    'Switch {n} releases to their editions on "{label}"?
-
-Each gets the MusicBrainz ID of the edition shown, as with Edit › MBID, for every account on this server.' => '{n} Alben auf ihre Ausgaben bei „{label}“ umstellen?
-
-Jedes bekommt die MusicBrainz-ID der gezeigten Ausgabe, wie bei Bearbeiten › MBID, für alle Konten auf diesem Server.',
-    'Pick the artist to merge with, from the list above.' => 'Wähle oben in der Liste den Künstler zum Zusammenführen.',
+    "Switch {n} release to its edition on \"{label}\"?\n\nEach gets the MusicBrainz ID of the edition shown, as with Edit › MBID, for every account on this server." => "{n} Album auf seine Ausgabe bei „{label}“ umstellen?\n\nEs bekommt die MusicBrainz-ID der gezeigten Ausgabe, wie bei Bearbeiten › MBID, für alle Konten auf diesem Server.",
+    "Switch {n} releases to their editions on \"{label}\"?\n\nEach gets the MusicBrainz ID of the edition shown, as with Edit › MBID, for every account on this server." => "{n} Alben auf ihre Ausgaben bei „{label}“ umstellen?\n\nJedes bekommt die MusicBrainz-ID der gezeigten Ausgabe, wie bei Bearbeiten › MBID, für alle Konten auf diesem Server.",
+    'Pick the artists to merge with, from the list above.' => 'Wähle oben in der Liste die Künstler zum Zusammenführen.',
     'Pick the releases to merge with, from the list above.' => 'Wähle oben in der Liste die Alben zum Zusammenführen.',
-    'Pick the track to merge with, from the list above.' => 'Wähle oben in der Liste den Titel zum Zusammenführen.',
+    'Pick the tracks to merge with, from the list above.' => 'Wähle oben in der Liste die Titel zum Zusammenführen.',
     'Pick the label to merge with, from the list above.' => 'Wähle oben in der Liste das Label zum Zusammenführen.',
     'No matching artist found.' => 'Kein passender Künstler gefunden.',
     'No matching release found.' => 'Kein passendes Album gefunden.',
@@ -2082,23 +2076,15 @@ Jedes bekommt die MusicBrainz-ID der gezeigten Ausgabe, wie bei Bearbeiten › M
     'Merged into it and deleted ({n}): ' => 'Gehen darin auf und werden gelöscht ({n}): ',
     'The kept release is marked as Various Artists; its tracks keep their own artists.' => 'Das bleibende Album ist als Various Artists markiert; seine Titel behalten ihre Künstler.',
     'Merge {n} releases' => '{n} Alben zusammenführen',
+    'Merge {n} artists' => '{n} Künstler zusammenführen',
+    'Merge {n} tracks' => '{n} Titel zusammenführen',
     'unexpected response' => 'unerwartete Antwort',
     '(session expired? reload and log in again)' => '(Sitzung abgelaufen? Neu laden und wieder anmelden)',
-    'Merge "{gone}" into "{keep}"?
-
-"{gone}" will be merged into it. You can undo it later in Settings › Merges.' => '„{gone}“ mit „{keep}“ zusammenführen?
-
-„{gone}“ geht darin auf. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen.',
+    "Merge \"{gone}\" into \"{keep}\"?\n\n\"{gone}\" will be merged into it. You can undo it later in Settings › Merges." => "„{gone}“ mit „{keep}“ zusammenführen?\n\n„{gone}“ geht darin auf. Rückgängig machen kannst du das unter Einstellungen › Zusammenführungen.",
     '- and {n} more' => '- und {n} weitere',
-    'Merge {n} releases into "{keep}"?
-
-{lines}
-
-They will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.' => '{n} Alben mit „{keep}“ zusammenführen?
-
-{lines}
-
-Sie gehen darin auf, alle auf einmal oder gar nicht. Jedes lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.',
+    "Merge {n} releases into \"{keep}\"?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges." => "{n} Alben mit „{keep}“ zusammenführen?\n\n{lines}\n\nSie gehen darin auf, alle auf einmal oder gar nicht. Jedes lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.",
+    "Merge {n} artists into \"{keep}\"?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges." => "{n} Künstler mit „{keep}“ zusammenführen?\n\n{lines}\n\nSie gehen darin auf, alle auf einmal oder gar nicht. Jeder lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.",
+    "Merge {n} tracks into \"{keep}\"?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges." => "{n} Titel mit „{keep}“ zusammenführen?\n\n{lines}\n\nSie gehen darin auf, alle auf einmal oder gar nicht. Jeder lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.",
     'The kept release will be marked as Various Artists.' => 'Das bleibende Album wird als Various Artists markiert.',
     'Pick the release to move the listens to.' => 'Wähle das Album, zu dem die Wiedergaben sollen.',
     '{n} listen selected.' => '{n} Wiedergabe ausgewählt.',
