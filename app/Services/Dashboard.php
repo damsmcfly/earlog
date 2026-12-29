@@ -93,7 +93,7 @@ final class Dashboard
         foreach (Timeline::topRows($db, $uid, $from, $to, 'artist', 8) as $r) {
             $aid = !empty($r['artist_id']) ? (int)$r['artist_id'] : null;
             $out[] = ['aid' => $aid, 'name' => (string)$r['name'], 'href' => artist_href($aid, (string)$r['name']),
-                      'art' => Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to), 'plays' => (int)$r['plays'], 'pct' => 0.0];
+                      'art' => Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to, $aid), 'plays' => (int)$r['plays'], 'pct' => 0.0];
         }
         $max = $out[0]['plays'] ?? 0;
         foreach ($out as &$o) {
@@ -164,7 +164,7 @@ final class Dashboard
             $days[] = [
                 'year' => $y, 'date' => $s->format('Y-m-d'), 'href' => \purl('/' . $s->format('Y-m-d') . '.html'), 'plays' => $plays,
                 'artist' => $a ? ['name' => (string)$a['name'], 'href' => artist_href(self::id($a['artist_id']), (string)$a['name']),
-                                  'art' => Timeline::artistCover($db, $uid, (string)$a['name'], $from, $to), 'plays' => (int)$a['plays']] : null,
+                                  'art' => Timeline::artistCover($db, $uid, (string)$a['name'], $from, $to, self::id($a['artist_id'])), 'plays' => (int)$a['plays']] : null,
                 'release' => $r ? ['name' => (string)$r['name'], 'sub' => (string)$r['artist_name'], 'subHref' => artist_href(self::id($r['artist_id']), (string)$r['artist_name']),
                                    'href' => release_href(self::id($r['artist_id']), (string)$r['artist_name'], self::id($r['release_id']), (string)$r['name']),
                                    'art' => Library::artworkUrl($db, $uid, self::id($r['release_id']), json_decode((string)$r['metadata_json'], true) ?: []), 'plays' => (int)$r['plays']] : null,

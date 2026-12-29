@@ -295,7 +295,7 @@ final class Timeline
             $items[] = [
                 'aid' => !empty($r['artist_id']) ? (int)$r['artist_id'] : null,
                 'name' => (string)$r['name'], 'href' => artist_href(!empty($r['artist_id']) ? (int)$r['artist_id'] : null, (string)$r['name']),
-                'art' => self::artistCover($db, $uid, (string)$r['name'], $from, $to), 'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays'], 'pct' => 0.0,
+                'art' => self::artistCover($db, $uid, (string)$r['name'], $from, $to, !empty($r['artist_id']) ? (int)$r['artist_id'] : null), 'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays'], 'pct' => 0.0,
             ];
         }
 
@@ -420,19 +420,26 @@ final class Timeline
     /** My Library's sort orders: key => label (English; I18n::text() for the page). "Most recent" and "Oldest": by last listen. */
     public const SORTS = ['plays' => 'Most listens', 'fewest' => 'Fewest listens', 'az' => 'A–Z', 'za' => 'Z–A', 'recent' => 'Most recent', 'oldest' => 'Oldest'];
 
-    /** Artists have no picture of their own: use the cover of their most played release in the period. */
-    public static function artistCover(PDO $db, int $uid, string $artistName, int $from, int $to): ?string
+    /**
+     * The picture of an artist in a list: its own picture, else the cover of its most played release in the period. $artistName is
+     * the stored (not renamed) name. With $artistId, namesakes (two artists called "Justice") each get their own: the picture chosen
+     * for that artist, and the cover of a release of that artist only.
+     */
+    public static function artistCover(PDO $db, int $uid, string $artistName, int $from, int $to, ?int $artistId = null): ?string
     {
         // The artist's own picture (Deezer, only when switched on and already cached: no network here), else the cover of the most played release.
-        $picture = ArtistImages::url($db, $artistName);   // a name shared by several artists with their own pictures shows none here
+        // Without the id, a name shared by several artists with their own pictures shows none here.
+        $picture = ArtistImages::url($db, $artistName, $artistId);
         if ($picture !== null) {
             return $picture;
         }
 
         // Counted from the index alone (no listen rows are read); the scrobble's own cover MBID is read only if the release has no cover.
-        $q = $db->prepare('SELECT release_id, MAX(id) AS last_id FROM listens WHERE user_id = ? AND artist_name = ? AND listened_at >= ? AND listened_at < ? AND release_id IS NOT NULL
-                           GROUP BY release_id ORDER BY COUNT(*) DESC LIMIT 3');
-        $q->execute([$uid, $artistName, $from, $to]);
+        // A name shared by several artists is narrowed to this one: only then are its listen rows read (few, and only for those names).
+        $own = $artistId !== null && self::sharedName($db, $artistName);
+        $q = $db->prepare('SELECT release_id, MAX(id) AS last_id FROM listens WHERE user_id = ? AND artist_name = ? AND listened_at >= ? AND listened_at < ? AND release_id IS NOT NULL'
+                          . ($own ? ' AND artist_id = ?' : '') . ' GROUP BY release_id ORDER BY COUNT(*) DESC LIMIT 3');
+        $q->execute($own ? [$uid, $artistName, $from, $to, $artistId] : [$uid, $artistName, $from, $to]);
         foreach ($q->fetchAll() as $c) {
             $art = Library::artworkUrl($db, $uid, (int)$c['release_id']);
             if ($art === null) {
@@ -446,6 +453,20 @@ final class Timeline
         }
 
         return null;
+    }
+
+    /** Whether several artists have this exact name (namesakes), from the artists' name index; remembered for the request. */
+    private static function sharedName(PDO $db, string $name): bool
+    {
+        static $memo = [];
+        $key = spl_object_id($db) . ':' . $name;
+        if (!isset($memo[$key])) {
+            $q = $db->prepare('SELECT COUNT(*) FROM (SELECT 1 FROM artists WHERE name = ? LIMIT 2)');
+            $q->execute([$name]);
+            $memo[$key] = (int)$q->fetchColumn() > 1;
+        }
+
+        return $memo[$key];
     }
 
     /* ------------------------------------------------------------------ one pass for every year (top.html, discovery.html) */
@@ -743,7 +764,7 @@ final class Timeline
         }
 
         if ($kind === 'artist') {
-            return ['aid' => $itemId, 'name' => $name, 'href' => artist_href($itemId, $name), 'art' => self::artistCover($db, $uid, $name, $from, $to),
+            return ['aid' => $itemId, 'name' => $name, 'href' => artist_href($itemId, $name), 'art' => self::artistCover($db, $uid, $name, $from, $to, $itemId),
                     'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays']];
         }
 

@@ -376,7 +376,7 @@ final class Overviews
             $name = (string)UserNames::name($db, $uid, 'artist', $aid, (string)$r['name']);
             $art = $aid !== null ? ArtistImages::url($db, (string)$r['name'], $aid) : null;
 
-            return ['aid' => $aid, 'name' => $name, 'href' => \artist_href($aid, $name), 'art' => $art ?? Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to),
+            return ['aid' => $aid, 'name' => $name, 'href' => \artist_href($aid, $name), 'art' => $art ?? Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to, $aid),
                 'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays']];
         }
         if ($kind === 'release' && $rid !== null && isset($labels[$rid])) {
@@ -1386,7 +1386,7 @@ final class Overviews
                 $months[] = [
                     'key' => $key, 'label' => I18n::date('F Y', $from), 'short' => I18n::date('M', $from),
                     'aid' => $aid, 'name' => $name, 'href' => \artist_href($aid, $name),
-                    'art' => ArtistImages::url($db, $original, $aid) ?? Timeline::artistCover($db, $uid, $original, $from, $to),
+                    'art' => ArtistImages::url($db, $original, $aid) ?? Timeline::artistCover($db, $uid, $original, $from, $to, $aid),
                     'plays' => $plays, 'total' => $totals[$key],
                 ];
             }
@@ -1423,7 +1423,7 @@ final class Overviews
             }
             if ($kind === 'artist') {
                 return ['aid' => !empty($r['artist_id']) ? (int)$r['artist_id'] : null, 'name' => (string)$r['name'], 'href' => artist_href(!empty($r['artist_id']) ? (int)$r['artist_id'] : null, (string)$r['name']),
-                    'art' => Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to), 'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays']];
+                    'art' => Timeline::artistCover($db, $uid, (string)$r['name'], $from, $to, !empty($r['artist_id']) ? (int)$r['artist_id'] : null), 'sub' => null, 'subHref' => null, 'plays' => (int)$r['plays']];
             }
             $aid = !empty($r['artist_id']) ? (int)$r['artist_id'] : null;
             $rid = !empty($r['release_id']) ? (int)$r['release_id'] : null;

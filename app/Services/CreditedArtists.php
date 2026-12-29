@@ -269,7 +269,7 @@ final class CreditedArtists
         }
         $name = (string)UserNames::name($db, $uid, 'artist', $aid, (string)$raw);
 
-        return ['aid' => $aid, 'name' => $name, 'href' => artist_href($aid, $name), 'art' => Timeline::artistCover($db, $uid, (string)$raw, $from, $to),
+        return ['aid' => $aid, 'name' => $name, 'href' => artist_href($aid, $name), 'art' => Timeline::artistCover($db, $uid, (string)$raw, $from, $to, $aid),
                 'sub' => null, 'subHref' => null, 'plays' => $plays];
     }
 }

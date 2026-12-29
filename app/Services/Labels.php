@@ -351,7 +351,7 @@ final class Labels
             $artists[] = [
                 'artist_id' => $aid, 'name' => $name, 'mbid' => (string)($r['mbid'] ?? ''),
                 'plays' => (int)$r['plays'], 'last_played' => (int)$r['last_played'], 'releases' => (int)$r['releases'],
-                'artwork_url' => Timeline::artistCover($db, $uid, (string)$r['name'], 0, 4102444800),
+                'artwork_url' => Timeline::artistCover($db, $uid, (string)$r['name'], 0, 4102444800, $aid),
             ];
         }
         // Tracks of those releases: their own artist (or the artists you set on the track), the release they are on and its cover.

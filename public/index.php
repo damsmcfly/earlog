@@ -169,7 +169,7 @@ function library_rows(PDO $db, int $uid, string $kind, int $limit, int $offset, 
         if ($kind === 'artists') {
             // Cover of the artist's most-played release (as on the Overview and Timeline pages).
             foreach ($rows as &$row) {
-                $row['artwork_url'] = \App\Services\Timeline::artistCover($db, $uid, (string)$row['name'], $from, $to);
+                $row['artwork_url'] = \App\Services\Timeline::artistCover($db, $uid, (string)$row['name'], $from, $to, !empty($row['artist_id']) ? (int)$row['artist_id'] : null);
             }
             unset($row);
         }

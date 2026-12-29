@@ -77,7 +77,7 @@ final class Search
             $n->closeCursor();
             $f['artist_id'] = $f['id'];
             $f['name'] = (string)UserNames::name($db, $uid, 'artist', $f['id'], $original);
-            $f['artwork_url'] = Timeline::artistCover($db, $uid, $original, 0, 4102444800);
+            $f['artwork_url'] = Timeline::artistCover($db, $uid, $original, 0, 4102444800, (int)$f['id']);
             $rows[] = $f;
         }
 
