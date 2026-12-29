@@ -23,6 +23,20 @@ final class Artwork
 
     private const USER_AGENT = 'Mozilla/5.0 (compatible; Earlog/' . \App\Config::VERSION . '; self-hosted scrobbler)';
 
+    /**
+     * The Cover Art Archive (MetaBrainz) asks for the same identifying User-Agent as the MusicBrainz API, with EARLOG_CONTACT;
+     * every other host gets the browser-like one, which some image servers require.
+     */
+    private static function userAgentFor(string $url): string
+    {
+        $host = strtolower((string)parse_url($url, PHP_URL_HOST));
+        if ($host === 'coverartarchive.org' || str_ends_with($host, '.coverartarchive.org')) {
+            return 'Earlog/' . \App\Config::VERSION . ' ( ' . (\App\Config::env('CONTACT') ?: 'self-hosted scrobbler') . ' )';
+        }
+
+        return self::USER_AGENT;
+    }
+
     /* ------------------------------------------------------------------ storage */
 
     public static function directory(): string
@@ -253,7 +267,7 @@ final class Artwork
                 CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
                 CURLOPT_CONNECTTIMEOUT => 8,
                 CURLOPT_TIMEOUT => 25,
-                CURLOPT_USERAGENT => self::USER_AGENT,
+                CURLOPT_USERAGENT => self::userAgentFor($url),
                 CURLOPT_HTTPHEADER => ['Accept: image/*,*/*;q=0.5'],
                 CURLOPT_HEADERFUNCTION => static function ($ch, string $line) use (&$headers): int {
                     $parts = explode(':', $line, 2);
@@ -637,7 +651,7 @@ final class Artwork
                 CURLOPT_MAXREDIRS => 4,
                 CURLOPT_CONNECTTIMEOUT => 6,
                 CURLOPT_TIMEOUT => 12,
-                CURLOPT_USERAGENT => self::USER_AGENT,
+                CURLOPT_USERAGENT => self::userAgentFor($url),
                 CURLOPT_ENCODING => '',
             ]);
             curl_multi_add_handle($multi, $ch);
