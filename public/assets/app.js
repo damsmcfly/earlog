@@ -1,14 +1,40 @@
+// Copy buttons. Browsers give pages the clipboard only over HTTPS (or on localhost): over plain HTTP, such as a home server at
+// http://192.168.1.10:4180, the older copy command is used instead; if that fails too, the text is selected for Ctrl+C.
+function copyWithCommand(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '0';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-copy]');
   if (button) {
     const target = document.querySelector(button.dataset.copy);
     if (!target) return;
-    try {
-      await navigator.clipboard.writeText(target.textContent.trim());
+    const text = target.textContent.trim();
+    let ok = false;
+    if (window.isSecureContext && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = false; }
+    }
+    if (!ok) ok = copyWithCommand(text);
+    if (ok) {
       const old = button.textContent;
       button.textContent = earlogT('Copied');
       setTimeout(() => button.textContent = old, 1400);
-    } catch {
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
       button.textContent = earlogT('Copy unavailable');
     }
   }
