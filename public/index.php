@@ -142,6 +142,24 @@ function timeline_cached(PDO $db, int $uid, string $period, int $pageNum): ?arra
         static fn() => \App\Services\Timeline::build($db, $uid, $period, $pageNum), null, $period === 'all-time' || $period === date('Y'), $until);
 }
 
+/**
+ * library_rows() of one page of My Library's Artists, Releases or Tracks tab, from the cache: served as saved while only scrobbles
+ * came in since and built again once the answer has left (so plays and order can be one visit behind, like Top); a change you make
+ * builds it again. A period that is over (last month, last year, a past custom range) only reads listens from before its end: new
+ * scrobbles keep it (see ResultCache::remember()'s $until). Asks for $perPage + 1 rows, to know whether there is a next page.
+ */
+function library_cached(PDO $db, int $uid, string $kind, int $perPage, int $pageNum, int $from, int $to, string $sort): array {
+    return \App\Services\ResultCache::remember($db, $uid, 'library1:' . $kind . ':' . profile_base() . ':' . $pageNum . ':' . $sort . ':' . $from . '-' . $to,
+        static fn(): array => library_rows($db, $uid, $kind, $perPage + 1, ($pageNum - 1) * $perPage, $from, $to, $sort), null, true, $to <= time() ? $to : null);
+}
+
+/** One page of My Library's Labels tab (Labels::library(), $perPage + 1 rows), from the cache like library_cached(); its key also has
+ * the version of the label data, which the metadata jobs change without a form. */
+function labels_cached(PDO $db, int $uid, int $perPage, int $pageNum, int $from, int $to, string $sort): array {
+    return \App\Services\ResultCache::remember($db, $uid, 'labels:' . profile_base() . ':' . $pageNum . ':' . $sort . ':' . $from . '-' . $to . ':' . \App\Services\Labels::dataVersion($db),
+        static fn() => \App\Services\Labels::library($db, $uid, $perPage + 1, ($pageNum - 1) * $perPage, $from, $to, $sort), null, true);
+}
+
 /** The rows of My Library's Artists, Releases or Tracks tab ($kind: artists, releases, tracks), most played first, with their pictures and MBIDs. */
 /** My Library's Period and Sort menus, from the query string: [sort key (Timeline::SORTS), period (Dashboard::period(), all time by default)]. */
 function library_choice(): array {
@@ -228,6 +246,9 @@ function warm_pages(PDO $db, int $uid): void {
         $rev = \App\Services\ResultCache::revision();
         foreach (['all-time', date('Y')] as $period) timeline_cached($db, $uid, $period, 1);
         overview_charts($db, $uid);   // their growth chart (and the Overview's charts)
+        [$libSort, $libPeriod] = ['plays', \App\Services\Dashboard::period('all')];   // My Library as it opens (library_choice()'s defaults)
+        foreach (['artists', 'releases', 'tracks'] as $kind) library_cached($db, $uid, $kind, 100, 1, $libPeriod['from'], $libPeriod['to'], $libSort);
+        labels_cached($db, $uid, 100, 1, $libPeriod['from'], $libPeriod['to'], $libSort);
         foreach (['top', 'discovery'] as $page) overview_cached($db, $uid, $page);
         if (\App\Services\ResultCache::revision() === $rev) break;   // no other change meanwhile: the pages are stored
     }
@@ -1017,8 +1038,7 @@ if ($user || $profileOwner !== null) {
         $pageNum = max(1, min(1000, (int)($_GET['page'] ?? 1)));
         $offset = ($pageNum - 1) * $perPage;
         [$libSort, $libPeriod] = library_choice();
-        $rows = \App\Services\ResultCache::remember($db, $uid, 'labels:' . profile_base() . ':' . $pageNum . ':' . $libSort . ':' . $libPeriod['from'] . '-' . $libPeriod['to'] . ':' . \App\Services\Labels::dataVersion($db),
-            static fn() => \App\Services\Labels::library($db, $uid, $perPage + 1, $offset, $libPeriod['from'], $libPeriod['to'], $libSort), null, true);
+        $rows = labels_cached($db, $uid, $perPage, $pageNum, $libPeriod['from'], $libPeriod['to'], $libSort);
         $hasNext = count($rows) > $perPage;
         $rows = array_slice($rows, 0, $perPage);
         $pageTitle = 'Labels';
@@ -1028,12 +1048,12 @@ if ($user || $profileOwner !== null) {
     if ($method === 'GET' && in_array($path, ['/artists','/releases','/tracks'], true)) {
         $kind = substr($path, 1);
         // Counted on ids (answered from an index, no listen rows read); only the listed items are then read for their names.
-        // One page is 100 items; one more is asked for to know whether there is a next page.
+        // One page is 100 items; one more is asked for to know whether there is a next page. Saved: see library_cached().
         $perPage = 100;
         $pageNum = max(1, min(1000, (int)($_GET['page'] ?? 1)));
         $offset = ($pageNum - 1) * $perPage;
         [$libSort, $libPeriod] = library_choice();
-        $rows = library_rows($db, $uid, $kind, $perPage + 1, $offset, $libPeriod['from'], $libPeriod['to'], $libSort);
+        $rows = library_cached($db, $uid, $kind, $perPage, $pageNum, $libPeriod['from'], $libPeriod['to'], $libSort);
         $hasNext = count($rows) > $perPage;
         $rows = array_slice($rows, 0, $perPage);
         $pageTitle = ucfirst($kind);
