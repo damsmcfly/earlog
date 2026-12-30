@@ -1043,7 +1043,7 @@ ListenBrainz and other services and tools can read it.
 
 Each listen has the names you see in Earlog: the artist as the pages credit it (the track's artists, else the release's, else the listen's),
 the release and track names after your name edits and merges, and the MBIDs Earlog has for them (`artist_mbids` when every artist of the
-credit has one, `release_mbid`, and the scrobbled `recording_mbid` when the track title is unchanged). When a name differs from the one that was
+credit has one, a combination such as "A & B" giving its members' MBIDs in order when every member was matched, `release_mbid`, and the scrobbled `recording_mbid` when the track title is unchanged). When a name differs from the one that was
 scrobbled, the scrobbled one is kept in `additional_info` as `original_artist_name`, `original_release_name` or `original_track_name`. The rest of
 the metadata the scrobbler sent (player, duration, track number…) is kept as it is; ListenBrainz's automatic matching (`mbid_mapping`) is not
 exported. Listens only: merges, settings and pictures are not in this file.

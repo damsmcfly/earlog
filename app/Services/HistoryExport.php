@@ -14,7 +14,8 @@ use Throwable;
  *
  * Names are the ones the pages show: the user's renames, merges and artist lists applied (the track's list, else the release's unless
  * it is marked Various Artists, else the listen's artist). The MBIDs are Earlog's: the release's, and the artists' when every
- * artist of the credit has one; the scrobbled recording MBID stays when the track title is unchanged. What the scrobble said is
+ * artist of the credit has one (a combination such as "A & B" gives its members' MBIDs, in order, when it has none of its own and
+ * every member was matched: MusicBrainz has no artist for the pair, only its members); the scrobbled recording MBID stays when the track title is unchanged. What the scrobble said is
  * kept in additional_info: its other fields as received, and original_artist_name / original_track_name / original_release_name
  * when the exported name differs.
  *
@@ -186,8 +187,15 @@ final class HistoryExport
         foreach (self::DROPPED as $key) {
             unset($info[$key]);
         }
-        $ids = array_map(static fn(array $a): string => $mbids[(int)$a['id']] ?? '', $r['artists']);
-        if ($ids !== [] && !in_array('', $ids, true)) {
+        $ids = [];
+        foreach ($r['artists'] as $a) {
+            if (!isset($mbids[(int)$a['id']])) {
+                $ids = [];   // an artist without an MBID: none at all rather than a list that leaves one out
+                break;
+            }
+            array_push($ids, ...$mbids[(int)$a['id']]);
+        }
+        if ($ids !== []) {
             $info['artist_mbids'] = $ids;
         }
         if (is_string($r['release_mbid']) && preg_match('/^[a-f0-9-]{36}$/', $r['release_mbid'])) {
@@ -210,7 +218,11 @@ final class HistoryExport
         ];
     }
 
-    /** @return array<int,string> artist id => MBID, for the artists of these rows' credits */
+    /**
+     * The MBIDs of the artists of these rows' credits: an artist's own, else for a combination ("A & B") those of its members, in
+     * order, when every member has one (ArtistCredits). An artist missing here has none to give.
+     * @return array<int, list<string>> artist id => MBIDs
+     */
     private static function artistMbids(PDO $db, array $rows): array
     {
         $ids = [];
@@ -226,7 +238,21 @@ final class HistoryExport
             $q = $db->prepare('SELECT id, mbid FROM artists WHERE id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ") AND mbid IS NOT NULL AND mbid <> ''");
             $q->execute($chunk);
             foreach ($q->fetchAll(PDO::FETCH_NUM) as [$id, $mbid]) {
-                $out[(int)$id] = strtolower((string)$mbid);
+                $out[(int)$id] = [strtolower((string)$mbid)];
+            }
+        }
+        $combos = array_values(array_diff(array_keys($ids), array_keys($out)));
+        foreach (array_chunk($combos, 500) as $chunk) {
+            $q = $db->prepare('SELECT artist_id, mbid FROM artist_credits WHERE artist_id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ') ORDER BY artist_id, position');
+            $q->execute($chunk);
+            $members = [];
+            foreach ($q->fetchAll(PDO::FETCH_NUM) as [$id, $mbid]) {
+                $members[(int)$id][] = preg_match('/^[a-f0-9-]{36}$/i', (string)$mbid) === 1 ? strtolower((string)$mbid) : '';
+            }
+            foreach ($members as $id => $list) {
+                if (count($list) >= 2 && !in_array('', $list, true)) {
+                    $out[$id] = $list;   // every member matched; one missing would make the list wrong
+                }
             }
         }
 

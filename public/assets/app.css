@@ -2497,4 +2497,4 @@ a.pg-link:hover{border-color:var(--accent);color:var(--accent)}
 /* Artist, release and label pages: the number of rows of each tab, and the mark of a credited listen in the Listens tab. */
 .tab-count{margin-left:4px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .tab.is-active .tab-count{color:var(--text-soft)}
-.library-name .listen-credited{display:inline-block;margin-left:8px;padding:1px 4px;border-radius:var(--radius-small);background:color-mix(in srgb,var(--accent) 22%,var(--panel));color:var(--text-strong);font-size:11px;letter-spacing:.5px;line-height:14px;text-transform:uppercase;vertical-align:1px}   /* a tint of the accent, dark enough for the text on it; more precise than .library-name span */
+.library-name .listen-credited{display:inline-block;margin-left:8px;padding:1px 4px;border-radius:var(--radius-small);background:color-mix(in srgb,var(--accent) 22%,var(--panel));color:var(--text-strong);font-size:10px;letter-spacing:.5px;line-height:14px;text-transform:uppercase;vertical-align:1px}   /* a tint of the accent, dark enough for the text on it; more precise than .library-name span */

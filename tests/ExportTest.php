@@ -107,3 +107,30 @@ test('An Earlog file made by a newer version is refused, nothing written', funct
     }
     assert_same(0, listen_count($db, $uid), 'listens');
 });
+
+test('ListenBrainz export: a combination ("A & B") gives its members\' MBIDs, only when every member has one', function () {
+    $db = fresh_db();
+    $uid = make_user($db);
+    $a = 'a0543ca0-0d30-4531-ae39-204ccac35ed2';
+    $b = 'b1111111-2222-3333-4444-555555555555';
+    $line = static function (string $artist, array $meta) use ($db, $uid): array {
+        $meta = ['artist_name' => $artist, 'track_name' => 'Track', 'release_name' => 'Record'] + $meta;
+        $ids = Library::resolve($db, $uid, $artist, 'Track', 'Record', $meta);
+        Library::applyScrobbleMbids($db, $ids, $meta);   // as a scrobble does: the MBIDs it sent
+        $rows = Library::withArtistLists($db, $uid, [['listened_at' => 1000, 'artist_id' => $ids['artist_id'], 'release_id' => $ids['release_id'], 'track_id' => $ids['track_id'],
+            'artist_name' => $artist, 'track_name' => 'Track', 'release_name' => 'Record', 'metadata_json' => json_encode(['artist_name' => $artist, 'track_name' => 'Track']), 'release_mbid' => null]]);
+        $mbids = (new ReflectionMethod(\App\Services\HistoryExport::class, 'artistMbids'))->invoke(null, $db, $rows);
+        return (array)(new ReflectionMethod(\App\Services\HistoryExport::class, 'listen'))->invoke(null, $rows[0], $mbids)['track_metadata']['additional_info'];
+    };
+    $info = $line('Wun Two & Made in M', ['additional_info' => ['artist_mbids' => [$a, $b]]]);   // the members are known from the scrobble
+    assert_same([$a, $b], $info['artist_mbids'] ?? null, 'members\' MBIDs, in order');
+
+    $info = $line('Solo', ['additional_info' => ['artist_mbids' => [$a]]]);
+    assert_same([$a], $info['artist_mbids'] ?? null, 'an artist\'s own MBID');
+
+    $ids = Library::resolve($db, $uid, 'SMUV & Somebody', 'Track', 'Record', []);
+    $db->prepare("INSERT INTO artist_credits (artist_id, position, name, join_phrase, mbid) VALUES (?, 0, 'SMUV', ' & ', ?), (?, 1, 'Somebody', '', NULL)")
+       ->execute([$ids['artist_id'], $a, $ids['artist_id']]);
+    $info = $line('SMUV & Somebody', []);
+    assert_same(false, isset($info['artist_mbids']), 'a member without an MBID: none at all');
+});
