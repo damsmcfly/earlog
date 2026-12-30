@@ -2481,7 +2481,7 @@ function release_loose_match(string $title, string $artist, array $releases): ar
     $want = release_loose_keys($title, $artist);
     $artistKey = release_loose_key($artist);
     $stripped = release_stripped_key($title, $artist);
-    $splitOnly = $artistKey !== '' && preg_match('~\bsplit\b~', $want[0]) === 1 && ($stripped === '' || $stripped === $artistKey);
+    $splitOnly = $artistKey !== '' && preg_match('~\bsplit\b~', $want[0] ?? '') === 1 && ($stripped === '' || $stripped === $artistKey);
     if ($splitOnly) $want = array_values(array_diff($want, [$artistKey]));   // "X Split" is not X's self-titled release
     if ($want === []) $want = [release_loose_key($title)];
     $wantSets = array_filter(array_map('release_key_set', $want));
