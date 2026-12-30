@@ -14,7 +14,9 @@ use PDO;
  */
 final class Library {
     /**
-     * @return array{artist_id:int,release_id:?int,track_id:int,artist_name:string,release_name:?string,track_name:string}
+     * artist_id is the artist the listen counts for: the edited one (ArtistEdits) when the user edited the artists of the track or
+     * release, else track_artist_id, the artist of the track (as scrobbled, after this user's merges and moves).
+     * @return array{artist_id:int,release_id:?int,track_id:int,track_artist_id:int,track_artist_name:string,artist_name:string,release_name:?string,track_name:string}
      */
     public static function resolve(PDO $db, int $uid, string $artist, string $track, ?string $release, array $meta = []): array {
         $artistMbid = self::singleArtistMbid($meta);
@@ -75,12 +77,19 @@ final class Library {
                 $rid = $t['release_id'] !== null ? (int)$t['release_id'] : null;
             }
         }
+        // A track or release whose artists this user edited: the listen counts for the artist of the edit (see ArtistEdits). Its
+        // track and release stay the scrobbled ones.
+        $trackArtist = $aid;
+        $trackArtistName = $aid !== $srcArtist ? self::value($db, 'artists', 'name', $aid) ?? $artist : $artistLabel;
+        $aid = ArtistEdits::artistFor($db, $uid, $tid, $rid) ?? $aid;
 
         return [
             'artist_id' => $aid,
             'release_id' => $rid,
             'track_id' => $tid,
-            'artist_name' => $aid !== $srcArtist ? self::value($db, 'artists', 'name', $aid) ?? $artist : $artistLabel,
+            'track_artist_id' => $trackArtist,
+            'track_artist_name' => $trackArtistName,
+            'artist_name' => $aid !== $trackArtist ? self::value($db, 'artists', 'name', $aid) ?? $artist : $trackArtistName,
             'release_name' => $rid !== $srcRelease ? ($rid === null ? null : self::value($db, 'releases', 'title', $rid)) : $release,
             'track_name' => $tid !== $srcTrack ? self::value($db, 'tracks', 'name', $tid) ?? $track : $track,
         ];
@@ -89,7 +98,7 @@ final class Library {
     /**
      * Store the MBIDs the scrobbler itself sent (no API call): the release MBID on the release, and the artist MBID on the
      * artist when the scrobble names exactly one. Existing MBIDs are never overwritten.
-     * @param array{artist_id:int,release_id:?int} $ids result of resolve()
+     * @param array{artist_id:int,release_id:?int,track_artist_id?:int,track_artist_name?:string} $ids result of resolve()
      * @param array<string,mixed> $meta track_metadata of the scrobble
      */
     public static function applyScrobbleMbids(PDO $db, array $ids, array $meta): void {
@@ -111,15 +120,18 @@ final class Library {
                 break;
             }
         }
+        // The MBIDs name the artist as scrobbled (the track's), not the one an edit gave the listen.
+        $artistId = $ids['track_artist_id'] ?? $ids['artist_id'];
+        $artistName = $ids['track_artist_name'] ?? $ids['artist_name'];
         if (count($artistMbids) === 1) {
             // never stamp an MBID on a second artist: an MBID names one artist
             $u = $db->prepare("UPDATE artists SET mbid=?, last_error=NULL WHERE id=? AND (mbid IS NULL OR mbid='') AND mbid_locked=0 AND NOT EXISTS (SELECT 1 FROM artists o WHERE o.mbid=? AND o.id<>?)");
-            $u->execute([array_key_first($artistMbids), $ids['artist_id'], array_key_first($artistMbids), $ids['artist_id']]);
-            if ($u->rowCount() > 0) $db->prepare('DELETE FROM artist_candidates WHERE artist_id=?')->execute([$ids['artist_id']]);
+            $u->execute([array_key_first($artistMbids), $artistId, array_key_first($artistMbids), $artistId]);
+            if ($u->rowCount() > 0) $db->prepare('DELETE FROM artist_candidates WHERE artist_id=?')->execute([$artistId]);
         }
         elseif (count($artistMbids) >= 2) {
             // "A & B" with one MBID per artist: the credited artists are known without asking MusicBrainz.
-            ArtistCredits::fromScrobble($db, $ids['artist_id'], $ids['artist_name'], array_map('strval', array_keys($artistMbids)));
+            ArtistCredits::fromScrobble($db, $artistId, $artistName, array_map('strval', array_keys($artistMbids)));
         }
     }
 
@@ -564,7 +576,7 @@ final class Library {
             if (self::lookupKey($p['name']) === self::lookupKey($name)) {
                 // A member would credit itself. Its real name may differ from the one shown (a rename only changes the label).
                 throw new \InvalidArgumentException('One of the chosen artists is itself named "' . $p['name'] . '" (artist #' . $ids[array_search($p, $parts, true)]
-                    . '), so the credited artist cannot take that name. Choose another name, or untick "Save these artists as one credited artist": the release is then simply credited to each of them.');
+                    . '), so the credited artist cannot take that name. Choose another name for it.');
             }
         }
 
@@ -599,7 +611,7 @@ final class Library {
     /**
      * The artists of tracks in this user's library: an explicit list (user_track_artists) when the user edited it, otherwise the
      * track's own artist. The list labels the track and decides on whose artist page it appears; it is independent of the
-     * artists of the release and never changes tracks.artist_id or listens.artist_id (plays stay attributed to the scrobbled artist).
+     * artists of the release and never changes tracks.artist_id. Its listens count for its artist (ArtistEdits sets listens.artist_id).
      *
      * @param list<int> $trackIds
      * @return array<int,list<array{id:int,name:string}>> track id => artists in order
@@ -758,8 +770,9 @@ final class Library {
 
     /**
      * The artists a release is credited to in this user's library. By default that is the release's own artist (releases.artist_id);
-     * the user can replace it with an explicit list (user_release_artists). The list only labels the release and fills discographies:
-     * the artists of the tracks (tracks.artist_id, listens.artist_id) are never touched. A Various Artists release ignores it.
+     * the user can replace it with an explicit list (user_release_artists). The list labels the release and fills discographies, and
+     * its listens count for its artist (ArtistEdits sets listens.artist_id); tracks.artist_id is never touched. A Various Artists
+     * release ignores it.
      *
      * @return list<int> the explicit list in order, or [] when the release uses its default artist
      */
@@ -786,7 +799,11 @@ final class Library {
         return $out;
     }
 
-    /** Replace the release's artists. A list equal to the release's own artist is stored as "default" (no rows). */
+    /**
+     * Replace the release's artists. A list equal to the release's own artist is stored as "default" (no rows), unless tracks of
+     * the release were scrobbled under another artist (MusicBrainz credits "A & B", the scrobbles say A): then it is an edit, so
+     * that its listens count for that artist too (ArtistEdits).
+     */
     public static function setReleaseArtists(PDO $db, int $uid, int $releaseId, array $artistIds): void {
         $ids = [];
         foreach ($artistIds as $v) {
@@ -801,7 +818,13 @@ final class Library {
         $db->beginTransaction();
         try {
             $db->prepare('DELETE FROM user_release_artists WHERE user_id=? AND release_id=?')->execute([$uid, $releaseId]);
-            if ($ids !== [$own]) {
+            $store = $ids !== [$own];
+            if (!$store) {
+                $other = $db->prepare('SELECT 1 FROM listens l JOIN tracks t ON t.id = l.track_id WHERE l.user_id=? AND l.release_id=? AND t.artist_id IS NOT ? LIMIT 1');
+                $other->execute([$uid, $releaseId, $own]);
+                $store = $other->fetchColumn() !== false;
+            }
+            if ($store) {
                 $ins = $db->prepare('INSERT INTO user_release_artists (user_id, release_id, artist_id, position) VALUES (?,?,?,?)');
                 foreach ($ids as $position => $artistId) $ins->execute([$uid, $releaseId, $artistId, $position]);
             }

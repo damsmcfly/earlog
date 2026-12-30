@@ -63,7 +63,7 @@ final class CreditedArtists
         return array_values($out);
     }
 
-    /** A combined artist's credited artists (those with an artist row), else the artist itself. @return list<int> */
+    /** A combined artist's credited artists (those with an artist row, after this user's merges), else the artist itself. @return list<int> */
     private function membersOf(int $aid): array
     {
         if (isset($this->members[$aid])) {
@@ -74,6 +74,7 @@ final class CreditedArtists
             foreach (ArtistCredits::forArtist($this->db, $aid) as $c) {
                 $id = ArtistCredits::artistFor($this->db, (string)$c['name'], $c['mbid'] ?? null, $aid, !empty($c['locked']));
                 if ($id !== null) {
+                    $id = Library::alias($this->db, $this->uid, 'artist', $id);   // a member this user merged into another artist
                     $ids[$id] = $id;
                 }
             }
@@ -105,6 +106,18 @@ final class CreditedArtists
         }
 
         return $stats;
+    }
+
+    /**
+     * period()'s plays only (artist id => plays), kept with the saved pages: what My Library and the search show as "+ N credited"
+     * (these plays minus the artist's own). Every listen of the period is read, once until the data changes.
+     *
+     * @return array<int,int>
+     */
+    public static function playsCached(PDO $db, int $uid, int $from, int $to): array
+    {
+        return ResultCache::remember($db, $uid, 'credited1:' . $from . ':' . $to,
+            static fn(): array => array_map(static fn(array $s): int => $s['plays'], self::period($db, $uid, $from, $to)), null, true);
     }
 
     /**

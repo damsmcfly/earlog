@@ -897,6 +897,7 @@ td strong {
 .merge-summary p{margin:0}
 .merge-summary p+p{margin-top:4px}
 .merge-warning{margin:0}
+.merge-summary .merge-edit-warning{color:var(--danger-text)}
 .merge-actions{display:flex;gap:8px;justify-content:flex-end}
 .merge-actions .button:disabled{opacity:.5;cursor:not-allowed}
 /* "Editions…" window of a label page (partials/editions-modal.php): wider, its rows say which edition each release goes to */
@@ -1764,6 +1765,9 @@ h1 .artist-badges > .eya-badge{top:-3px}
 .library-grid.is-covers .library-plays.plays-plain{display:block}   /* a plain "N plays" line (no bar) */
 [data-release-grid].is-covers .library-plays.plays-plain{margin-top:2px}
 .played-link{color:inherit}
+/* My Library's Artists: "+ N credited" under the artist's own plays (the rank counts only those) */
+.plays-credited{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.library-grid.is-covers .plays-credited{display:inline;margin-left:4px}
 .played-link:hover{color:var(--accent);text-decoration:underline}
 /* Overview, top artist: the star and the dot after the name, at the middle of the capitals */
 .ov-lead-text strong .artist-badges > .top1-badge,.ov-lead-text strong .artist-badges > .eya-badge{position:relative}

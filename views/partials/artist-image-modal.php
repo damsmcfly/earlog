@@ -8,6 +8,7 @@
  *   $name          artist name shown
  *   $gallery       ArtistImages::galleryFor() of the artist: ['items' => […], 'picked' => bool]
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 $items = $gallery['items'] ?? [];
 ?>
 <dialog id="artistImageModal" class="artwork-modal" data-artist-id="<?= (int)$aid ?>" data-csrf="<?= e(csrf_token()) ?>">

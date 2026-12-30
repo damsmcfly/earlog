@@ -172,6 +172,14 @@ function library_rows(PDO $db, int $uid, string $kind, int $limit, int $offset, 
                 $row['artwork_url'] = \App\Services\Timeline::artistCover($db, $uid, (string)$row['name'], $from, $to, !empty($row['artist_id']) ? (int)$row['artist_id'] : null);
             }
             unset($row);
+            // "+ N credited", as on the artist page: listens of the period that count for a combination it is part of ("A & B"
+            // counts for A and for B). The rank stays on its own plays.
+            $credited = \App\Services\CreditedArtists::playsCached($db, $uid, $from, $to);
+            foreach ($rows as &$row) {
+                $id = !empty($row['artist_id']) ? (int)$row['artist_id'] : 0;
+                $row['credited_plays'] = max(0, (int)($credited[$id] ?? 0) - (int)$row['plays']);
+            }
+            unset($row);
         }
         if ($kind !== 'tracks') {
             // MBIDs for the MusicBrainz icons: of the artist (artists; the release's single artist) and of the release.
@@ -1422,7 +1430,8 @@ if ($user || $profileOwner !== null) {
         }
         redirect(\App\Services\Merger::url($db, 'release', $rid, $uid) ?? $back);
     }
-    /* Edit the artists of one or more tracks (this user only). The release and its artists are not touched. */
+    /* Edit the artists of one or more tracks (this user only): their listens count for that artist from now on (ArtistEdits).
+       Two or more artists are saved as one credited artist ("A & B"). The release and its artists are not touched. */
     if ($method === 'POST' && $path === '/tracks/artists') {
         verify_csrf();
         $trackIds = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['track_ids'] ?? [])), static fn(int $v): bool => $v > 0)));
@@ -1437,8 +1446,9 @@ if ($user || $profileOwner !== null) {
                 redirect($back);
             }
         }
-                if (!empty($_POST['reset'])) {
+        if (!empty($_POST['reset'])) {
             \App\Services\Library::resetTrackArtists($db, $uid, $trackIds);
+            \App\Services\ArtistEdits::sync($db, $uid, null, $trackIds);   // their listens go back to the track's own artist
             flash('success', tn(count($trackIds), 'Artists of {n} track restored to the original artist.', 'Artists of {n} tracks restored to the original artist.'));
             redirect($back);
         }
@@ -1466,19 +1476,35 @@ if ($user || $profileOwner !== null) {
             $id = $en['id'] ?? \App\Services\Library::artistFromEntry($db, $uid, $en['name'], $en['mbid'] === '' ? '' : mbid_from_input($en['mbid'], 'artist'));
             if (!in_array($id, $ids, true)) $ids[] = $id;
         }
-        if (!empty($_POST['combine']) && $mode === 'set' && count($ids) >= 2) {   // "save as one credited artist": A & B
+        // The list each track ends with ("add" extends each one's own list), and the tracks that share it.
+        $lists = [];
+        foreach ($trackIds as $tid) {
+            $list = $ids;
+            if ($mode === 'add') {
+                $list = array_column($current[$tid] ?? [], 'id');
+                foreach ($ids as $c) if (!in_array($c, $list, true)) $list[] = $c;
+            }
+            $lists[implode(',', $list)] ??= ['ids' => $list, 'tracks' => []];
+            $lists[implode(',', $list)]['tracks'][] = $tid;
+        }
+        foreach ($lists as &$group) {   // two or more artists: one credited artist, A & B (the name given is for a list set as it is)
+            if (count($group['ids']) < 2) continue;
             try {
-                $ids = [\App\Services\Library::combinedArtist($db, $ids, (string)($_POST['combine_name'] ?? ''))];
+                $group['ids'] = [\App\Services\Library::combinedArtist($db, $group['ids'], $mode === 'set' ? (string)($_POST['combine_name'] ?? '') : '')];
             } catch (InvalidArgumentException $e) {
                 flash('error', $e->getMessage());
                 redirect($back);
             }
         }
-        $changed = \App\Services\Library::setTrackArtists($db, $uid, $trackIds, $ids, $mode);
-        flash('success', $mode === 'add' ? tn($changed, 'Artists added to {n} track. The artists of their releases are unchanged.', 'Artists added to {n} tracks. The artists of their releases are unchanged.') : tn($changed, 'Artists saved on {n} track. The artists of their releases are unchanged.', 'Artists saved on {n} tracks. The artists of their releases are unchanged.'));
+        unset($group);
+        $changed = 0;
+        foreach ($lists as $group) $changed += \App\Services\Library::setTrackArtists($db, $uid, $group['tracks'], $group['ids'], 'set');
+        \App\Services\ArtistEdits::sync($db, $uid, null, $trackIds);   // their listens count for that artist now
+        flash('success', $mode === 'add' ? tn($changed, 'Artists added to {n} track, with its listens. The artists of its release are unchanged.', 'Artists added to {n} tracks, with their listens. The artists of their releases are unchanged.') : tn($changed, 'Artists saved on {n} track, with its listens. The artists of its release are unchanged.', 'Artists saved on {n} tracks, with their listens. The artists of their releases are unchanged.'));
         redirect($back);
     }
-    /* Edit the artists a release is credited to (this user only). Tracks keep their own artists. */
+    /* Edit the artists a release is credited to (this user only): its listens count for that artist from now on (ArtistEdits),
+       except those of tracks whose own artists were edited. Two or more artists are saved as one credited artist ("A & B"). */
     if ($method === 'POST' && preg_match('#^/release/(\d+)/artists$#', $path, $m)) {
         verify_csrf();
         $rid = (int)$m[1];
@@ -1493,6 +1519,7 @@ if ($user || $profileOwner !== null) {
         }
         if (!empty($_POST['reset'])) {
             \App\Services\Library::resetReleaseArtists($db, $uid, $rid);
+            \App\Services\ArtistEdits::sync($db, $uid, [$rid]);   // its listens go back to their tracks' own artists
             flash('success', t('Release artists restored to the original artist.'));
             redirect($back);
         }
@@ -1518,7 +1545,7 @@ if ($user || $profileOwner !== null) {
             $id = $en['id'] ?? \App\Services\Library::artistFromEntry($db, $uid, $en['name'], $en['mbid'] === '' ? '' : mbid_from_input($en['mbid'], 'artist'));
             if (!in_array($id, $ids, true)) $ids[] = $id;
         }
-        if (!empty($_POST['combine']) && count($ids) >= 2) {   // "save as one credited artist": A & B
+        if (count($ids) >= 2) {   // two or more artists: one credited artist, A & B
             try {
                 $ids = [\App\Services\Library::combinedArtist($db, $ids, (string)($_POST['combine_name'] ?? ''))];
             } catch (InvalidArgumentException $e) {
@@ -1527,7 +1554,8 @@ if ($user || $profileOwner !== null) {
             }
         }
         \App\Services\Library::setReleaseArtists($db, $uid, $rid, $ids);
-        flash('success', t('Release artists saved. The artists of its tracks are unchanged.'));
+        \App\Services\ArtistEdits::sync($db, $uid, [$rid]);   // its listens count for that artist now
+        flash('success', t('Release artists saved, with its listens. Tracks whose artists you edited keep theirs.'));
         redirect($back);
     }
     /* Credited artists defined by hand: "Pedro Lima E Os Leonenses" => Pedro Lima + Os Leonenses, whatever the name looks like. */
@@ -1789,6 +1817,7 @@ if ($user || $profileOwner !== null) {
         }
         $on = !empty($_POST['various']);
         \App\Services\Library::setVarious($db, $uid, $rid, $on);
+        \App\Services\ArtistEdits::sync($db, $uid, [$rid]);   // a Various Artists release ignores its edited artists: so do its listens
         flash('success', $on ? t('Marked as Various Artists. Its tracks keep their own artists.') : t('No longer marked as Various Artists.'));
         redirect(\App\Services\Merger::url($db, 'release', $rid, $uid) ?? $back);
     }
@@ -2858,9 +2887,9 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $originalName = (string)($r['name'] ?? ''); $mbid = (string)($r['mbid'] ?? '');
     if ($originalName === '') { http_response_code(404); page('Not found','not-found'); exit; }
     $name = (string)\App\Services\UserNames::name($db, $uid, 'artist', $aid, $originalName);
-    // Plays of the page, in two parts that never overlap: the listens scrobbled under this artist (what My Library counts and ranks, and
-    // what renaming, merging and moving act on), and the "credited plays": listens of tracks or releases the user credited to it by
-    // hand (Edit artists) that were scrobbled under another artist. A release credited to "A & B" thus counts on the combination's page.
+    // Plays of the page, in two parts that never overlap: the listens that count for this artist (scrobbled under it, or moved to it by
+    // Edit artists or a release credited to it: what My Library counts and ranks, and what renaming, merging and moving act on), and
+    // the "credited plays": listens that count for a combination it is part of ("A & B" counts for A and for B).
     $q = $db->prepare('SELECT COUNT(*), MIN(listened_at) FROM listens WHERE user_id=? AND artist_id=?'); $q->execute([$uid,$aid]);
     [$ownPlays, $ownFirst] = $q->fetch(PDO::FETCH_NUM);
     $ownPlays = (int)$ownPlays;
@@ -2868,15 +2897,14 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     // releases credited to either, and listens scrobbled under the combination itself (unless that track's artists were edited).
     $comboIds = array_map(static fn(array $c): int => (int)$c['id'], \App\Services\ArtistCredits::combinedFor($db, $aid));
     $creditIn = implode(',', array_merge([$aid], $comboIds));   // integers only
-    // A combination ("A & B") also owns the releases MusicBrainz credits to it, whoever their listens were scrobbled under (often A
-    // alone): they count on its page as if the user had credited them by hand, unless the user set that release's artists.
-    $isCombo = \App\Services\ArtistCredits::forArtist($db, $aid) !== [];
-    $ownRelSql = $isCombo ? ' UNION SELECT r.id FROM releases r WHERE r.artist_id = ' . $aid . ' AND NOT EXISTS (SELECT 1 FROM user_release_artists x WHERE x.user_id = :u AND x.release_id = r.id)' : '';
+    // A Various Artists release ignores its hand-made artist list (its tracks keep their own artists), here too.
+    $variousIds = array_keys(\App\Services\Library::variousSet($db, $uid));
+    $notVarious = static fn(string $col): string => $variousIds === [] ? '' : ' AND ' . $col . ' NOT IN (' . implode(',', array_map('intval', $variousIds)) . ')';
     $comboListens = $comboIds === [] ? '' : ' UNION SELECT id, listened_at, artist_id FROM listens c WHERE c.user_id=:u AND c.artist_id IN (' . implode(',', $comboIds) . ')
                            AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=c.track_id)';
     $creditedFrom = '(
                            SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . '))
-                           UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $ownRelSql . ')'
+                           UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $notVarious('release_id') . ')'
                            . $comboListens . '
                        )';   // the listens that may count here through a credit: those scrobbled under another artist do (WHERE artist_id IS NOT :a)
     $q = $db->prepare('SELECT COUNT(*), MIN(listened_at) FROM ' . $creditedFrom . ' WHERE artist_id IS NOT :a');
@@ -2891,28 +2919,22 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $q = $db->prepare("SELECT r.id AS release_id, r.title AS title, COUNT(*) AS plays, MAX(l.listened_at) AS last_played FROM listens l JOIN releases r ON r.id=l.release_id WHERE l.user_id=? AND l.artist_id=? GROUP BY r.id"); $q->execute([$uid,$aid]); $releases=$q->fetchAll();
     $listed = [];
     foreach ($releases as $x) $listed[(int)$x['release_id']] = true;
-    $q = $db->prepare('SELECT r.id AS release_id, r.title AS title FROM user_release_artists u JOIN releases r ON r.id=u.release_id WHERE u.user_id=? AND u.artist_id=?'); $q->execute([$uid,$aid]);
+    $q = $db->prepare('SELECT r.id AS release_id, r.title AS title FROM user_release_artists u JOIN releases r ON r.id=u.release_id WHERE u.user_id=? AND u.artist_id=?' . $notVarious('u.release_id')); $q->execute([$uid,$aid]);
     foreach ($q->fetchAll() as $x) {
         if (!isset($listed[(int)$x['release_id']])) { $releases[] = ['release_id' => $x['release_id'], 'title' => $x['title'], 'plays' => 0, 'last_played' => null]; $listed[(int)$x['release_id']] = true; }
     }
     // A release whose artists the user set to a combination that includes this artist ("A & B"), and not to this artist itself, goes to
     // Credited releases below, even when its listens were scrobbled under this artist: the edit says whose release it is.
     if ($comboIds !== []) {
-        $q = $db->prepare('SELECT DISTINCT u.release_id FROM user_release_artists u WHERE u.user_id = ? AND u.artist_id IN (' . implode(',', $comboIds) . ')
+        $q = $db->prepare('SELECT DISTINCT u.release_id FROM user_release_artists u WHERE u.user_id = ? AND u.artist_id IN (' . implode(',', $comboIds) . ')' . $notVarious('u.release_id') . '
                            AND NOT EXISTS (SELECT 1 FROM user_release_artists x WHERE x.user_id = u.user_id AND x.release_id = u.release_id AND x.artist_id = ?)');
         $q->execute([$uid, $aid]);
         $toCredited = array_fill_keys(array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN)), true);
         if ($toCredited !== []) $releases = array_values(array_filter($releases, static fn(array $x): bool => !isset($toCredited[(int)$x['release_id']])));
     }
     // A release credited to this artist by hand (Edit artists) counts ALL its plays here, not only the listens scrobbled under this artist.
-    $q = $db->prepare('SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id=:a' . $ownRelSql); $q->execute([':u' => $uid, ':a' => $aid]);
+    $q = $db->prepare('SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id=:a' . $notVarious('release_id')); $q->execute([':u' => $uid, ':a' => $aid]);
     $creditedIds = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
-    if ($isCombo && $creditedIds !== []) {   // the combination's own releases (see $ownRelSql) are listed even without listens under its id
-        $q = $db->prepare('SELECT id AS release_id, title FROM releases WHERE id IN (' . implode(',', $creditedIds) . ')'); $q->execute();
-        foreach ($q->fetchAll() as $x) {
-            if (!isset($listed[(int)$x['release_id']])) { $releases[] = ['release_id' => $x['release_id'], 'title' => $x['title'], 'plays' => 0, 'last_played' => null]; $listed[(int)$x['release_id']] = true; }
-        }
-    }
     if ($creditedIds) {
         $q = $db->prepare('SELECT release_id, COUNT(*) AS plays, MAX(listened_at) AS last_played FROM listens WHERE user_id=? AND release_id IN (' . implode(',', array_fill(0, count($creditedIds), '?')) . ') GROUP BY release_id');
         $q->execute(array_merge([$uid], $creditedIds));
@@ -2927,6 +2949,28 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
             }
         }
         unset($rx);
+    }
+    // A release of this artist that also has listens scrobbled under a combination it is part of ("A & B") counts those too, as the
+    // header's credited plays do: Credited releases below leaves out a release already listed here, so they would show nowhere else.
+    // A release credited to this artist by hand already counts all its plays (own_plays set above).
+    if ($comboIds !== []) {
+        $open = array_values(array_filter(array_map(static fn(array $x): int => isset($x['own_plays']) ? 0 : (int)($x['release_id'] ?? 0), $releases)));
+        if ($open !== []) {
+            $q = $db->prepare('SELECT release_id, COUNT(*) AS plays, MAX(listened_at) AS last_played FROM listens WHERE user_id=? AND artist_id IN (' . implode(',', $comboIds) . ')
+                               AND release_id IN (' . implode(',', $open) . ') GROUP BY release_id');   // integers only
+            $q->execute([$uid]);
+            $viaCombo = [];
+            foreach ($q->fetchAll() as $x) $viaCombo[(int)$x['release_id']] = $x;
+            foreach ($releases as &$rx) {
+                $key = (int)($rx['release_id'] ?? 0);
+                if (!isset($rx['own_plays']) && isset($viaCombo[$key])) {
+                    $rx['own_plays'] = (int)$rx['plays'];   // only those can be moved
+                    $rx['plays'] = (int)$rx['plays'] + (int)$viaCombo[$key]['plays'];
+                    $rx['last_played'] = max((int)$rx['last_played'], (int)$viaCombo[$key]['last_played']);
+                }
+            }
+            unset($rx);
+        }
     }
     foreach ($releases as &$a) {
         $rel = !empty($a['release_id']) ? (int)$a['release_id'] : null;
@@ -2955,7 +2999,7 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
                        FROM listens l JOIN tracks t ON t.id=l.track_id LEFT JOIN releases r ON r.id=t.release_id
                        WHERE l.id IN (SELECT id FROM listens x WHERE x.user_id=:u AND x.artist_id=:a AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=x.track_id)
                                       UNION SELECT id FROM listens WHERE user_id=:u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . '))
-                                      UNION SELECT id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $ownRelSql . ')'
+                                      UNION SELECT id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $notVarious('release_id') . ')'
                                       . ($comboIds === [] ? '' : ' UNION SELECT id FROM listens c WHERE c.user_id=:u AND c.artist_id IN (' . implode(',', $comboIds) . ')
                                       AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=c.track_id)') . ')
                        GROUP BY t.id');
@@ -3031,7 +3075,7 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
         // Releases the user credited to the combined artist by hand, even without listens under that artist id.
         $seen = [];
         foreach ($creditedReleases as $c) $seen[$c['credit_id'] . ':' . $c['release_id']] = true;
-        $q = $db->prepare("SELECT u.artist_id AS credit_id, r.id AS release_id, r.title AS title FROM user_release_artists u JOIN releases r ON r.id = u.release_id WHERE u.user_id = ? AND u.artist_id IN ($in)");
+        $q = $db->prepare("SELECT u.artist_id AS credit_id, r.id AS release_id, r.title AS title FROM user_release_artists u JOIN releases r ON r.id = u.release_id WHERE u.user_id = ? AND u.artist_id IN ($in)" . $notVarious('u.release_id'));
         $q->execute(array_merge([$uid], $combinedIds));
         foreach ($q->fetchAll() as $c) {
             if (isset($seen[$c['credit_id'] . ':' . $c['release_id']])) continue;
@@ -3045,24 +3089,6 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
             $c['artwork_url'] = \App\Services\Library::artworkUrl($db, $uid, (int)$c['release_id']);
             $creditedReleases[] = $c;
             $seen[$c['credit_id'] . ':' . $c['release_id']] = true;
-        }
-        // Releases that belong to the combined artist themselves (the release's own artist), whoever the listens were scrobbled under.
-        $q = $db->prepare("SELECT r.artist_id AS credit_id, r.id AS release_id, r.title AS title FROM releases r WHERE r.artist_id IN ($in)
-                           AND NOT EXISTS (SELECT 1 FROM user_release_artists x WHERE x.user_id = ? AND x.release_id = r.id)
-                           AND EXISTS (SELECT 1 FROM listens l WHERE l.user_id = ? AND l.release_id = r.id)");
-        $q->execute(array_merge($combinedIds, [$uid, $uid]));
-        foreach ($q->fetchAll() as $c) {
-            if (isset($seen[$c['credit_id'] . ':' . $c['release_id']])) continue;
-            $seen[$c['credit_id'] . ':' . $c['release_id']] = true;
-            $tq = $db->prepare('SELECT COUNT(*) AS plays, MAX(listened_at) AS last_played FROM listens WHERE user_id=? AND release_id=?');
-            $tq->execute([$uid, (int)$c['release_id']]);
-            $tot = $tq->fetch();
-            $c['plays'] = (int)($tot['plays'] ?? 0);
-            $c['last_played'] = $tot['last_played'] ?? null;
-            $c['title'] = (string)\App\Services\UserNames::name($db, $uid, 'release', (int)$c['release_id'], (string)$c['title']);
-            $c['credit_name'] = (string)\App\Services\UserNames::name($db, $uid, 'artist', (int)$c['credit_id'], (string)($combinedNames[$c['credit_id']] ?? ''));
-            $c['artwork_url'] = \App\Services\Library::artworkUrl($db, $uid, (int)$c['release_id']);
-            $creditedReleases[] = $c;
         }
         // Releases whose tracks (not the release itself) the user credited to the combined artist.
         $q = $db->prepare("SELECT u.artist_id AS credit_id, r.id AS release_id, r.title AS title FROM user_track_artists u JOIN tracks t ON t.id = u.track_id JOIN releases r ON r.id = t.release_id WHERE u.user_id = ? AND u.artist_id IN ($in) GROUP BY u.artist_id, r.id");
@@ -3080,7 +3106,7 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
             $c['artwork_url'] = \App\Services\Library::artworkUrl($db, $uid, (int)$c['release_id']);
             $creditedReleases[] = $c;
         }
-        // One order for the whole list (the four sources above are appended one after the other): most played first, then by title.
+        // One order for the whole list (the three sources above are appended one after the other): most played first, then by title.
         usort($creditedReleases, static fn(array $a, array $b): int
             => ((int)$b['plays'] <=> (int)$a['plays']) ?: strnatcasecmp((string)$a['title'], (string)$b['title']));
         // A release already in the Releases block (scrobbled under this artist, or credited to it) is not listed a second time here.
@@ -3097,6 +3123,8 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $pageTitle = $name;
     $review = can_edit() && review_kind() === 'artists' ? \App\Services\ReviewQueue::state($db, $uid, 'artists', (int)$aid) : null;   // review run: its place in the queue
     $mergeInfo = merge_info($db, $uid, 'artist', $aid); $mergeKind = 'artist';
+    // Merge and Edit name are offered whenever they would be accepted: listens of its own, or only credited ones (a member of a combination).
+    $canMerge = $ownPlays > 0 || \App\Services\Merger::inLibrary($db, $uid, 'artist', $aid);
     $nextHabit = $ownPlays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'artist', $aid);   // the "What comes next" link, when some artist followed it twice
     $overTime = \App\Services\OverTime::years($db, $uid, 'artist', $aid); $otKind = 'artist'; $otId = $aid; $otName = $name;   // the small chart of the heading
     // The lists of the page, one tab each (/artist/12-name/tracks): Releases (credited ones under them), Tracks (those without a
@@ -3112,7 +3140,7 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
         $elRows = \App\Services\Timeline::listensOf($db, $uid, 'SELECT id FROM listens WHERE user_id=:u AND artist_id=:a UNION SELECT id FROM ' . $creditedFrom . ' WHERE artist_id IS NOT :a',
             [':u' => $uid, ':a' => $aid], $elPg, $aid);
     }
-    page('Artist', 'artist', compact('tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
+    page('Artist', 'artist', compact('canMerge','tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
     exit;
 }
 /* A label's page: the releases of the library it put out (as MusicBrainz lists them) and their artists. */
@@ -3305,9 +3333,10 @@ if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) 
     $nextHabit = $plays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'release', $rid);   // the "What comes next" link, when some release followed it twice
     $overTime = \App\Services\OverTime::years($db, $uid, 'release', $rid); $otKind = 'release'; $otId = $rid; $otName = $name;   // the small chart of the heading
     // The lists of the page, one tab each (/release/12-artist/34-title/listens): Tracks, the artists of a compilation, Listens.
-    [$tabItems, $activeTab] = entity_tabs((string)release_href($aid, $artist, $rid, $name), [
-        'tracks' => [t('Tracks'), count($tracks)],
-        'artists' => [t('Artists'), count($participants)],
+    // A compilation (Various Artists) opens on its artists.
+    $releaseTabs = ['tracks' => [t('Tracks'), count($tracks)], 'artists' => [t('Artists'), count($participants)]];
+    if ($various) $releaseTabs = array_reverse($releaseTabs, true);
+    [$tabItems, $activeTab] = entity_tabs((string)release_href($aid, $artist, $rid, $name), $releaseTabs + [
         'listens' => [t('Listens'), $plays],
     ], entity_tab_asked($path));
     $elRows = []; $elPg = null;
@@ -3315,7 +3344,8 @@ if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) 
         $elPg = list_page($plays, 'listens');
         $elRows = \App\Services\Timeline::listensOf($db, $uid, 'SELECT id FROM listens WHERE user_id=:u AND release_id=:r', [':u' => $uid, ':r' => $rid], $elPg);
     }
-    page('Release', 'release', compact('tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
+    $mergeEdit = can_edit() ? \App\Services\Merger::releaseEdits($db, $uid, [(int)$rid])[(int)$rid] : null;   // the merge window's warning
+    page('Release', 'release', compact('mergeEdit','tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
     exit;
 }
 if ($method === 'GET' && preg_match('#^/track/[^/]+/[^/]+/(\d+)#', $path, $m)) {

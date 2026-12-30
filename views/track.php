@@ -68,7 +68,7 @@ require __DIR__ . '/partials/edit-name-modal.php';
 $amId = 'trackArtistsModal';
 $amAction = '/tracks/artists';
 $amTitle = t('Edit track artists');
-$amIntro = t('Choose who this track is by in your library. The artists of its release are not changed, and neither are the plays.');
+$amIntro = t('Choose who this track is by in your library: its listens then count for that artist. The artists of its release are not changed.');
 $amHint = t('At least one artist is always kept. A combined credit such as "A & B" can be added as one artist: the track then also shows on the pages of A and of B.');
 $amInitial = $trackArtists;
 $amHidden = ['track_ids[]' => (int)$tid];

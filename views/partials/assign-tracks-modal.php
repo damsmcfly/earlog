@@ -5,6 +5,7 @@
  * MusicBrainz release link, for a release not in the library yet (read from MusicBrainz and added). Expects $aid (artist id,
  * used to list that artist's releases first).
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 ?>
 <dialog id="assignModal" class="merge-modal" data-search-url="/release-search" data-artist="<?= (int)$aid ?>">
   <div class="merge-form">

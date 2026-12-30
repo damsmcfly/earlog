@@ -4,9 +4,11 @@ $releaseMax = max_plays($releases ?? [], $creditedReleases ?? []);
 $trackMax = max_plays($tracks ?? [], $unassigned ?? []);
 // Layout of the release lists: rows or a grid of covers (the menu in their headings; the choice is kept in a cookie)
 $releaseView = list_view('release');
+// The owner's controls (selection boxes, windows, forms) are not in a visitor's page at all.
+$edit = can_edit();
 // "Select all" boxes only where something can be moved (scrobbled under this artist)
-$movableReleases = count(array_filter($releases ?? [], static fn(array $r): bool => !empty($r['release_id']) && (int)($r['own_plays'] ?? $r['plays']) > 0));
-$movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => (int)($t['own_plays'] ?? $t['plays']) > 0));
+$movableReleases = $edit ? count(array_filter($releases ?? [], static fn(array $r): bool => !empty($r['release_id']) && (int)($r['own_plays'] ?? $r['plays']) > 0)) : 0;
+$movableTracks = $edit ? count(array_filter($tracks ?? [], static fn(array $t): bool => (int)($t['own_plays'] ?? $t['plays']) > 0)) : 0;
 ?>
 <?php require __DIR__ . '/partials/review-bar.php'; ?>
 <?php $mergePart = 'notice'; require __DIR__ . '/partials/merged-here.php'; ?>
@@ -27,7 +29,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
       <p class="muted"><?= e(t('Originally “{name}”', ['name' => $originalName])) ?></p>
       <?php endif; ?>
       <p class="muted"><?php $ownPlays = $ownPlays ?? $plays; $creditedPlays = $creditedPlays ?? 0; ?>
-        <?php if ($ownPlays > 0 || $creditedPlays === 0): ?><?= e(tn($ownPlays, '{n} play', '{n} plays')) ?><?php endif; ?><?php if ($creditedPlays > 0): ?><?= $ownPlays > 0 ? ' + ' : '' ?><span class="credited-plays" title="<?= e(t('Listens of tracks or releases you credited to this artist, scrobbled under another artist')) ?>"><?= e(tn($creditedPlays, '{n} credited play', '{n} credited plays')) ?></span><?php endif; ?><?= first_heard($firstHeard ?? null) ?><?= !empty($sameName) ? ' · ' . e(t('artist #{id}', ['id' => (int)$aid])) : '' ?>
+        <?php if ($ownPlays > 0 || $creditedPlays === 0): ?><?= e(tn($ownPlays, '{n} play', '{n} plays')) ?><?php endif; ?><?php if ($creditedPlays > 0): ?><?= $ownPlays > 0 ? ' + ' : '' ?><span class="credited-plays" title="<?= e(t('Listens of combinations this artist is part of ("A & B")')) ?>"><?= e(tn($creditedPlays, '{n} credited play', '{n} credited plays')) ?></span><?php endif; ?><?= first_heard($firstHeard ?? null) ?><?= !empty($sameName) ? ' · ' . e(t('artist #{id}', ['id' => (int)$aid])) : '' ?>
       </p><?= rank_line('artist', $rank ?? null) ?>
       <?php if (!empty($nextHabit)): ?><p class="muted next-line"><a class="first-heard" href="<?= e(purl('/artist/' . (int)$aid . '/next')) ?>" data-next-open><?= e(t('What comes next')) ?></a></p><?php endif; ?>
       <?php $mergePart = 'line'; require __DIR__ . '/partials/merged-here.php'; ?>
@@ -42,7 +44,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
     <?php if (can_edit()): ?>
     <div class="labelled-group"><span class="group-label" aria-hidden="true"><?= e(t('Edit')) ?></span>
     <div class="button-group" role="group" aria-label="<?= e(t('Edit')) ?>">
-      <?php if (($ownPlays ?? $plays) > 0 || $name !== $originalName): ?>
+      <?php if (!empty($canMerge) || $name !== $originalName): ?>
       <button class="button" type="button" data-edit-open aria-label="<?= e(t('Edit name')) ?>" data-tip="<?= e(t('Rename this artist. The new name only shows in your library')) ?>"><?= e(t('Name')) ?></button>
       <?php endif; ?>
       <button class="button" type="button" onclick="document.getElementById('mbidModal').showModal()" aria-label="<?= e(t('Edit MBID')) ?>" data-tip="<?= e(t('Set, fix or delete the MusicBrainz ID of this artist')) ?>">MBID</button>
@@ -56,7 +58,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
         <button class="button icon-btn" data-tip="<?= e(t('Refresh from MusicBrainz')) ?>" aria-label="<?= e(t('Refresh from MusicBrainz')) ?>" type="submit"><?= icon('refresh') ?><span class="btn-text"><?= e(t('Refresh')) ?></span></button>
       </form>
-      <?php if (($ownPlays ?? $plays) > 0): ?>
+      <?php if (!empty($canMerge)): ?>
       <button class="button icon-btn" data-tip="<?= e(t('Merge into another artist: its listens move there, and future scrobbles follow')) ?>" aria-label="<?= e(t('Merge into another artist')) ?>" type="button" data-merge-open><?= icon('merge') ?><span class="btn-text"><?= e(t('Merge')) ?></span></button>
       <?php endif; ?>
     </div>
@@ -85,6 +87,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
   </div>
   <div data-next-body><div class="empty-small"><?= e(t('Loading…')) ?></div></div>
 </dialog>
+<?php if ($edit): ?>
 <dialog id="mbidModal" class="merge-modal">
   <form method="post" action="/artist/<?= (int)$aid ?>/mbid" class="merge-form">
     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>"><?= review_field() ?>
@@ -100,6 +103,7 @@ $movableTracks = count(array_filter($tracks ?? [], static fn(array $t): bool => 
     </div>
   </form>
 </dialog>
+<?php endif; ?>
 <?php
 $editKind = 'artist';
 $editPath = '/artist/' . (int)$aid . '/name';
@@ -308,7 +312,7 @@ require __DIR__ . '/partials/merge-modal.php';
   <div data-pg-body>
   <div class="library-grid release-grid<?= $releaseView === 'covers' ? ' is-covers' : '' ?>" data-release-grid>
     <div class="library-row library-header">
-      <div class="library-check"><?php if ($movableReleases > 0): ?><input type="checkbox" data-move-all="release" aria-label="<?= e(t('Select all releases')) ?>"><?php endif; ?></div>
+      <?php if ($edit): ?><div class="library-check"><?php if ($movableReleases > 0): ?><input type="checkbox" data-move-all="release" aria-label="<?= e(t('Select all releases')) ?>"><?php endif; ?></div><?php endif; ?>
       <div class="library-art"></div>
       <div class="library-name"><?= e(t('RELEASE')) ?></div>
       <div class="library-mb"></div>
@@ -317,11 +321,13 @@ require __DIR__ . '/partials/merge-modal.php';
     </div>
     <?php foreach (list_slice($releases, $pg) as $a): $relHref = release_href($aid, $name, !empty($a['release_id']) ? (int)$a['release_id'] : null, $a['title']); ?>
     <div class="library-row">
+      <?php if ($edit): ?>
       <div class="library-check">
         <?php if (!empty($a['release_id']) && (int)($a['own_plays'] ?? $a['plays']) > 0): ?>
         <label class="check-hit"><input type="checkbox" data-move-release value="<?= (int)$a['release_id'] ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$a['title']])) ?>"></label>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
       <div class="library-art"><?= art_link($relHref, $a['artwork_url'] ?? null) ?></div>
       <div class="library-name"><strong><?= release_mb_link($releaseMbids[(int)($a['release_id'] ?? 0)] ?? null) ?><?= link_or_text($relHref, (string)$a['title']) ?></strong><?php if (isset($relHints[(int)($a['release_id'] ?? 0)])): ?><span class="rel-hint"><?= e($relHints[(int)$a['release_id']]) ?></span><?php endif; ?></div>
       <div class="library-mb"><?= release_mb_anchor($releaseMbids[(int)($a['release_id'] ?? 0)] ?? null) ?></div>
@@ -368,28 +374,30 @@ require __DIR__ . '/partials/merge-modal.php';
 <?php endif; ?>
 <?php elseif ($activeTab === 'tracks'): ?>
 <?php if (!empty($unassigned)): $pg = list_page(count($unassigned), 'loose'); ?>
+<?php if ($edit): ?>
 <form id="assignForm" method="post" action="/tracks/assign">
   <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
   <input type="hidden" name="artist_id" value="<?= (int)$aid ?>">
+<?php endif; ?>
   <section class="panel"<?= list_panel_attrs($pg) ?>>
     <div class="panel-heading">
       <div>
         <h2><?= e(tn(count($unassigned), '{n} Track without a release', '{n} Tracks without a release')) ?><?= list_range($pg) ?></h2>
-        <p><?= e(t('These tracks are on no release yet.')) ?><?php if (can_edit()): ?> <?= e(t('Select the ones that belong together and assign them to an existing release.')) ?><?php endif; ?></p>
+        <p><?= e(t('These tracks are on no release yet.')) ?><?php if ($edit): ?> <?= e(t('Select the ones that belong together and assign them to an existing release.')) ?><?php endif; ?></p>
       </div>
-      <button type="button" class="button primary small" data-assign-open disabled><?= e(t('Assign to a release…')) ?></button>
+      <?php if ($edit): ?><button type="button" class="button primary small" data-assign-open disabled><?= e(t('Assign to a release…')) ?></button><?php endif; ?>
     </div>
     <div data-pg-body>
     <div class="library-grid">
       <div class="library-row library-header">
-        <div class="library-check"><input type="checkbox" data-select-all aria-label="<?= e(t('Select all tracks')) ?>"></div>
+        <?php if ($edit): ?><div class="library-check"><input type="checkbox" data-select-all aria-label="<?= e(t('Select all tracks')) ?>"></div><?php endif; ?>
         <div class="library-name"><?= e(t('TRACK')) ?></div>
         <div class="library-plays"><?= plays_head() ?></div>
         <div class="library-date library-last"><?= e(t('LAST')) ?></div>
       </div>
       <?php foreach (list_slice($unassigned, $pg) as $u): ?>
       <div class="library-row">
-        <div class="library-check"><input type="checkbox" name="track_ids[]" value="<?= (int)$u['track_id'] ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$u['track_name']])) ?>"></div>
+        <?php if ($edit): ?><div class="library-check"><input type="checkbox" name="track_ids[]" value="<?= (int)$u['track_id'] ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$u['track_name']])) ?>"></div><?php endif; ?>
         <div class="library-name"><strong><?= link_or_text(track_href($aid, $name, 0, '', (int)$u['track_id'], $u['track_name']), (string)$u['track_name']) ?></strong></div>
         <div class="library-plays"><?= plays_bar((int)$u['plays'], $trackMax) ?></div>
         <div class="library-date library-last"><?= played_date((int)$u['last_played']) ?></div>
@@ -399,8 +407,10 @@ require __DIR__ . '/partials/merge-modal.php';
     <?= list_pager($pg) ?>
     </div>
   </section>
+<?php if ($edit): ?>
   <?php require __DIR__ . '/partials/assign-tracks-modal.php'; ?>
 </form>
+<?php endif; ?>
 <?php endif; ?>
 <?php if (!empty($tracks)): $pg = list_page(count($tracks), 'tracks'); ?>
 <section class="panel"<?= list_panel_attrs($pg) ?>>
@@ -413,7 +423,7 @@ require __DIR__ . '/partials/merge-modal.php';
   <div data-pg-body>
   <div class="library-grid">
     <div class="library-row library-header">
-      <div class="library-check"><?php if ($movableTracks > 0): ?><input type="checkbox" data-move-all="track" aria-label="<?= e(t('Select all tracks')) ?>"><?php endif; ?></div>
+      <?php if ($edit): ?><div class="library-check"><?php if ($movableTracks > 0): ?><input type="checkbox" data-move-all="track" aria-label="<?= e(t('Select all tracks')) ?>"><?php endif; ?></div><?php endif; ?>
       <div class="library-art"></div>
       <div class="library-name"><?= e(t('TRACK')) ?></div>
       <div class="library-plays"><?= plays_head() ?></div>
@@ -421,7 +431,7 @@ require __DIR__ . '/partials/merge-modal.php';
     </div>
     <?php foreach (list_slice($tracks, $pg) as $t): $trel = !empty($t['release_id']) ? (int)$t['release_id'] : null; ?>
     <div class="library-row">
-      <div class="library-check"><?php if ((int)($t['own_plays'] ?? $t['plays']) > 0): ?><input type="checkbox" data-move-track value="<?= (int)$t['track_id'] ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$t['track_name']])) ?>"><?php endif; ?></div>
+      <?php if ($edit): ?><div class="library-check"><?php if ((int)($t['own_plays'] ?? $t['plays']) > 0): ?><input type="checkbox" data-move-track value="<?= (int)$t['track_id'] ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$t['track_name']])) ?>"><?php endif; ?></div><?php endif; ?>
       <?php $tHref = track_href($aid, $name, $trel, $t['release_title'], (int)$t['track_id'], $t['track_name']); ?>
       <div class="library-art"><?= art_link($tHref, $t['artwork_url'] ?? null) ?></div>
       <div class="library-name"><strong><?= link_or_text($tHref, (string)$t['track_name']) ?></strong><?php if ($trel !== null && $t['release_title'] !== ''): ?><span><?= link_or_text(release_href($aid, $name, $trel, $t['release_title']), $t['release_title']) ?></span><?php endif; ?></div>

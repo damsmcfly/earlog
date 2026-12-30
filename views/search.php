@@ -52,7 +52,6 @@ $pager = static function (string $kind, int $total) use ($pageNum, $perPage, $se
   $rows = $section['rows'];
   if (!$rows) continue;
   $isArtists = $kind === 'artists';
-  $max = $isArtists ? max(array_map(static fn(array $r): int => (int)$r['plays'] + (int)$r['credited'], $rows)) : max_plays($rows);
   $isTracks = $kind === 'tracks';
   $gridKind = $isArtists ? 'artist' : 'release';
   $covers = !$isTracks && list_view($gridKind) === 'covers';
@@ -86,22 +85,22 @@ $pager = static function (string $kind, int $total) use ($pageNum, $perPage, $se
       } else {
           $href = release_href($r['artist_id'], (string)$r['artist_name'], (int)$r['release_id'], (string)$r['name']);
       }
-      $plays = $isArtists ? (int)$r['plays'] + (int)$r['credited'] : (int)$r['plays'];
+      $plays = (int)$r['plays'];
+      $credited = $isArtists ? (int)$r['credited'] : 0;
     ?>
     <div class="library-row">
       <div class="library-art"><?= art_link($href, $r['artwork_url'] ?? null, $isTracks ? '♫' : '♪') ?></div>
       <div class="library-name">
         <strong><?= $isArtists ? artist_mb_link($r['mbid']) : (!$isTracks ? release_mb_link($r['mbid'] !== '' ? $r['mbid'] : null) : '') ?><?= link_or_text($href, (string)$r['name']) ?><?= $isArtists ? artist_badges((int)$r['artist_id']) : '' ?></strong>
-        <?php if ($isArtists && (int)$r['credited'] > 0): ?>
-        <span class="muted" title="<?= e(t('Listens of combined artists that credit this artist')) ?>"><?= e(t('credited plays')) ?></span>
-        <?php elseif ($isTracks): ?>
+        <?php if ($isTracks): ?>
         <span><?= $artistOf($r) ?><?php if ($r['release_name'] !== ''): ?> · <?= link_or_text(release_href($r['artist_id'], (string)$r['artist_name'], $r['release_id'], (string)$r['release_name']), (string)$r['release_name']) ?><?php endif; ?></span>
         <?php elseif (!$isArtists): ?>
         <span><?= $artistOf($r) ?></span>
         <?php endif; ?>
       </div>
       <?php if (!$isTracks): ?><div class="library-mb"><?= $isArtists ? artist_mb_anchor($r['mbid']) : release_mb_anchor($r['mbid'] !== '' ? $r['mbid'] : null) ?></div><?php endif; ?>
-      <div class="library-plays"><?= plays_bar($plays, $max) ?></div>
+      <?php /* as in My Library: the plays as a number (no bar), and an artist's credited plays after them */ ?>
+      <div class="library-plays plays-plain"><?php if ($plays > 0): ?><?= num($plays) ?><span class="plays-word"> <?= e(\App\I18n::plural($plays, 'play', 'plays')) ?></span><?php endif; ?><?php if ($credited > 0): ?><span class="plays-credited" title="<?= e(t('Listens of combinations this artist is part of ("A & B"). The rank counts only its own plays.')) ?>"><?= e($plays > 0 ? tn($credited, '+ {n} credited|one credited play', '+ {n} credited|several credited plays') : tn($credited, '{n} credited play', '{n} credited plays')) ?></span><?php endif; ?></div>
       <div class="library-date library-last"><?= !empty($r['last_played']) ? played_date_link((int)$r['last_played']) : '—' ?></div>
     </div>
     <?php endforeach; ?>

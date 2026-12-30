@@ -112,7 +112,58 @@ final class Merger {
         // An artist this user credited by an edit (a credited artist made by hand) is theirs too, listens of its own or not.
         $q = $db->prepare('SELECT 1 FROM user_track_artists WHERE user_id=? AND artist_id=? UNION ALL SELECT 1 FROM user_release_artists WHERE user_id=? AND artist_id=? LIMIT 1');
         $q->execute([$uid, $id, $uid, $id]);
+        if ($q->fetchColumn()) return true;
+        // So is an artist heard only as part of a combination ("A & B") this user listened to.
+        $q = $db->prepare('SELECT 1 FROM artists a WHERE a.id=? AND ' . self::memberOfHeard($uid));
+        $q->execute([$id]);
         return (bool)$q->fetchColumn();
+    }
+
+    /**
+     * SQL condition on artist alias "a": it is part of a combination ("A & B") the user has listens of, matched as on the artist
+     * page (ArtistCredits::combinedFor, the same rule): by MBID, or by name when the artist or the credit has no MBID (a credit
+     * without one counts only if it is not locked, unless the artist has none either).
+     */
+    private static function memberOfHeard(int $uid): string {
+        $u = (int)$uid;
+        return "EXISTS (SELECT 1 FROM artist_credits c WHERE c.artist_id<>a.id
+                    AND ((COALESCE(a.mbid, '')<>'' AND c.mbid=a.mbid)
+                         OR (c.name=a.name COLLATE NOCASE AND ((COALESCE(c.mbid, '')='' AND (c.locked=0 OR COALESCE(a.mbid, '')='')) OR COALESCE(a.mbid, '')='')))
+                    AND EXISTS (SELECT 1 FROM listens l2 WHERE l2.artist_id=c.artist_id AND l2.user_id=$u))";
+    }
+
+    /**
+     * The user's listens of the combinations ("A & B") an artist is part of (ArtistCredits::combinedFor): the credited plays its
+     * page shows when it has no listens of its own (a listen whose track or release was credited to another artist by hand is on
+     * that artist, so it is not counted).
+     */
+    private static function comboPlays(PDO $db, int $uid, int $artistId): int {
+        $ids = array_map(static fn(array $c): int => (int)$c['id'], ArtistCredits::combinedFor($db, $artistId));
+        if ($ids === []) return 0;
+        $q = $db->prepare('SELECT COUNT(*) FROM listens WHERE user_id=? AND artist_id IN (' . implode(',', $ids) . ')');   // integers only
+        $q->execute([$uid]);
+        return (int)$q->fetchColumn();
+    }
+
+    /**
+     * Per release, for the merge window's warning: the artists the user set on it by hand (Edit artists; '' when none, or when it is
+     * Various Artists, whose list is ignored) and the artists it counts for (that list, else the release's own artist), each as one
+     * text ("A, B"). A merge drops the merged release's list (the kept release keeps its own), so the window warns when it differs.
+     *
+     * @param list<int> $ids
+     * @return array<int,array{edit:string,artists:string}>
+     */
+    public static function releaseEdits(PDO $db, int $uid, array $ids): array {
+        $various = Library::variousSet($db, $uid);
+        $out = [];
+        $q = $db->prepare('SELECT 1 FROM user_release_artists WHERE user_id=? AND release_id=? LIMIT 1');
+        foreach (array_unique(array_map('intval', $ids)) as $id) {
+            $q->execute([$uid, $id]);
+            $edited = $q->fetchColumn() !== false && !isset($various[$id]);
+            $names = implode(', ', array_column(Library::releaseArtists($db, $uid, $id), 'name'));
+            $out[$id] = ['edit' => $edited ? $names : '', 'artists' => $names];
+        }
+        return $out;
     }
 
     /** Canonical page URL of an item, or null if it no longer exists. */
@@ -188,7 +239,19 @@ final class Merger {
                 WHERE a.id IN (SELECT artist_id FROM user_track_artists WHERE user_id=$u UNION SELECT artist_id FROM user_release_artists WHERE user_id=$u)
                   AND NOT EXISTS (SELECT 1 FROM listens l WHERE l.artist_id=a.id AND l.user_id=$u) AND a.id<>? AND ($cond) LIMIT 50");
             $made->execute(array_merge([$currentId], $params));
-            foreach ($made->fetchAll() as $r) if (!isset($have[(int)$r['id']])) $rows[] = $r;
+            foreach ($made->fetchAll() as $r) if (!isset($have[(int)$r['id']])) { $rows[] = $r; $have[(int)$r['id']] = true; }
+            // Artists heard only as part of combinations ("A & B") the user listened to, with no listens of their own, can be merged
+            // too: they have an artist page listing those plays (a duplicate of an artist, met only as a member, is found this way).
+            // Members are matched as on the artist page (memberOfHeard()).
+            $only = $db->prepare("SELECT a.id AS id, COALESCE(un.name, a.name) AS label, NULL AS artist_name, NULL AS release_title, a.id AS artist_id, 0 AS plays, 1 AS made
+                FROM artists a LEFT JOIN user_names un ON un.user_id=$u AND un.kind='artist' AND un.entity_id=a.id
+                WHERE a.id<>? AND ($cond)
+                  AND NOT EXISTS (SELECT 1 FROM listens l WHERE l.artist_id=a.id AND l.user_id=$u)
+                  AND NOT EXISTS (SELECT 1 FROM merge_rules m WHERE m.user_id=$u AND m.kind='artist' AND m.source_id=a.id)
+                  AND " . self::memberOfHeard($uid) . "
+                LIMIT 50");
+            $only->execute(array_merge([$currentId], $params));
+            foreach ($only->fetchAll() as $r) if (!isset($have[(int)$r['id']])) $rows[] = $r;
             // Only listens still credited to the artist count: an artist whose every listen was credited to other artists is left out.
             $away = self::creditedAway($db, $uid);
             $rows = array_values(array_filter(array_map(static function (array $row) use ($away): array {
@@ -221,11 +284,15 @@ final class Merger {
         // Artists that share a name are told apart by their MBID.
         $hints = $kind === 'artist' ? Library::artistHints($db, array_map(static fn(array $s): int => $s['item']['id'], $top)) : [];
         $relHints = $kind === 'release' ? Library::releaseHints($db, array_map(static fn(array $s): int => $s['item']['id'], $top)) : [];
-        return array_map(static function (array $s) use ($db, $uid, $kind, $hints, $relHints): array {
+        $edits = $kind === 'release' ? self::releaseEdits($db, $uid, array_map(static fn(array $s): int => $s['item']['id'], $top)) : [];   // the window's warning
+        return array_map(static function (array $s) use ($db, $uid, $kind, $hints, $relHints, $edits): array {
             $item = $s['item'];
             if (isset($hints[$item['id']])) $item['sub'] = $hints[$item['id']];
             if (isset($relHints[$item['id']])) $item['sub'] = ($item['sub'] !== '' ? $item['sub'] . ' · ' : '') . $relHints[$item['id']];
             $item['art'] = self::artworkUrl($db, $uid, $kind, $item['id']);
+            if (isset($edits[$item['id']])) $item += $edits[$item['id']];
+            // An artist with no listens of its own shows the plays its page lists instead: those of the combinations it is part of.
+            if ($kind === 'artist' && $item['plays'] === 0) $item['credited'] = self::comboPlays($db, $uid, $item['id']);
             $item['label'] = (string)UserNames::name($db, $uid, $kind, $item['id'], $item['label']);
             return $item;
         }, $top);
@@ -341,6 +408,7 @@ final class Merger {
             }
             MergeUndo::record($db, $uid, $kind, $primary, $secondary, $before, Library::$journal);
             Library::$journal = null;
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             UserNames::reapply($db, $uid);   // the merge copied shared names onto the listens: put this user's edits back
             $db->exec('COMMIT');
         } catch (Throwable $e) {
@@ -390,6 +458,7 @@ final class Merger {
                 $artists[$artistId] = true;
             }
 
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             UserNames::reapply($db, $uid);
             $db->exec('COMMIT');
         } catch (Throwable $e) {
@@ -427,6 +496,7 @@ final class Merger {
             $incoming = $db->prepare("SELECT 1 FROM merge_rules WHERE user_id=? AND kind='release' AND target_id=? LIMIT 1");
             $trackIdsOf = $db->prepare('SELECT DISTINCT track_id FROM listens WHERE user_id=? AND artist_id=? AND release_id=?');
             $moveListens = $db->prepare('UPDATE listens SET artist_id=?, artist_name=?, release_id=?, release_name=?, track_id=? WHERE user_id=? AND artist_id=? AND release_id=? AND track_id IS ?');
+            $dropTrackEdit = $db->prepare('DELETE FROM user_track_artists WHERE user_id=? AND track_id=?');
 
             foreach (array_values(array_unique(array_map('intval', $releaseIds))) as $rid) {
                 if ($rid < 1) continue;
@@ -454,11 +524,13 @@ final class Merger {
                         $trackInfo->execute([$t]);
                         $ti = $trackInfo->fetch();
                         $newTrack = $ti ? Library::track($db, (string)$ti['name'], $to, $newRelease) : $t;
+                        $dropTrackEdit->execute([$uid, $t]);   // the move gives the track its artist: an edit of its artists no longer applies
                         if ($newTrack !== $t) { Library::retarget($db, $uid, 'track', $t, $newTrack); Library::carryOver($db, $uid, 'track', $t, $newTrack); }
                     }
                     $moveListens->execute([$to, $destName, $newRelease, $title, $newTrack, $uid, $from, $rid, $t]);
                 }
                 Library::addRule($db, $uid, 'release', $rid, $newRelease);   // later scrobbles of this release by $from follow
+                $db->prepare('DELETE FROM user_release_artists WHERE user_id=? AND release_id=?')->execute([$uid, $rid]);   // as for its tracks
                 Library::carryOver($db, $uid, 'release', $rid, $newRelease);
                 Library::addRule($db, $uid, 'release_artist', $rid, $to);    // ... and keep the artist they were moved to
                 $releases++;
@@ -474,10 +546,12 @@ final class Merger {
                 if (!$ti || !$hasListens->fetchColumn()) continue;
                 $newTrack = Library::track($db, (string)$ti['name'], $to, $ti['release_id'] !== null ? (int)$ti['release_id'] : null);
                 $moveTrack->execute([$to, $destName, $newTrack, $uid, $from, $tid]);
+                $dropTrackEdit->execute([$uid, $tid]);
                 if ($newTrack !== $tid) { Library::retarget($db, $uid, 'track', $tid, $newTrack); Library::carryOver($db, $uid, 'track', $tid, $newTrack); }
                 $tracks++;
             }
 
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             UserNames::reapply($db, $uid);
             $db->exec('COMMIT');
         } catch (Throwable $e) {
@@ -524,6 +598,7 @@ final class Merger {
             }
             if ($kind === 'release' && ($various || $anyVarious)) Library::setVarious($db, $uid, $primary, true);
             Library::$journal = null;
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             UserNames::reapply($db, $uid);
             $db->exec('COMMIT');
         } catch (Throwable $e) {
@@ -591,6 +666,7 @@ final class Merger {
                 $moved++;
             }
 
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             UserNames::reapply($db, $uid);
             $db->exec('COMMIT');
         } catch (Throwable $e) {

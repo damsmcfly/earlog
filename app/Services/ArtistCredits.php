@@ -126,6 +126,7 @@ final class ArtistCredits
             $insert->execute([$artistId, $position, $part['name'], $part['join'] ?? '', $part['mbid'] ?? null, empty($part['locked']) ? 0 : 1, $part['note'] ?? null]);
         }
         self::ensureArtists($db, $artistId);
+        ArtistEdits::creditsChanged($db, $artistId);
     }
 
     public static function setMbid(PDO $db, int $artistId, int $position, string $mbid): void
@@ -133,6 +134,7 @@ final class ArtistCredits
         $db->prepare('UPDATE artist_credits SET mbid = ?, last_error = NULL, locked = 0 WHERE artist_id = ? AND position = ?')->execute([$mbid, $artistId, $position]);
         $db->prepare('DELETE FROM artist_credit_candidates WHERE artist_id = ? AND position = ?')->execute([$artistId, $position]);
         self::ensureArtists($db, $artistId);
+        ArtistEdits::creditsChanged($db, $artistId);
     }
 
     /* ------------------------------------------------------------------ credited artists as artists of their own */
@@ -334,6 +336,7 @@ final class ArtistCredits
         self::replace($db, $artistId, $parts);
         $db->prepare('UPDATE artists SET credits_manual = 1, credits_off = 0 WHERE id = ?')->execute([$artistId]);
         self::refreshStatus($db, $artistId);
+        ArtistEdits::creditsChanged($db, $artistId);   // again: replace() ran while its credits may still have been hidden
     }
 
     /** Remove the credited artists (hand-made or automatic) and go back to automatic name parsing. */
@@ -342,6 +345,7 @@ final class ArtistCredits
         $db->prepare('DELETE FROM artist_credits WHERE artist_id = ?')->execute([$artistId]);
         $db->prepare('DELETE FROM artist_credit_candidates WHERE artist_id = ?')->execute([$artistId]);
         $db->prepare('UPDATE artists SET credits_manual = 0, last_error = NULL WHERE id = ?')->execute([$artistId]);
+        ArtistEdits::creditsChanged($db, $artistId);
     }
 
     /**
@@ -352,6 +356,7 @@ final class ArtistCredits
     {
         $db->prepare("UPDATE artist_credits SET mbid = NULL, locked = 1, last_error = ? WHERE artist_id = ? AND position = ?")->execute([$note, $artistId, $position]);
         $db->prepare('DELETE FROM artist_credit_candidates WHERE artist_id = ? AND position = ?')->execute([$artistId, $position]);
+        ArtistEdits::creditsChanged($db, $artistId);
     }
 
     /** True when a credited artist's MBID was deleted by hand: automatic filling must leave the credits alone. */
@@ -382,5 +387,6 @@ final class ArtistCredits
         $db->prepare('DELETE FROM artist_credit_candidates WHERE artist_id = ?')->execute([$artistId]);
         // A combination that found no match was parked with mbid '' and an error: it is a plain artist now, to be looked up as one.
         $db->prepare("UPDATE artists SET credits_manual = 0, credits_off = 1, last_error = NULL, mbid = CASE WHEN mbid = '' AND mbid_locked = 0 THEN NULL ELSE mbid END WHERE id = ?")->execute([$artistId]);
+        ArtistEdits::creditsChanged($db, $artistId);
     }
 }

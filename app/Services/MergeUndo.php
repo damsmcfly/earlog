@@ -258,6 +258,7 @@ final class MergeUndo
         $db->exec('BEGIN IMMEDIATE');
         try {
             $result = self::apply($db, $uid, $kind, $s, $p);
+            ArtistEdits::sync($db, $uid);   // listens of edited releases and tracks keep the artist of the edit
             $result['merge'] = $m;
             $db->exec($commit ? 'COMMIT' : 'ROLLBACK');
         } catch (Throwable $e) {
@@ -388,7 +389,7 @@ final class MergeUndo
             $db->exec('SAVEPOINT undo_listen');
             $ids = Library::resolve($db, $uid, $artist, $track, $release, $meta);
             $back = match ($kind) {
-                'artist' => $ids['artist_id'] === $s || ($ids['release_id'] !== null && (function () use ($owner, $ids, $s): bool {
+                'artist' => $ids['track_artist_id'] === $s || ($ids['release_id'] !== null && (function () use ($owner, $ids, $s): bool {
                     $owner->execute([$ids['release_id']]);
                     return (int)$owner->fetchColumn() === $s;
                 })()),

@@ -71,22 +71,20 @@ final class OverTime
     /**
      * An artist's credited plays, counted as its page counts them (public/index.php, the artist page): listens of tracks and releases
      * credited to it or to a combination that includes it ("A & B"), and listens scrobbled under such a combination (unless that
-     * track's artists were edited); a combination also owns the releases MusicBrainz credits to it. Never the listens scrobbled under
-     * the artist itself, which are its own plays.
+     * track's artists were edited); a Various Artists release ignores its list. Never the listens scrobbled under the artist itself,
+     * which are its own plays.
      */
     private static function creditedSql(PDO $db, int $aid): string
     {
         $comboIds = array_map(static fn(array $c): int => (int)$c['id'], ArtistCredits::combinedFor($db, $aid));
         $creditIn = implode(',', array_merge([$aid], $comboIds));   // integers only
-        $ownRelSql = ArtistCredits::forArtist($db, $aid) !== []
-            ? ' UNION SELECT r.id FROM releases r WHERE r.artist_id = ' . $aid . ' AND NOT EXISTS (SELECT 1 FROM user_release_artists x WHERE x.user_id = :u AND x.release_id = r.id)'
-            : '';
+        $notVarious = ' AND release_id NOT IN (SELECT release_id FROM user_various_releases WHERE user_id = :u)';
         $comboListens = $comboIds === [] ? '' : ' UNION SELECT id, listened_at, artist_id FROM listens c WHERE c.user_id = :u AND c.artist_id IN (' . implode(',', $comboIds) . ')
             AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id = :u AND y.track_id = c.track_id)';
 
         return 'SELECT listened_at FROM (
                     SELECT id, listened_at, artist_id FROM listens WHERE user_id = :u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id = :u AND artist_id IN (' . $creditIn . '))
-                    UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id = :u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id = :u AND artist_id IN (' . $creditIn . ')' . $ownRelSql . ')'
+                    UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id = :u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id = :u AND artist_id IN (' . $creditIn . ')' . $notVarious . ')'
                     . $comboListens . '
                 ) WHERE artist_id IS NOT :id';
     }

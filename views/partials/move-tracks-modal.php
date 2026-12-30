@@ -4,6 +4,7 @@
  * release of the library, or to a NEW release with the same title (its own page and MBID). This is how releases that share a title are
  * separated. Included after the tracks panel; it listens on the document anyway. Expects $rid and $originalName (the title).
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 ?>
 <dialog id="moveTracksModal" class="merge-modal" data-search-url="/release-search" data-release="<?= (int)$rid ?>">
   <form method="post" action="/release/<?= (int)$rid ?>/move-tracks" class="merge-form">

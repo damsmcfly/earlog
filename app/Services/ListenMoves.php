@@ -80,7 +80,10 @@ final class ListenMoves
                 $upd->execute([$to, (string)$title, $target, (int)$l['id'], $uid]);
                 $moved++;
             }
-            if ($moved > 0) UserNames::reapply($db, $uid);
+            if ($moved > 0) {
+                ArtistEdits::sync($db, $uid);   // a listen moved off (or onto) an edited release takes the artist of its new place
+                UserNames::reapply($db, $uid);
+            }
             $db->exec('COMMIT');
         } catch (Throwable $e) {
             try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {}
@@ -155,7 +158,10 @@ final class ListenMoves
                 $back++;
             }
             $db->prepare('DELETE FROM listen_moves WHERE id=? AND user_id=?')->execute([$moveId, $uid]);
-            if ($back > 0) UserNames::reapply($db, $uid);
+            if ($back > 0) {
+                ArtistEdits::sync($db, $uid);
+                UserNames::reapply($db, $uid);
+            }
             ListenCleanup::sweep($db, $uid, array_values(array_unique($sweepTracks)), $sweepReleases, []);
             $relTitle->execute([$move['release_id']]);
             $dest = $relTitle->fetchColumn();

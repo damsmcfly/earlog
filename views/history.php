@@ -35,13 +35,16 @@
       <p><?= e(t('Try a different search, or start scrobbling from your music player.')) ?></p>
     </div>
   <?php else: ?>
+    <?php $edit = can_edit();   // deleting and moving listens: for the owner only, not even in a visitor's page source ?>
+    <?php if ($edit): ?>
     <form id="deleteForm" method="post" action="/history/delete" data-delete-form>
       <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="q" value="<?= e($search) ?>">
       <input type="hidden" name="page" value="<?= (int)$pageNum ?>">
+    <?php endif; ?>
       <div class="library-grid">
         <div class="library-row library-header">
-          <div class="library-check"><input type="checkbox" data-select-all aria-label="<?= e(t('Select all listens on this page')) ?>"></div>
+          <?php if ($edit): ?><div class="library-check"><input type="checkbox" data-select-all aria-label="<?= e(t('Select all listens on this page')) ?>"></div><?php endif; ?>
           <div class="library-art"></div>
           <div class="library-name"><?= e(t('TRACK')) ?></div>
           <div class="library-date"><?= e(t('WHEN')) ?></div>
@@ -52,7 +55,7 @@
           $hTid = !empty($row['track_id']) ? (int)$row['track_id'] : null;
           $artistNames = implode(', ', array_column($row['artists'], 'name')); ?>
           <div class="library-row">
-            <div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" data-artist-id="<?= (int)$hAid ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$row['track_name']])) ?>"></div>
+            <?php if ($edit): ?><div class="library-check"><input type="checkbox" name="listen_ids[]" value="<?= (int)$row['id'] ?>" data-artist-id="<?= (int)$hAid ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$row['track_name']])) ?>"></div><?php endif; ?>
             <?php $hHref = track_href($hAid, $row['artist_name'], $hRid, $row['release_name'] ?? '', $hTid, $row['track_name']); ?>
             <div class="library-art"><?= art_link($hHref, $row['artwork_url'] ?? null, '♫') ?></div>
 
@@ -67,11 +70,13 @@
           </div>
         <?php endforeach; ?>
       </div>
+    <?php if ($edit): ?>
       <div class="listen-fabs">
         <button class="button move-fab" type="button" data-move-listens-open hidden><?= e(t('Move selected…')) ?></button>
         <button class="button danger delete-fab" type="submit" data-delete-selected hidden><?= e(t('Delete selected')) ?></button>
       </div>
     </form>
+    <?php endif; ?>
     <?php require __DIR__ . '/partials/move-listens-modal.php'; ?>
 
     <div class="pagination">

@@ -275,17 +275,19 @@ shows. On any of them, the breadcrumb leads back to Nerd corner.</p>
 
 <h2 id="search">Search</h2>
 <p>The search box sits in the top bar (on a phone, in the menu). Results come in three sections, <strong>Artists</strong>,
-<strong>Releases</strong> and <strong>Tracks</strong>, most played first, each with a <span class="ui">Show all</span> link. The
+<strong>Releases</strong> and <strong>Tracks</strong>, most played first, each with a <span class="ui">Show all</span> link. An
+artist shows its plays as in My Library, "+ N credited" included; one heard only in combinations is listed with those. The
 heading leads to the <strong>matching listens</strong>: every listen of a matching artist, release or track, which you can select and
 delete.</p>
 <figure class="shot">
-  <a href="assets/img/search.webp"><img src="assets/img/search.webp" width="1039" height="2145" alt="Search results for “lord”: the matching artists, releases and tracks, most played first." loading="lazy" decoding="async"></a>
+  <a href="assets/img/search.webp"><img src="assets/img/search.webp" width="1038" height="2145" alt="Search results for “lord”: the matching artists, releases and tracks, most played first." loading="lazy" decoding="async"></a>
   <figcaption>Search results.</figcaption>
 </figure>
 <p>Search uses the names as you see them, after your renames, and only lists what you have listened to.</p>
 
 <h2 id="library">My Library</h2>
-<p>Artists, Releases, Tracks and Labels in four tabs, each ranked by plays. A label counts the plays of its releases, and shows its logo (or
+<p>Artists, Releases, Tracks and Labels in four tabs, each ranked by plays. An artist that is part of combinations ("A &amp; B") also shows
+"+ N credited", their listens, as its page counts them; its rank counts only its own plays. A label counts the plays of its releases, and shows its logo (or
 the cover of its most played release) and how many releases and artists of your library it has. Artists, releases and labels can be shown as a <span class="ui">List</span>
 or as <span class="ui">Covers</span>. Covers is the default; the choice is remembered for every list of the same kind. The <em>Last</em> column shows the date of
 the last play and links to that day.</p>
@@ -310,7 +312,7 @@ MBID (the small MusicBrainz icon links to it). The header shows:</p>
 </figure>
 <p>Below the header, an artist, release or label page shows <strong>one list at a time, in tabs</strong>, each with its number of
 rows: <span class="ui">Releases</span> (credited releases under them), <span class="ui">Tracks</span> and <span class="ui">Listens</span> on an
-artist page; <span class="ui">Tracks</span>, <span class="ui">Artists</span> (for a compilation) and <span class="ui">Listens</span> on a release
+artist page; <span class="ui">Tracks</span>, <span class="ui">Artists</span> (for a compilation, which opens on it) and <span class="ui">Listens</span> on a release
 page; <span class="ui">Artists</span>, <span class="ui">Releases</span>, <span class="ui">Tracks</span> and <span class="ui">Listens</span> on a label page.
 Each tab has its own address, which you can bookmark or share. <span class="ui">Listens</span> lists every listen, newest first; on an artist
 page it includes the credited ones, marked <span class="ui">Credited</span>. Signed in, you can tick listens there to delete them or move
@@ -321,10 +323,10 @@ each list of a label, the listens of an artist, release or label, and the listen
 view, and the address keeps the page, so a reload or the Back button shows it again. The <kbd>←</kbd> <kbd>→</kbd> keys turn the
 pages too. Ticked tracks or releases (to move them or edit their
 artists) are those of the page shown.</p>
-<p>On an artist page, the plays come in two parts that never overlap: the plays scrobbled under that artist, and "+ N credited plays", the
-listens of releases or tracks you credited to the artist that were scrobbled under another name. See
-<a href="editing.html#artists">Editing artists</a>. A combination such as "A &amp; B" also counts the releases MusicBrainz credits to it,
-whoever their listens were scrobbled under.</p>
+<p>On an artist page, the plays come in two parts that never overlap: the plays that count for that artist, and "+ N credited plays", the
+listens of a combination it is part of ("A &amp; B" counts for A and for B). See
+<a href="editing.html#artists">Editing artists</a>. A release MusicBrainz credits to a combination such as "A &amp; B" counts the
+listens of A and of B for it.</p>
 <p>Click the artist&rsquo;s picture or the release&rsquo;s cover to see it larger; click anywhere or press Escape to close it. When the artist has
 several pictures (see <a href="editing.html#artists">Editing artists</a>), the one shown comes first and the arrows, or the &larr; and
 &rarr; keys, go through the others. Signed in, on your own pages, <span class="ui">Use this picture</span> under the picture

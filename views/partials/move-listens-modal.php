@@ -5,6 +5,7 @@
  * scrobbles go where they always went. Opened by [data-move-listens-open]; the form's q, page and back fields are copied, so the
  * page comes back after the move. Included after that form.
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 ?>
 <dialog id="moveListensModal" class="merge-modal" data-search-url="/release-search">
   <form method="post" action="/history/move-listens" class="merge-form">

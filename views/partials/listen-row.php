@@ -12,7 +12,7 @@ $lTrackHref = track_href($lAid, $row['artist_name'], $lRid, $row['release_name']
   <div class="library-name">
     <strong><?= link_or_text($lTrackHref, (string)$row['track_name']) ?></strong>
     <span><?php $lArtists = $row['artists'] ?? [['id' => (int)$lAid, 'name' => (string)$row['artist_name']]]; $lLast = count($lArtists) - 1;
-      foreach ($lArtists as $k => $ra): ?><?= $k > 0 ? ($k === $lLast ? ' &amp; ' : ', ') : '' ?><?= link_or_text(artist_href($ra['id'] > 0 ? (int)$ra['id'] : null, $ra['name']), (string)$ra['name']) ?><?= artist_badges($ra['id'] > 0 ? (int)$ra['id'] : null) ?><?php endforeach; ?><?php if ($row['release_name']): ?> · <?= link_or_text(release_href($lAid, $row['artist_name'], $lRid, $row['release_name']), $row['release_name']) ?><?php endif; ?><?php if (!empty($row['credited'])): ?> <span class="listen-credited" title="<?= e(t('Listens of tracks or releases you credited to this artist, scrobbled under another artist')) ?>"><?= e(t('Credited')) ?></span><?php endif; ?></span>
+      foreach ($lArtists as $k => $ra): ?><?= $k > 0 ? ($k === $lLast ? ' &amp; ' : ', ') : '' ?><?= link_or_text(artist_href($ra['id'] > 0 ? (int)$ra['id'] : null, $ra['name']), (string)$ra['name']) ?><?= artist_badges($ra['id'] > 0 ? (int)$ra['id'] : null) ?><?php endforeach; ?><?php if ($row['release_name']): ?> · <?= link_or_text(release_href($lAid, $row['artist_name'], $lRid, $row['release_name']), $row['release_name']) ?><?php endif; ?><?php if (!empty($row['credited'])): ?> <span class="listen-credited" title="<?= e(t('Listens of combinations this artist is part of ("A & B")')) ?>"><?= e(t('Credited')) ?></span><?php endif; ?></span>
   </div>
   <div class="library-date"><?= e(ldate($timeFormat, (int)$row['listened_at'])) ?></div>
 </div>

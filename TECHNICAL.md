@@ -35,7 +35,8 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
 - **Public by default, read-only for visitors.** Anyone with the link can browse the overview, listening history and search,
   the library, the timeline and whole-history pages and the artist, release and track pages, signed in or not. Visitors get no
   editing controls: no Edit / Actions buttons, no maintenance panels (same-name artists, MusicBrainz matches, credits lookup),
-  no checkboxes, no delete. The sidebar says *Profile of &lt;name&gt;*, wording follows ("DAMIEN'S MUSIC", "Search damien's listens…" on damien's profile),
+  no checkboxes, no delete. None of it is in a visitor's page at all, not even hidden: the editing windows (`views/partials/*-modal.php`
+  return at once without `can_edit()`), the selection columns and the forms of the owner. The sidebar says *Profile of &lt;name&gt;*, wording follows ("DAMIEN'S MUSIC", "Search damien's listens…" on damien's profile),
   and a visitor's own name and email are the only ones ever shown. The live **Now Playing** and **Recently played** feeds work for
   visitors too (`/u/<username>/now-playing`, `/u/<username>/recent`).
 - **Private profile:** Settings › Account › **Public profile** (on by default). Off: only the owner sees the profile; anyone else
@@ -81,14 +82,18 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
   there is one): the history is the timeline's day pages, see below. The menu entry stays highlighted on every all-time, year,
   month and day page.
 - **Search** (`/history?q=…`) shows the results in three sections: **Artists**, **Releases**, then **Tracks** whose name (as you
-  renamed it) contains the term, most played first, with plays and last play. Only items you have listened to are listed; an artist
-  without listens of its own is listed when a combined artist that credits it has some (its credited plays). Each section shows its
+  renamed it) contains the term, most played first, with plays (a number, no bar) and last play. Only items you have listened to
+  are listed. An artist shows "+ N credited" as in My Library (`CreditedArtists::playsCached()`, the same count) and is ranked on its
+  own plays; one without listens of its own is listed with its credited plays alone, and one you merged into another is not listed.
+  Each section shows its
   first 12 (tracks: 20) with a **Show all N** link after its title (`&type=artists|releases|tracks`, 100 per page). Artists and releases each have a
   **List** / **Covers** menu. The heading links to the **matching listens** (`&type=listens`, 30 per page): every listen matching an
   artist, track or release, which can be selected and deleted. `/history` without a search goes to `/today.html`.
 - **My Library**: Artists, Releases, Tracks and Labels as tabs, most played first. A label counts the plays of the
   releases whose MusicBrainz release lists it, and shows its logo (else the cover of its most played release) and how many releases
-  and artists it has (`/labels`, `App\Services\Labels::library()`). Above each tab, a **Period** menu (the periods of the
+  and artists it has (`/labels`, `App\Services\Labels::library()`). An artist also shows "+ N credited" under its plays: the
+  listens of the period that count for a combination it is part of ("A & B"), as on its page (`App\Services\CreditedArtists::period()`,
+  kept with the saved pages); it is still ranked by its own plays. Above each tab, a **Period** menu (the periods of the
   Overview's Top artists, custom dates included: `?period=`, `&from=`, `&to=`) counts only the plays inside it, and a **Sort** menu
   orders the list by most or fewest listens, A–Z, Z–A (the name you set, else the stored one; accented letters sort with their plain letter, full-width letters as
   ordinary ones: `Database::sortKey()`, `sort_key()` in SQL), or by last listen, most recent or
@@ -126,7 +131,7 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
   number of rows and an address of its own, the page's address with its name and the tab's word (`/artist/12-name/listens`,
   `/release/12-artist/34-title/listens`, `/label/5-name/releases`; the first tab is the page's own address, and `?tab=` of a label
   still opens its tab). Artist: **Releases** (credited releases under them), **Tracks** (tracks without a release first),
-  **Listens**. Release: **Tracks**, **Artists** (a compilation's), **Listens**. Label: **Artists**, **Releases**, **Tracks**,
+  **Listens**. Release: **Tracks**, **Artists** (a compilation's, and its first tab), **Listens**. Label: **Artists**, **Releases**, **Tracks**,
   **Listens**. A tab without rows is left out. The panels that ask the owner something (same name, credited artists, MusicBrainz
   matches) stay above the tabs. **Listens** lists the item's listens, newest first, as history rows (`Timeline::listensOf()`); an
   artist's are its own and its credited ones (as the plays in its header count them); a row is marked **Credited** unless the artists it shows are that artist alone (so a release whose artists were set to "A & B" has its listens marked on A's page, though they count in A's own plays). Only the open tab's
@@ -184,11 +189,11 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
   discoveries count a listen under the artists it is credited to (the track's or release's artists if you edited them, a combined
   artist "A & B" as its credited artists), so re-credited artists and combinations are never "discovered" themselves
   (`App\Services\CreditedArtists`). Releases and tracks are counted on their ids as before.
-- **Artist page plays** come in two parts that never overlap: the plays scrobbled under the artist (as My Library counts and ranks
-  them) and, when there are any, "+ N credited plays": listens of tracks or releases you credited to the artist by hand that were
-  scrobbled under another artist (e.g. "14,438 plays + 2,108 credited plays"). A combination ("A & B") credited on a release shows
-  "1,622 credited plays" and that release's tracks. Renaming, merging and moving act on the scrobbled listens only, so the select
-  boxes, "Select all" and "Move selected…" only appear where something scrobbled under the artist can be moved.
+- **Artist page plays** come in two parts that never overlap: the plays that count for the artist (scrobbled under it, or moved to it
+  by Edit artists; as My Library counts and ranks them) and, when there are any, "+ N credited plays": listens that count for a
+  combination including it ("A & B" counts for A and for B) or for another artist of a list it is in (e.g. "14,438 plays + 2,108
+  credited plays"). Renaming, merging and moving act on the listens that count for the artist only, so the select boxes, "Select all"
+  and "Move selected…" only appear where something of the artist itself can be moved.
 - **What comes next**: the **What comes next** link, on its own line in an artist or release page's header, opens a window with the artists (or releases) played right after it, up to 10, loaded only then (`GET /artist/{id}/next`, `/release/{id}/next`). One is listed when it came next twice or more (once is chance), and the link only shows when at least one did. A release counts only when 2 different songs of it or more were played before moving on: one song alone is shuffle or a playlist. Each time the artist's listens stop and another artist's listen follows within 30 minutes, that artist counts once; later than that, the session ended there. A bar per artist or release, and its share of those times (`App\Services\NextUp`).
 - **Listening over time**: artist, release, track and label pages show a small chart in their header (right column; on a phone, full width under the heading, shorter): the listens of each year, from the year of the account's first listen to this one, hoverable with the common tooltip (and tapped on a touch screen, `data-tip-touch`). An artist's bars stack its own plays and, in a paler shade, its credited plays (counted as its page counts them); a label counts the listens of its releases. It is left out when every listen of the item falls on one day. A click opens a window, loaded only then (`GET /{artist|release|track|label}/{id}/over-time` with the `X-Earlog-Part: 1` header; without it the same content is a page of its own): the running total at the end of each month since the account's first listen (one axis), and one square per day from the item's first listen to today, shaded against the item's own busiest days, no milestones, scrolled to the week of its last listen. On a phone there is no window. Per-day counts are cached until the data changes (`App\Services\OverTime`).
 - **Release pages and combinations:** a combined artist ("A & B") in the release header or the track list shows each member with a
@@ -239,10 +244,11 @@ Below the charts, the listens of the period, newest first, 100 a page (`?listens
 its listens on one page, `←` / `→` do the same.
 
 ### Credited artists, search, Now Playing
-- **Several artists as one credited artist, without an import:** in **Edit artists** (release or track), with two or more artists in the list,
-  tick **Save these artists as one credited artist**: it creates (or reuses) an artist named "A & B" whose credited artists are those
-  artists, and credits the release (or tracks) to it. The artists themselves, their pages and their other releases are not touched; the
-  release shows under **Credited releases** on each of their pages, with all of its plays.
+- **Several artists as one credited artist, without an import:** in **Edit artists** (release or track), a list of two or more artists
+  is saved as one artist named "A & B" (another name can be typed), created or reused, whose credited artists are those artists; the
+  release (or tracks) and their listens go to it. When artists are *added* to several tracks, each track's list is combined under its
+  own name. The artists themselves, their pages and their other releases are not touched; the release shows under **Credited
+  releases** on each of their pages, with all of its plays.
 - **Credited artists card:** a red **Delete** button after Set/Change removes the MBID of a credited artist (after a confirmation); it is not
   looked up again until you set one. A credited artist without an MBID has a **Not on MusicBrainz** button (also a box when adding a new
   artist in the Credited artists modal), for an artist that MusicBrainz doesn't list: it is never looked up, so a namesake's MBID is not
@@ -322,7 +328,8 @@ your library yet and the scrobble carries no release MBID, the cover is found by
 - **Combined credits** such as "AK420 & Alcynoos" (several artists in one field) are split, and every artist is matched
   to its own MusicBrainz artist.
   Each credited artist also gets an artist page of its own (an existing artist is reused, never duplicated), which lists the
-  releases of the combination under **Credited releases**; the releases stay on the combined artist.
+  releases of the combination under **Credited releases**; the releases stay on the combined artist. A release already listed
+  under the artist's own **Releases** is not repeated there: its row counts the combination's listens of it too.
 - Pasting a MusicBrainz link into **Edit MBID** works as well as pasting the bare MBID.
 - An artist MBID that another artist already has is refused (they are the same artist: merge them), unless that other artist
   is a left-over row nothing uses (no listens, tracks, releases, credits, edits or merges, for any account), or an artist you merged
@@ -338,12 +345,19 @@ your library yet and the scrobble carries no release MBID, the cover is found by
   and the release is created under this artist when the credit is its name, else under the credited artist. A release with the
   same title and artist that has no MBID yet gets this one rather than a twin. The cover and details are fetched in the background.
 - **Edit artists** (release page). Add, remove or replace the artists a release is credited to in your library, in one modal.
-  The list is per account (`user_release_artists`; the shared release keeps its original artist) and only labels the release and
-  adds it to those artists' discographies (with 0 plays if they have no track on it). It never changes the artist of a track.
-  A release needs at least one artist; **Reset** goes back to the original one.
+  The list is per account (`user_release_artists`; the shared release keeps its original artist). It labels the release, puts it in
+  that artist's discography, and moves its listens: they count for that artist (plays, charts, history, discoveries, exports), except
+  those of tracks whose own artists you edited, and later scrobbles of the release follow (`App\Services\ArtistEdits`). The release and
+  its tracks keep their rows, so their cover, merges and pages stay; only the listens' artist (`listens.artist_id`, `artist_name`)
+  changes. A release needs at least one
+  artist; **Reset** goes back to the original one, and its listens to the artists they were scrobbled under. Without an edit, a
+  release MusicBrainz credits to a combination ("A & B", `releases.artist_id`) counts for it the listens of its tracks by A or by B,
+  as if you had edited it; a track by another artist keeps its listens (a compilation credited to its first artist, for example).
+  Your own edit, and Various Artists, come first. When the credited artists of a combination change (defined by hand, hidden, or
+  found by the credits job), the listens of its releases follow (`ArtistEdits::creditsChanged()`).
 - **With Various Artists:** a Various Artists release takes its artists from its tracks, so Edit artists is not offered; the hand-made
-  list is kept and applies again when you unmark it. **With combined credits:** you can credit a combined artist ("A & B") to a
-  release, and it then also shows under **Credited releases** on the pages of A and B.
+  list is kept (its listens count for their tracks' artists meanwhile) and applies again when you unmark it. **With combined credits:**
+  you can credit a combined artist ("A & B") to a release, and it then also shows under **Credited releases** on the pages of A and B.
 
 ### Same-name artists, credits by hand, deleting MBIDs
 - **Artists that share a name** have their own rows, pages, MBIDs, releases and tracks. A scrobble that carries an artist MBID goes to the
@@ -351,7 +365,8 @@ your library yet and the scrobble carries no release MBID, the cover is found by
   named...**, default: the oldest). To separate artists, tick releases or tracks on an artist page and **Move selected...** them to another
   artist of your library or to a **new artist** (same name, MBID optional). Your listening history follows (per account, nothing shared is
   rewritten) and later scrobbles of the moved items go there too. A release that other releases were merged into, or a Various Artists
-  release, cannot be moved as a whole (move its tracks). The database structure is brought up to date automatically at start-up (ids and links are kept).
+  release, cannot be moved as a whole (move its tracks). A moved release or track loses the artists you gave it with Edit artists: the
+  move sets its artist. The database structure is brought up to date automatically at start-up (ids and links are kept).
 - **Spelling case:** a scrobble or an imported listen whose artist, release or track name is already in your library in another case
   ("smuv" for "SMUV") goes to that row and takes its spelling, so one artist is not split by how a scrobbler capitalised it. A row whose
   name matches exactly always comes first; renames and merges match names exactly.
@@ -360,8 +375,8 @@ your library yet and the scrobble carries no release MBID, the cover is found by
   it reuses the artist that has it). For credited artists, list the individual artists behind a name such as "Pedro Lima E Os Leonenses",
   even when it has no recognised separator; "Split" fills the list from a word or sign. Automatic parsing never overwrites it; **Look up**
   finds the MusicBrainz artists.
-- **A release credited to several artists** counts all of its plays on each of those artists' pages (their listens of other releases
-  still count only what was scrobbled under them).
+- **A release credited to a combination** ("A & B") counts all of its plays on the combination's page, and as credited plays on the
+  pages of A and of B (their listens of other releases count only what counts for them).
 - **Releases that share a title** (two different "Nervosas" by "Nervosas") have their own rows, pages, MBIDs and tracks, like artists. On a
   release page tick tracks and **Move selected tracks to another release...** to another release of your library or to a **new release**
   (same title, MBID optional). A scrobble that carries a release MBID goes to the release (of that title and artist) that has it; a title-only
@@ -384,9 +399,10 @@ your library yet and the scrobble carries no release MBID, the cover is found by
 Edit the artists of a track in your library, from the **track page** (**Edit artists**) or from a **release page** (tick one or more
 tracks, then **Edit artists of N tracks**). With several tracks you choose between *setting exactly* these artists and *adding* them to
 what each track already has; **Reset** goes back to the artist the track was scrobbled with. At least one artist is always kept.
-- The list is per account (`user_track_artists`). It labels the track (track and release pages, rankings, top lists) and puts it on each
-  listed artist's page; the track leaves the page of an artist you removed. It never touches the release or its artists, nor the
-  scrobbled artist on your listens, so plays, history and top artists keep the artist the player sent.
+- The list is per account (`user_track_artists`). It labels the track (track and release pages, rankings, top lists), puts it on the
+  listed artist's page (the track leaves the page of an artist you removed) and moves its listens: they count for that artist, whatever
+  its release's list says, and later scrobbles of the track follow. Two or more artists are saved as one credited artist ("A & B"). It
+  never touches the release, its artists or the track's own row; **Reset** gives the listens back to the artist they were scrobbled under.
 - The release's own artist list and the track's list are independent: editing one never changes the other. A Various Artists release
   lists the artists of its tracks, edited lists included. A combined credit ("A & B") can be added as one artist.
 
@@ -425,7 +441,10 @@ which item is kept and which is merged into it.
 - The page of a merged item leads to the kept one (a temporary redirect, since a merge can be undone), and so does a release or
   track address that still names a merged artist or release, so old links and bookmarks keep working. Arriving that way, the kept
   page says which item was merged into it, with a link to undo that merge.
-- The merge box also offers artists you credited by hand (Edit artists) that have no listens of their own.
+- The merge box also offers artists with no listens of their own that you credited by hand (Edit artists), or that are part of a
+  combination you listened to (matched by MBID, or else by name, as on the artist page): a duplicate met only as a member can be merged.
+- A merged release loses the artists you set on it by hand (Edit artists); the kept release keeps its own. When they differ, the
+  merge window and its confirmation say so, naming both (`Merger::releaseEdits()`).
 - **Labels** merge the same way, from a label page (`App\Services\Labels::merge()`, rule kind `label`). No listen moves: the
   releases of the merged label are listed under the kept one in your library (My Library, label pages, release pages), and a release
   that has both labels shows the kept one once. Releases that come in later with the merged label go to the kept one too. Labels

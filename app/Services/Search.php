@@ -7,8 +7,9 @@ use PDO;
 
 /**
  * The top-bar search, split by kind: the artists, releases and tracks whose name (as the user renamed it) contains the term, each
- * with its plays and last play, most played first. Only items with listens of this user are listed; an artist without listens of
- * its own is listed when it is credited on a combined artist that has some (its credited plays).
+ * with its plays and last play, most played first. Only items with listens of this user are listed. An artist also shows its
+ * credited plays as My Library does ("+ N credited": listens of combinations it is part of, CreditedArtists), and is listed with
+ * those alone when it has none of its own; an artist this user merged into another is not (its page leads to the other one).
  */
 final class Search
 {
@@ -50,22 +51,35 @@ final class Search
         foreach ($q->fetchAll() as $r) {
             $found[(int)$r['id']] = ['id' => (int)$r['id'], 'plays' => (int)$r['plays'], 'credited' => 0, 'last_played' => (int)$r['last_played']];
         }
-        // Credited artists without listens of their own ("Agallah" of "D&D Cypher All Stars ft. Agallah, ..."): their credited plays.
-        $q = $db->prepare('SELECT x.id FROM (' . self::matching('artists', 'artist', 'name', $uid) . ') x LIMIT 300');
+        // Credited plays, counted as in My Library; an artist with credited plays only ("Agallah" of "D&D Cypher All Stars ft. Agallah,
+        // ...") is listed too, with the last listen of the combinations it is part of.
+        $credited = CreditedArtists::playsCached($db, $uid, 0, 4102444800);
+        $q = $db->prepare("SELECT source_id FROM merge_rules WHERE user_id = ? AND kind = 'artist'");
+        $q->execute([$uid]);
+        $merged = array_fill_keys(array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN)), true);
+        $q = $db->prepare(self::matching('artists', 'artist', 'name', $uid));
         $q->execute([$like]);
         foreach (array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN)) as $id) {
-            if (isset($found[$id])) continue;
-            $combined = array_map(static fn(array $c): int => (int)$c['id'], ArtistCredits::combinedFor($db, $id));
-            if ($combined === []) continue;
-            $in = implode(',', $combined);
-            $c = $db->prepare("SELECT COUNT(*) AS plays, MAX(listened_at) AS last_played FROM listens WHERE user_id = ? AND artist_id IN ($in)");
-            $c->execute([$uid]);
-            $r = $c->fetch();
-            if ((int)$r['plays'] > 0) {
-                $found[$id] = ['id' => $id, 'plays' => 0, 'credited' => (int)$r['plays'], 'last_played' => (int)$r['last_played']];
+            if (isset($merged[$id])) {
+                unset($found[$id]);
+                continue;
+            }
+            $extra = max(0, (int)($credited[$id] ?? 0) - (int)($found[$id]['plays'] ?? 0));
+            if (isset($found[$id])) {
+                $found[$id]['credited'] = $extra;
+            } elseif ($extra > 0) {
+                $combined = array_map(static fn(array $c): int => (int)$c['id'], ArtistCredits::combinedFor($db, $id));
+                $last = 0;
+                if ($combined !== []) {
+                    $c = $db->prepare('SELECT MAX(listened_at) FROM listens WHERE user_id = ? AND artist_id IN (' . implode(',', $combined) . ')');
+                    $c->execute([$uid]);
+                    $last = (int)$c->fetchColumn();
+                }
+                $found[$id] = ['id' => $id, 'plays' => 0, 'credited' => $extra, 'last_played' => $last];
             }
         }
-        usort($found, static fn(array $a, array $b): int => (($b['plays'] + $b['credited']) <=> ($a['plays'] + $a['credited'])) ?: ($a['id'] <=> $b['id']));
+        // Ranked as in My Library, on its own plays; then the credited plays.
+        usort($found, static fn(array $a, array $b): int => ($b['plays'] <=> $a['plays']) ?: ($b['credited'] <=> $a['credited']) ?: ($a['id'] <=> $b['id']));
         $total = count($found);
         $rows = [];
         $n = $db->prepare('SELECT name, mbid FROM artists WHERE id = ?');

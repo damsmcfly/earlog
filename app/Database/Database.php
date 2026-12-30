@@ -502,5 +502,39 @@ SQL);
         // The Commons pictures job (see artist_commons_run_batch): one row per artist looked at, for the MBID it was looked up with
         // (a new MBID is looked up again), with the Commons file found, or none.
         $db->exec('CREATE TABLE IF NOT EXISTS artist_commons (artist_id INTEGER PRIMARY KEY, mbid TEXT NOT NULL, checked_at INTEGER, attempts INTEGER NOT NULL DEFAULT 0, error TEXT, file TEXT)');
+        // Edit artists moves the listens (App\Services\ArtistEdits). The edits saved before that are converted once: lists of two
+        // or more artists become one credited artist ("A & B"), and the listens of every edited release and track follow.
+        if ($db->query("SELECT 1 FROM app_settings WHERE name = 'artist_edits_listens'")->fetchColumn() === false) {
+            $db->exec('BEGIN IMMEDIATE');
+            try {
+                $done = [];
+                foreach ($db->query('SELECT user_id FROM user_release_artists UNION SELECT user_id FROM user_track_artists')->fetchAll(PDO::FETCH_COLUMN) as $uid) {
+                    $done[(int)$uid] = \App\Services\ArtistEdits::convert($db, (int)$uid);
+                }
+                $db->prepare("INSERT INTO app_settings (name, value) VALUES ('artist_edits_listens', ?)")->execute([json_encode(['at' => time(), 'users' => $done])]);
+                $db->exec('COMMIT');
+                \App\Services\ResultCache::bump();   // the saved pages counted those listens for their former artists
+            } catch (\Throwable $e) {
+                $db->exec('ROLLBACK');   // nothing is half done: tried again on the next request
+                error_log('Earlog: converting the artist edits failed: ' . $e->getMessage());
+            }
+        }
+        // A release MusicBrainz credits to a combination ("A & B") counts the listens of its members for it (ArtistEdits, rule 3):
+        // once for the listens already there; later ones follow on their own.
+        if ($db->query("SELECT 1 FROM app_settings WHERE name = 'artist_edits_release_credits'")->fetchColumn() === false) {
+            $db->exec('BEGIN IMMEDIATE');
+            try {
+                $done = [];
+                foreach ($db->query('SELECT DISTINCT user_id FROM listens')->fetchAll(PDO::FETCH_COLUMN) as $uid) {
+                    $done[(int)$uid] = \App\Services\ArtistEdits::sync($db, (int)$uid);
+                }
+                $db->prepare("INSERT INTO app_settings (name, value) VALUES ('artist_edits_release_credits', ?)")->execute([json_encode(['at' => time(), 'listens' => $done])]);
+                $db->exec('COMMIT');
+                \App\Services\ResultCache::bump();
+            } catch (\Throwable $e) {
+                $db->exec('ROLLBACK');   // nothing is half done: tried again on the next request
+                error_log('Earlog: applying the release credits failed: ' . $e->getMessage());
+            }
+        }
     }
 }

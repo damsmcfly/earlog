@@ -12,6 +12,7 @@
  * For a label ($artworkKind = 'label'): $lid, $name, $logoUrl (the logo, or null) and $logoSource (where it came from). A logo keeps
  * its transparency: it is resized in the browser to a PNG of at most 600 px, and stored as a PNG.
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 $isLogo = ($artworkKind ?? 'release') === 'label';
 $hasCustom = $isLogo ? !empty($logoUrl) : !empty($customArtwork);
 $hasMbid = preg_match('/^[a-f0-9-]{36}$/', (string)$mbid) === 1;

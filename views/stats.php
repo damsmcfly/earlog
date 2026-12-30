@@ -103,7 +103,7 @@ $covers = $gridKind !== null && list_view($gridKind) === 'covers';
           <?php endif; ?>
           </div>
           <?php if (!$isTracks): ?><div class="library-mb"><?= $isArtists ? artist_mb_anchor($row['artist_mbid']) : release_mb_anchor($row['release_mbid']) ?></div><?php endif; ?>
-          <div class="library-plays plays-plain"><?= num((int)$row['plays']) ?><span class="plays-word"> <?= e(\App\I18n::plural((int)$row['plays'], 'play', 'plays')) ?></span></div>
+          <div class="library-plays plays-plain"><?= num((int)$row['plays']) ?><span class="plays-word"> <?= e(\App\I18n::plural((int)$row['plays'], 'play', 'plays')) ?></span><?php if (!empty($row['credited_plays'])): ?><span class="plays-credited" title="<?= e(t('Listens of combinations this artist is part of ("A & B"). The rank counts only its own plays.')) ?>"><?= e(tn((int)$row['credited_plays'], '+ {n} credited|one credited play', '+ {n} credited|several credited plays')) ?></span><?php endif; ?></div>
           <div class="library-date library-last"><?= played_date_link((int)$row['last_played']) ?></div>
         </div>
       <?php endforeach; ?>

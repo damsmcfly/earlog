@@ -4,6 +4,7 @@
  * checkboxes of the page) to another artist of the library, or to a NEW artist with the same name (its own page and MBID).
  * This is how artists that share a name are separated. Expects $aid and $originalName.
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 ?>
 <dialog id="moveModal" class="merge-modal" data-search-url="/artist-search" data-artist="<?= (int)$aid ?>">
   <form method="post" action="/artist/<?= (int)$aid ?>/move" class="merge-form">

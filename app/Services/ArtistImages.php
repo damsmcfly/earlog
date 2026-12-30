@@ -36,10 +36,13 @@ final class ArtistImages
 
     /* ------------------------------------------------------------------ settings (section artist_images) */
 
+    /** @var array<int,array{enabled:bool,pause:int,daily_limit:int}> settings() per connection */
+    private static array $settingsCache = [];
+
     /** @return array{enabled:bool,pause:int,daily_limit:int} */
     public static function settings(PDO $db): array
     {
-        static $cache = [];
+        $cache = &self::$settingsCache;
         $id = spl_object_id($db);
         if (!isset($cache[$id])) {
             $rows = [];
@@ -69,6 +72,7 @@ final class ArtistImages
         foreach ($values as $k => $v) {
             $q->execute([$k, $v]);
         }
+        unset(self::$settingsCache[spl_object_id($db)]);   // read again, not the values from before the save
     }
 
     /* ------------------------------------------------------------------ cache (read only: no network) */
@@ -389,10 +393,7 @@ final class ArtistImages
     /** URL of the Deezer picture of a name when the feature is on and the picture exists, else null. */
     private static function deezerUrl(PDO $db, string $name): ?string
     {
-        static $off = [];
-        $id = spl_object_id($db);
-        $off[$id] ??= !self::settings($db)['enabled'];
-        if ($off[$id] || trim($name) === '') {
+        if (!self::settings($db)['enabled'] || trim($name) === '') {
             return null;   // Deezer pictures only show while the feature is on
         }
         $key = self::key($name);

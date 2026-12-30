@@ -21,10 +21,6 @@ return [
     // the Move buttons of an artist page (move-to-artist-modal.php)
     '{n} release', '{n} releases', '{n} track', '{n} tracks', 'Move selected to this one', 'Move {items} to this one', 'Move selected…', 'Move {items}…',
     'Move selected tracks to another release…', 'Move {items} to another release…',
-    'Artist name',
-    'Credited artist name',
-    'MBID or MusicBrainz link (optional)',
-    'MusicBrainz artist MBID or link',
     'Remove',
     'Type the word or sign to split on.',
     '“{word}” does not split this name into two or more artists.',
@@ -98,7 +94,8 @@ They will be merged into it, all at once or not at all. Each can be undone later
 {lines}
 
 They will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.',
-    'The kept release will be marked as Various Artists.',
+    'The kept release will be marked as Various Artists.', '{n} credited play', '{n} credited plays',
+    'The artists you set on "{title}" ({artists}) are dropped: the kept release keeps its own ({kept}). Set them again on it afterwards if needed.',
     'Switch {n} release',
     'Switch {n} releases',
     'Switch',

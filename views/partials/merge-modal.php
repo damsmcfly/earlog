@@ -8,9 +8,11 @@
  *   $mergeLabel  display name of this item (artist name, release title, track name)
  *   $mergeVarious optional, releases only: whether the "Various Artists" box starts ticked (the release is one already)
  *   $mergeSub    optional second line (artist of a release, artist · release of a track)
+ *   $mergeEdit   optional, releases only: Merger::releaseEdits() of this release, for the warning when a merge would drop artists set by hand
  * Artists, releases and tracks can be ticked several at a time (other_ids[]) and are merged into this one in a single
  * all-or-nothing operation; labels are merged one at a time (other_id).
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 $mergeText = [   // [title, how to find, search placeholder, search label, what merging does]
     'artist' => ['Merge artist', 'Tick the artists to merge into this one. Close matches are listed first; search to find others.', 'Search artists…', 'Search artists',
         "In your library, the merged artist's releases, tracks and listens are moved to the kept artist, and the merged artist no longer appears. Future scrobbles of it go to the kept artist automatically. Other accounts are not affected. You can undo it later in Settings › Merges. Several artists are merged all at once: if one of them cannot be merged, none is."],
@@ -23,7 +25,7 @@ $mergeText = [   // [title, how to find, search placeholder, search label, what 
 ][$mergeKind];
 $mergeMulti = $mergeKind !== 'label';
 ?>
-<dialog id="mergeModal" class="merge-modal" data-search-url="/merge/search" data-kind="<?= e($mergeKind) ?>" data-id="<?= (int)$mergeId ?>" data-label="<?= e($mergeLabel) ?>" data-sub="<?= e($mergeSub ?? '') ?>" data-multi="<?= $mergeMulti ? '1' : '0' ?>">
+<dialog id="mergeModal" class="merge-modal" data-search-url="/merge/search" data-kind="<?= e($mergeKind) ?>" data-id="<?= (int)$mergeId ?>" data-label="<?= e($mergeLabel) ?>" data-sub="<?= e($mergeSub ?? '') ?>" data-edit="<?= e($mergeEdit['edit'] ?? '') ?>" data-artists="<?= e($mergeEdit['artists'] ?? '') ?>" data-multi="<?= $mergeMulti ? '1' : '0' ?>">
   <form method="post" action="<?= e($mergePath) ?>" class="merge-form">
     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
     <div data-merge-ids hidden></div>
@@ -64,7 +66,7 @@ $mergeMulti = $mergeKind !== 'label';
   var submit = dlg.querySelector('button[type=submit]');
   var noun = dlg.getAttribute('data-kind');
   var multi = dlg.getAttribute('data-multi') === '1';
-  var current = { label: dlg.getAttribute('data-label'), sub: dlg.getAttribute('data-sub') };
+  var current = { label: dlg.getAttribute('data-label'), sub: dlg.getAttribute('data-sub'), edit: dlg.getAttribute('data-edit') || '', artists: dlg.getAttribute('data-artists') || '' };
   var selected = [];   // the chosen items, in the order they were chosen (at most one unless several can be ticked)
   var shown = [];      // the items of the last search
   var timer = null, ctrl = null, seq = 0;
@@ -75,6 +77,18 @@ $mergeMulti = $mergeKind !== 'label';
 
   function full(item) { return item.sub ? item.label + ' \u2014 ' + item.sub : item.label; }
   function isSelected(id) { return selected.some(function (s) { return s.id === id; }); }
+  // Releases only: a merged release loses the artists set on it by hand (Edit artists); the kept one keeps its own. One line per
+  // release whose list differs from the kept release's artists.
+  function editWarnings() {
+    if (noun !== 'release' || !selected.length) return [];
+    var rev = selected.length === 1 && reverse && reverse.checked;
+    var keep = rev ? selected[0] : current;
+    var gone = rev ? [current] : selected;
+    return gone.filter(function (it) { return it.edit && it.edit !== (keep.artists || ''); }).map(function (it) {
+      return earlogT('The artists you set on \u0022{title}\u0022 ({artists}) are dropped: the kept release keeps its own ({kept}). Set them again on it afterwards if needed.',
+        { title: it.label, artists: it.edit, kept: keep.artists || '' });
+    });
+  }
 
   function renderSummary() {
     summary.textContent = '';
@@ -104,6 +118,12 @@ $mergeMulti = $mergeKind !== 'label';
       v.textContent = earlogT('The kept release is marked as Various Artists; its tracks keep their own artists.');
       summary.appendChild(v);
     }
+    editWarnings().forEach(function (text) {
+      var w = document.createElement('p');
+      w.className = 'merge-edit-warning';
+      w.textContent = '\u26A0 ' + text;
+      summary.appendChild(w);
+    });
   }
 
   // Everything that depends on the selection: hidden fields, button, counter, ticks, summary.
@@ -195,7 +215,9 @@ $mergeMulti = $mergeKind !== 'label';
       name.textContent = item.label;
       li.title = item.label + (item.sub ? ' — ' + item.sub : '');
       var meta = document.createElement('span');
-      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + earlogTn(Number(item.plays), '{n} play', '{n} plays');
+      var credited = Number(item.credited || 0);   // an artist with no listens of its own: the plays of the combinations it is part of
+      meta.textContent = (item.sub ? item.sub + ' \u00B7 ' : '') + (Number(item.plays) === 0 && credited > 0
+        ? earlogTn(credited, '{n} credited play', '{n} credited plays') : earlogTn(Number(item.plays), '{n} play', '{n} plays'));
       text.appendChild(name);
       text.appendChild(meta);
       li.appendChild(art);
@@ -269,6 +291,7 @@ $mergeMulti = $mergeKind !== 'label';
         track: earlogT('Merge {n} tracks into \u0022{keep}\u0022?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges.', many) }[noun];
     }
     if (various && various.checked) msg += '\n\n' + earlogT('The kept release will be marked as Various Artists.');
+    editWarnings().forEach(function (text) { msg += '\n\n' + text; });
     if (!window.confirm(msg)) e.preventDefault();
   });
 })();

@@ -12,6 +12,7 @@
  *   $amSplit + $amSplitName (a helper that fills the list by splitting a name on a word or sign), $amNew (allow new artists, default true),
  *   $amNoMb (a "Not on MusicBrainz" box for new artists: sent as the MBID "none", never looked up).
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 $amHidden = $amHidden ?? [];
 $amMulti = !empty($amMulti);
 $amEdited = !empty($amEdited);
@@ -50,10 +51,10 @@ $amNoMb = !empty($amNoMb);
     <p class="muted small-text ra-empty" hidden></p>
     <?php if ($amCombine): ?>
     <div class="am-combine" hidden>
-      <label class="am-combine-toggle"><input type="checkbox" name="combine" value="1"> <span><?= e(t('Save these artists as one credited artist')) ?></span></label>
-      <div class="am-combine-name" hidden>
-        <input type="text" name="combine_name" class="mbid-input" maxlength="255" placeholder="<?= e(t('Name of the credited artist')) ?>" aria-label="<?= e(t('Name of the credited artist')) ?>">
-        <p class="muted small-text"><?= e(t('Creates an artist with this name whose credited artists are the ones listed (an artist of that name is reused). The listed artists, their pages and their other releases are not touched; the release also shows under “Credited releases” on each of their pages.')) ?></p>
+      <label class="am-combine-toggle" for="<?= e($amId) ?>-combine-name"><?= e(t('These artists are saved as one credited artist, named:')) ?></label>
+      <div class="am-combine-name">
+        <input type="text" name="combine_name" id="<?= e($amId) ?>-combine-name" class="mbid-input" maxlength="255" placeholder="<?= e(t('Name of the credited artist')) ?>">
+        <p class="muted small-text"><?= e(t('Its credited artists are the ones listed (an artist of that name is reused), and the listens count for it. The listed artists, their pages and their other releases are not touched; the release or track also shows on each of their pages.')) ?></p>
       </div>
     </div>
     <?php endif; ?>
@@ -101,8 +102,6 @@ $amNoMb = !empty($amNoMb);
   var newNone = dlg.querySelector('.am-new-none');
   if (newNone) newNone.addEventListener('change', function () { newMbid.disabled = newNone.checked; if (newNone.checked) newMbid.value = ''; });
   var combineBox = dlg.querySelector('.am-combine');
-  var combineCheck = combineBox ? combineBox.querySelector('input[name=combine]') : null;
-  var combineNameBox = combineBox ? combineBox.querySelector('.am-combine-name') : null;
   var combineName = combineBox ? combineBox.querySelector('input[name=combine_name]') : null;
   var combineEdited = false;
   var timer = null, ctrl = null, seq = 0;
@@ -251,18 +250,16 @@ $amNoMb = !empty($amNoMb);
     setList(parts.map(function (p) { return { id: null, name: p, mbid: '' }; }));
   });
 
-  // Two or more artists can be saved as ONE credited artist ("A & B"), named after the combination unless you type another name.
+  // Two or more artists are saved as ONE credited artist ("A & B"), named after the combination unless you type another name.
+  // Added to tracks (the "add" choice), each track's list is combined under its own name.
   function updateCombine() {
     if (!combineBox) return;
     var addMode = dlg.querySelector('input[name=mode][value=add]');
     var names = items().map(function (li) { return li.querySelector('.ra-name').textContent; });
     combineBox.hidden = names.length < 2 || !!(addMode && addMode.checked);
-    if (combineBox.hidden) combineCheck.checked = false;
-    combineNameBox.hidden = !combineCheck.checked;
     if (!combineEdited) combineName.value = names.length < 3 ? names.join(' & ') : names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];   // "A, B & C"
   }
   if (combineBox) {
-    combineCheck.addEventListener('change', updateCombine);
     combineName.addEventListener('input', function () { combineEdited = true; });
     Array.prototype.forEach.call(dlg.querySelectorAll('input[name=mode]'), function (r) { r.addEventListener('change', updateCombine); });
   }
@@ -271,7 +268,6 @@ $amNoMb = !empty($amNoMb);
   dlg.raOpen = function (opts) {
     opts = opts || {};
     combineEdited = false;
-    if (combineCheck) combineCheck.checked = false;
     setList(opts.artists !== undefined ? opts.artists : initial);
     if (opts.trackIds) setTracks(opts.trackIds);
     noteBox.hidden = !opts.note;

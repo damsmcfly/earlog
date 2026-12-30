@@ -6,6 +6,7 @@
  *   $editCurrent  name shown to this user now
  *   $editOriginal name stored on the shared row
  */
+if (!can_edit()) return;   // for the owner only: visitors get none of it
 $editIsCustom = $editCurrent !== $editOriginal;
 ?>
 <dialog id="editNameModal" class="merge-modal">

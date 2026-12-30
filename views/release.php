@@ -1,6 +1,7 @@
 <?php
 // plays bars: the most played track of the release is full width
 $trackMax = max_plays($tracks ?? []);
+$edit = can_edit();   // the owner's controls (selection boxes, windows, forms) are not in a visitor's page at all
 ?>
 <?php require __DIR__ . '/partials/review-bar.php'; ?>
 <?php $mergePart = 'notice'; require __DIR__ . '/partials/merged-here.php'; ?>
@@ -113,6 +114,7 @@ $trackMax = max_plays($tracks ?? []);
   </div>
   <div data-next-body><div class="empty-small"><?= e(t('Loading…')) ?></div></div>
 </dialog>
+<?php if ($edit): ?>
 <dialog id="mbidModal" class="merge-modal">
   <form method="post" action="/release/<?= (int)$rid ?>/mbid" class="merge-form">
     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>"><?= review_field() ?>
@@ -149,7 +151,8 @@ $trackMax = max_plays($tracks ?? []);
     </div>
   </form>
 </dialog>
-<?php if (can_edit() && !empty($mbid)) require __DIR__ . '/partials/release-editions-modal.php'; ?>
+<?php endif; ?>
+<?php if ($edit && !empty($mbid)) require __DIR__ . '/partials/release-editions-modal.php'; ?>
 <?php
 $editKind = 'release';
 $editPath = '/release/' . (int)$rid . '/name';
@@ -161,7 +164,7 @@ if (empty($various)) {
     $amId = 'releaseArtistsModal';
     $amAction = '/release/' . (int)$rid . '/artists';
     $amTitle = t('Edit release artists');
-    $amIntro = t('Choose who this release is credited to in your library. This never changes the artist of a track: every track keeps its own artist.');
+    $amIntro = t('Choose who this release is credited to in your library: its listens then count for that artist (tracks whose artists you edited keep theirs).');
     $amHint = t('An artist that is not in your library can be added by name (and MBID). A combined credit such as "A & B" can be added as one artist: the release then also shows on the pages of A and of B. For a compilation of many artists, use "Mark as Various Artists" rather than listing them.');
     $amInitial = $releaseArtists;
     $amHidden = [];
@@ -175,7 +178,7 @@ if (empty($various)) {
 $amId = 'trackArtistsModal';
 $amAction = '/tracks/artists';
 $amTitle = t('Edit track artists');
-$amIntro = t('Choose who the selected tracks are by in your library. The artists of this release are not changed, and neither are the plays.');
+$amIntro = t('Choose who the selected tracks are by in your library: their listens then count for that artist. The artists of this release are not changed.');
 $amHint = t('At least one artist is always kept. Reset puts the selected tracks back on the artist they were scrobbled with.');
 $amInitial = [];
 $amHidden = ['release_id' => (int)$rid];
@@ -352,8 +355,9 @@ require __DIR__ . '/partials/artwork-modal.php';
   <div class="panel-heading">
     <div>
       <h2><?= e(tn(count($tracks), '{n} Track', '{n} Tracks')) ?><?= list_range($pg) ?></h2>
-      <?php if (can_edit()): ?><p><?= e(t("Tick tracks to change who they are by, or to move them to another release. The release's own artists are not affected.")) ?></p><?php endif; ?>
+      <?php if ($edit): ?><p><?= e(t("Tick tracks to change who they are by, or to move them to another release. The release's own artists are not affected.")) ?></p><?php endif; ?>
     </div>
+    <?php if ($edit): ?>
     <div class="panel-actions entity-menu panel-menu" data-entity-menu>   <?php /* a button group; an "Actions" dropdown on small screens (app.js) */ ?>
       <button class="button small entity-menu-toggle" type="button" aria-expanded="false" data-entity-menu-toggle><?= e(t('Actions')) ?> <span aria-hidden="true">▾</span></button>
       <div class="entity-actions">
@@ -363,22 +367,25 @@ require __DIR__ . '/partials/artwork-modal.php';
         </div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
   <div data-pg-body>
   <div class="library-grid">
     <div class="library-row library-header">
-      <div class="library-check"><input type="checkbox" data-track-all aria-label="<?= e(t('Select all tracks')) ?>"></div>
+      <?php if ($edit): ?><div class="library-check"><input type="checkbox" data-track-all aria-label="<?= e(t('Select all tracks')) ?>"></div><?php endif; ?>
       <div class="library-name"><?= e(t('TRACK')) ?></div>
       <div class="library-plays"><?= plays_head() ?></div>
       <div class="library-date library-last"><?= e(t('LAST')) ?></div>
     </div>
     <?php foreach (list_slice($tracks, $pg) as $t): $tTid = !empty($t['track_id']) ? (int)$t['track_id'] : 0; ?>
     <div class="library-row">
+      <?php if ($edit): ?>
       <div class="library-check">
         <?php if ($tTid > 0): ?>
         <input type="checkbox" data-track-select value="<?= $tTid ?>" data-artists="<?= e((string)json_encode(array_map(static fn(array $a): array => ['id' => $a['id'], 'name' => $a['name']], $t['artists']), JSON_UNESCAPED_UNICODE)) ?>" aria-label="<?= e(t('Select {name}', ['name' => (string)$t['track_name']])) ?>">
         <?php endif; ?>
       </div>
+      <?php endif; ?>
       <div class="library-name"><strong><?= link_or_text(track_href($aid, $artist, $rid, $name, $tTid > 0 ? $tTid : null, $t['track_name']), (string)$t['track_name']) ?></strong><span><?php foreach (($t['links'] ?? $t['artists']) as $i => $ta): ?><?= $i > 0 ? ' &amp; ' : '' ?><?= artist_credit_links((int)$ta['id'], (string)$ta['name'], $ta['members'] ?? []) ?><?php endforeach; ?></span></div>
       <div class="library-plays"><?= plays_bar((int)$t['plays'], $trackMax) ?></div>
       <div class="library-date library-last"><?= played_date((int)$t['last_played']) ?></div>
@@ -425,6 +432,7 @@ require __DIR__ . '/partials/artwork-modal.php';
 </section>
 <?php endif; ?>
 <?php elseif ($activeTab === 'listens'): require __DIR__ . '/partials/entity-listens.php'; endif; ?>
+<?php if ($edit): ?>
 <script>
 (function () {
   'use strict';
@@ -462,4 +470,5 @@ require __DIR__ . '/partials/artwork-modal.php';
   refresh();
 })();
 </script>
+<?php endif; ?>
 <?php require __DIR__ . '/partials/move-tracks-modal.php'; ?>

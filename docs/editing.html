@@ -69,8 +69,12 @@ plays add up.</p>
 <h2 id="artists">Who a release or track is by</h2>
 <h3 id="release-artists">Release artists</h3>
 <p><span class="ui">Edit artists</span> on a release page sets the artists the release is credited to in your library: add, remove or
-replace them. The release then appears in each of those artists' discographies. It never changes the artist of the tracks or of your
-listens. <span class="ui">Reset</span> goes back to the original artist.</p>
+replace them. The release then appears in that artist's discography, and its listens count for that artist: plays, Top artists,
+history and exports, except the tracks whose own artists you edited. Later scrobbles of the release follow. Two or more artists are
+saved as one credited artist, "A &amp; B" (see <a href="#combined">Combined credits</a>). <span class="ui">Reset</span> goes back to the
+original artist, with the listens.</p>
+<p>A release MusicBrainz credits to a combination, "A &amp; B", counts its listens for it even without an edit, when they were
+scrobbled under A or B. A track by somebody else keeps its own artist.</p>
 <figure class="shot">
   <a href="assets/img/release-artists.webp"><img src="assets/img/release-artists.webp" width="1039" height="860" alt="The Edit release artists window: the current artist, a search of your library, and a form to add an artist by name and MBID." loading="lazy" decoding="async"></a>
   <figcaption>Edit artists on a release page.</figcaption>
@@ -79,8 +83,8 @@ listens. <span class="ui">Reset</span> goes back to the original artist.</p>
 <p>From a track page (<span class="ui">Edit artists</span>), or from a release page by ticking tracks and pressing
 <span class="ui">Edit artists of N tracks</span>. With several tracks, you either set exactly these artists or add them to what each track
 already has.</p>
-<p>A track you credit to an artist appears on that artist's page. Its listens still count for the artist they were scrobbled under in
-Top artists and history totals; the artist page shows them as <em>credited plays</em>.</p>
+<p>A track you credit to an artist appears on that artist's page, and its listens count for that artist, whatever its release's artists
+are. Later scrobbles of the track follow. <span class="ui">Reset</span> gives them back to the artist they were scrobbled under.</p>
 <h3 id="picking-artists">Picking artists</h3>
 <p>The same window serves both: pick artists from your library, or add one by name, with its MBID if you know it. An artist added with an
 MBID that already exists in the library reuses that artist.</p>
@@ -89,8 +93,8 @@ MBID that already exists in the library reuses that artist.</p>
 <p>Names such as "AK420 &amp; Alcynoos", "A feat. B", "A x B" or "A / B" stay one artist, with a list of <strong>credited artists</strong>
 behind it. Each credited artist gets its own page, where the combination's releases appear under <strong>Credited releases</strong>.</p>
 <ul>
-  <li><strong>To credit a combination by hand</strong>: in <span class="ui">Edit artists</span>, list two or more artists and tick
-    <span class="ui">Save these artists as one credited artist</span>.</li>
+  <li><strong>To credit a combination by hand</strong>: in <span class="ui">Edit artists</span>, list two or more artists. They are saved as
+    one credited artist, named after them unless you type another name, and the listens count for it.</li>
   <li><strong>To fix a split</strong>: on the combined artist's page, <span class="ui">Credited artists</span> lists who is behind the name.
     Edit it, or use <span class="ui">Split</span> to cut the name at a word or sign. <span class="ui">Look up</span> finds them on MusicBrainz.</li>
   <li><strong>For one artist with "and" in its name</strong>, such as "Antony and the Johnsons": <span class="ui">Hide</span> says it is one

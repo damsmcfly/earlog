@@ -211,7 +211,7 @@ return [
     'Originally “{name}”' => 'Ursprünglich „{name}“',
     '{n} play' => '{n}× gehört',
     '{n} plays' => '{n}× gehört',
-    'Listens of tracks or releases you credited to this artist, scrobbled under another artist' => 'Wiedergaben von Titeln oder Alben, die du diesem Künstler zugeordnet hast, gescrobbelt unter einem anderen Künstler',
+    'Listens of combinations this artist is part of ("A & B")' => 'Wiedergaben von Kombinationen, zu denen dieser Künstler gehört („A & B“)',
     '{n} credited play' => '{n} Wiedergabe mit Beteiligung',
     '{n} credited plays' => '{n} Wiedergaben mit Beteiligung',
     'artist #{id}' => 'Künstler Nr. {id}',
@@ -908,9 +908,9 @@ return [
     'for example E, and, +' => 'zum Beispiel E, und, +',
     'Separator' => 'Trennzeichen',
     'Split' => 'Teilen',
-    'Save these artists as one credited artist' => 'Diese Künstler als einen gemeinsamen Künstler speichern',
+    'These artists are saved as one credited artist, named:' => 'Diese Künstler werden als ein gemeinsamer Künstler gespeichert, mit dem Namen:',
     'Name of the credited artist' => 'Name des gemeinsamen Künstlers',
-    'Creates an artist with this name whose credited artists are the ones listed (an artist of that name is reused). The listed artists, their pages and their other releases are not touched; the release also shows under “Credited releases” on each of their pages.' => 'Legt einen Künstler mit diesem Namen an, an dem die aufgelisteten beteiligt sind (gibt es den Namen schon, wird er verwendet). Die aufgelisteten Künstler, ihre Seiten und ihre anderen Alben bleiben unverändert; das Album erscheint auf ihren Seiten auch unter „Alben mit Beteiligung“.',
+    'Its credited artists are the ones listed (an artist of that name is reused), and the listens count for it. The listed artists, their pages and their other releases are not touched; the release or track also shows on each of their pages.' => 'Die aufgelisteten Künstler sind an ihm beteiligt (gibt es den Namen schon, wird er verwendet), und die Wiedergaben zählen für ihn. Die aufgelisteten Künstler, ihre Seiten und ihre anderen Alben bleiben unverändert; das Album oder der Titel erscheint auch auf ihren Seiten.',
     'Add an artist from your library…' => 'Künstler aus deiner Bibliothek hinzufügen…',
     'Search artists' => 'Künstler suchen',
     'Not in your library? Add an artist by name (and MBID, if you have it):' => 'Nicht in deiner Bibliothek? Füge einen Künstler mit Name (und MBID, falls bekannt) hinzu:',
@@ -959,10 +959,6 @@ return [
     'Not in your library? A MusicBrainz release link or MBID' => 'Nicht in deiner Bibliothek? Release-Link oder MBID von MusicBrainz',
     'Each track keeps its own artist and the release\'s artists are not changed. Later scrobbles of the same tracks go to this release too. Other accounts are not affected.' => 'Jeder Titel behält seinen Künstler, und die Künstler des Albums ändern sich nicht. Spätere Scrobbles derselben Titel gehen ebenfalls an dieses Album. Andere Konten sind nicht betroffen.',
     'Assign' => 'Zuordnen',
-
-    // views/partials/credits-modal.php
-    'List the individual artists this name stands for, for example “Pedro Lima E Os Leonenses” → Pedro Lima and Os Leonenses. At least two. Each can get its own MusicBrainz artist (leave the MBID empty to look it up later).' => 'Liste die einzelnen Künstler auf, für die dieser Name steht, zum Beispiel „Pedro Lima E Os Leonenses“ → Pedro Lima und Os Leonenses. Mindestens zwei. Jeder kann mit einem eigenen MusicBrainz-Künstler verknüpft werden (MBID leer lassen, um sie später zu suchen).',
-    'Add a credited artist' => 'Beteiligten Künstler hinzufügen',
 
     // views/partials/discovery-panel.php
     'New artists' => 'Neue Künstler',
@@ -1094,11 +1090,9 @@ return [
     'Connect a ListenBrainz-compatible client using your API token in Settings.' => 'Verbinde eine ListenBrainz-kompatible App mit deinem API-Token aus den Einstellungen.',
     'Set up scrobbling' => 'Scrobbling einrichten',
 
-    // views/partials/release-artists-modal.php
+    // views/release.php (Edit release artists)
     'Edit release artists' => 'Künstler des Albums ändern',
-    'Choose who this release is credited to in your library. This never changes the artist of a track: every track keeps its own artist.' => 'Lege fest, unter welchen Künstlern dieses Album in deiner Bibliothek steht. Die Künstler der Titel ändern sich dadurch nie.',
-    'No artist left: add one, or cancel. For a compilation use “Mark as Various Artists” instead.' => 'Kein Künstler mehr übrig: Füge einen hinzu oder brich ab. Für eine Compilation nimm „Als Various Artists markieren“.',
-    'A combined credit such as “A & B” can be added as one artist: the release then also shows on the pages of A and of B. For a compilation of many artists, use “Mark as Various Artists” rather than listing them.' => 'Eine gemeinsame Angabe wie „A & B“ kann als ein Künstler hinzugefügt werden: Das Album erscheint dann auch auf den Seiten von A und B. Für eine Compilation mit vielen Künstlern nimm „Als Various Artists markieren“, statt sie aufzulisten.',
+    'Choose who this release is credited to in your library: its listens then count for that artist (tracks whose artists you edited keep theirs).' => 'Lege fest, unter welchem Künstler dieses Album in deiner Bibliothek steht: Seine Wiedergaben zählen dann für diesen Künstler (Titel, deren Künstler du geändert hast, behalten ihre).',
     'Reset to original ({name})' => 'Auf Original zurücksetzen ({name})',
 
     // views/partials/release-editions-modal.php
@@ -1192,7 +1186,7 @@ return [
     '(only if MusicBrainz credits the release to Various Artists; each track keeps its artist, and every merge can be undone)' => '(nur wenn MusicBrainz das Album unter Various Artists führt; jeder Titel behält seinen Künstler, und jede Zusammenführung lässt sich rückgängig machen)',
     'An artist that is not in your library can be added by name (and MBID). A combined credit such as "A & B" can be added as one artist: the release then also shows on the pages of A and of B. For a compilation of many artists, use "Mark as Various Artists" rather than listing them.' => 'Ein Künstler, der nicht in deiner Bibliothek ist, kann mit Name (und MBID) hinzugefügt werden. Eine gemeinsame Angabe wie „A & B“ kann als ein Künstler hinzugefügt werden: Das Album erscheint dann auch auf den Seiten von A und B. Für eine Compilation mit vielen Künstlern nimm „Als Various Artists markieren“, statt sie aufzulisten.',
     'Edit track artists' => 'Künstler der Titel ändern',
-    'Choose who the selected tracks are by in your library. The artists of this release are not changed, and neither are the plays.' => 'Lege fest, von wem die ausgewählten Titel in deiner Bibliothek sind. Die Künstler dieses Albums und die Wiedergaben ändern sich nicht.',
+    'Choose who the selected tracks are by in your library: their listens then count for that artist. The artists of this release are not changed.' => 'Lege fest, von wem die ausgewählten Titel in deiner Bibliothek sind: Ihre Wiedergaben zählen dann für diesen Künstler. Die Künstler dieses Albums ändern sich nicht.',
     'At least one artist is always kept. Reset puts the selected tracks back on the artist they were scrobbled with.' => 'Mindestens ein Künstler bleibt immer. „Zurücksetzen“ gibt den ausgewählten Titeln den Künstler zurück, unter dem sie gescrobbelt wurden.',
     'Reset to the scrobbled artists' => 'Auf gescrobbelte Künstler zurücksetzen',
     '{n} release with the same title' => '{n} Album mit demselben Titel',
@@ -1226,8 +1220,6 @@ return [
     'Some listens still match it: see the matching listens above.' => 'Einige Wiedergaben passen trotzdem: siehe die passenden Wiedergaben oben.',
     'Try a different search.' => 'Versuche eine andere Suche.',
     'Show all {n}' => 'Alle {n} anzeigen',
-    'Listens of combined artists that credit this artist' => 'Wiedergaben gemeinsamer Künstler, an denen dieser Künstler beteiligt ist',
-    'credited plays' => 'Wiedergaben mit Beteiligung',
 
     // views/settings.php
     '{n} MB' => "{n}{$nb}MB",
@@ -1478,7 +1470,7 @@ return [
     'Choose who this track is credited to, instead of the artists of its release' => 'Festlegen, unter welchen Künstlern dieser Titel steht, statt unter denen des Albums',
     'Merge into another track: its listens move there, and future scrobbles follow' => 'Mit einem anderen Titel zusammenführen: Wiedergaben und künftige Scrobbles gehen dorthin',
     'Merge into another track' => 'Mit anderem Titel zusammenführen',
-    'Choose who this track is by in your library. The artists of its release are not changed, and neither are the plays.' => 'Lege fest, von wem dieser Titel in deiner Bibliothek ist. Die Künstler seines Albums und die Wiedergaben ändern sich nicht.',
+    'Choose who this track is by in your library: its listens then count for that artist. The artists of its release are not changed.' => 'Lege fest, von wem dieser Titel in deiner Bibliothek ist: Seine Wiedergaben zählen dann für diesen Künstler. Die Künstler seines Albums ändern sich nicht.',
     'At least one artist is always kept. A combined credit such as "A & B" can be added as one artist: the track then also shows on the pages of A and of B.' => 'Mindestens ein Künstler bleibt immer. Eine gemeinsame Angabe wie „A & B“ kann als ein Künstler hinzugefügt werden: Der Titel erscheint dann auch auf den Seiten von A und B.',
     '{n} Listen' => '{n} Wiedergabe',
     '{n} Listens' => '{n} Wiedergaben',
@@ -1580,15 +1572,15 @@ return [
     'A track needs at least one artist.' => 'Ein Titel braucht mindestens einen Künstler.',
     'One of the artists is not in your library.' => 'Einer der Künstler ist nicht in deiner Bibliothek.',
     'The MBID of "{name}" is not a MusicBrainz artist MBID or link.' => 'Die MBID von „{name}“ ist keine Künstler-MBID und kein Künstler-Link von MusicBrainz.',
-    'Artists added to {n} track. The artists of their releases are unchanged.' => 'Künstler bei {n} Titel ergänzt. Die Künstler des Albums sind unverändert.',
-    'Artists added to {n} tracks. The artists of their releases are unchanged.' => 'Künstler bei {n} Titeln ergänzt. Die Künstler der Alben sind unverändert.',
-    'Artists saved on {n} track. The artists of their releases are unchanged.' => 'Künstler von {n} Titel gespeichert. Die Künstler des Albums sind unverändert.',
-    'Artists saved on {n} tracks. The artists of their releases are unchanged.' => 'Künstler von {n} Titeln gespeichert. Die Künstler der Alben sind unverändert.',
+    'Artists added to {n} track, with its listens. The artists of its release are unchanged.' => 'Künstler bei {n} Titel ergänzt, mit seinen Wiedergaben. Die Künstler des Albums sind unverändert.',
+    'Artists added to {n} tracks, with their listens. The artists of their releases are unchanged.' => 'Künstler bei {n} Titeln ergänzt, mit ihren Wiedergaben. Die Künstler der Alben sind unverändert.',
+    'Artists saved on {n} track, with its listens. The artists of its release are unchanged.' => 'Künstler von {n} Titel gespeichert, mit seinen Wiedergaben. Die Künstler des Albums sind unverändert.',
+    'Artists saved on {n} tracks, with their listens. The artists of their releases are unchanged.' => 'Künstler von {n} Titeln gespeichert, mit ihren Wiedergaben. Die Künstler der Alben sind unverändert.',
     'You can only change releases from your own listening history.' => 'Du kannst nur Alben aus deinem eigenen Hörverlauf ändern.',
     'This release is marked as Various Artists: its artists are the artists of its tracks. Unmark it first to choose its artists by hand.' => 'Dieses Album ist als Various Artists markiert: Seine Künstler sind die seiner Titel. Hebe zuerst die Markierung auf, um sie von Hand festzulegen.',
     'Release artists restored to the original artist.' => 'Künstler des Albums auf den ursprünglichen Künstler zurückgesetzt.',
     'A release needs at least one artist. For a compilation, mark it as Various Artists instead.' => 'Ein Album braucht mindestens einen Künstler. Markiere eine Compilation stattdessen als Various Artists.',
-    'Release artists saved. The artists of its tracks are unchanged.' => 'Künstler des Albums gespeichert. Die Künstler der Titel sind unverändert.',
+    'Release artists saved, with its listens. Tracks whose artists you edited keep theirs.' => 'Künstler des Albums gespeichert, mit seinen Wiedergaben. Titel, deren Künstler du geändert hast, behalten ihre.',
     'Credited artists removed. The name is parsed automatically again.' => 'Beteiligte Künstler entfernt. Der Name wird wieder automatisch aufgeteilt.',
     'A name is too long (255 characters at most).' => 'Ein Name ist zu lang (höchstens 255 Zeichen).',
     'List at least two different artists.' => 'Gib mindestens zwei verschiedene Künstler an.',
@@ -2041,7 +2033,6 @@ return [
     'Pick the release the selected tracks belong to.' => 'Wähle das Album, zu dem die ausgewählten Titel gehören.',
     '{n} track selected.' => '{n} Titel ausgewählt.',
     '{n} tracks selected.' => '{n} Titel ausgewählt.',
-    'Credited artist name' => 'Name des beteiligten Künstlers',
     'Switch {n} release' => '{n} Album umstellen',
     'Switch {n} releases' => '{n} Alben umstellen',
     'no details' => 'keine Details',
@@ -2087,6 +2078,8 @@ return [
     "Merge {n} artists into \"{keep}\"?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges." => "{n} Künstler mit „{keep}“ zusammenführen?\n\n{lines}\n\nSie gehen darin auf, alle auf einmal oder gar nicht. Jeder lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.",
     "Merge {n} tracks into \"{keep}\"?\n\n{lines}\n\nThey will be merged into it, all at once or not at all. Each can be undone later in Settings › Merges." => "{n} Titel mit „{keep}“ zusammenführen?\n\n{lines}\n\nSie gehen darin auf, alle auf einmal oder gar nicht. Jeder lässt sich einzeln unter Einstellungen › Zusammenführungen rückgängig machen.",
     'The kept release will be marked as Various Artists.' => 'Das bleibende Album wird als Various Artists markiert.',
+    'The artists you set on "{title}" ({artists}) are dropped: the kept release keeps its own ({kept}). Set them again on it afterwards if needed.'
+        => 'Die Künstler, die du bei „{title}“ gesetzt hast ({artists}), entfallen: Das bleibende Album behält seine eigenen ({kept}). Setze sie danach bei Bedarf dort neu.',
     'Pick the release to move the listens to.' => 'Wähle das Album, zu dem die Wiedergaben sollen.',
     '{n} listen selected.' => '{n} Wiedergabe ausgewählt.',
     '{n} listens selected.' => '{n} Wiedergaben ausgewählt.',
@@ -2132,4 +2125,7 @@ return [
     'Lists of the release' => 'Listen des Albums',
     'Select all listens of this page' => 'Alle Wiedergaben dieser Seite auswählen',
     'Credited' => 'Mit Beteiligung',
+    '+ {n} credited|one credited play' => '+ {n} mit Beteiligung',
+    '+ {n} credited|several credited plays' => '+ {n} mit Beteiligung',
+    'Listens of combinations this artist is part of ("A & B"). The rank counts only its own plays.' => 'Wiedergaben von Kombinationen, zu denen dieser Künstler gehört („A & B“). Der Rang zählt nur seine eigenen Wiedergaben.',
 ];
