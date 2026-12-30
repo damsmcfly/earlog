@@ -352,6 +352,7 @@ if ($themeUid > 0) {
         $savedTheme = \App\Services\Theme::forVisitor($picked) ?? $savedTheme;
     }
     user_theme_css(\App\Services\Theme::css($savedTheme));
+    page_scheme(\App\Services\Theme::scheme($savedTheme));
     tab_icon($savedTheme);   // the browser tab's icon in the theme's colours
     $q->closeCursor();   // a half-read query would keep an old snapshot, and later writes of this request could fail as "database is locked"
 }

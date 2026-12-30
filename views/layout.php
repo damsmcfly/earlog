@@ -13,7 +13,7 @@ $ownView = can_edit();               // false for a visitor: no editing controls
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="<?= e(page_scheme()) ?>">
   <meta name="robots" content="noindex, nofollow">
   <title><?= e(t($pageTitle ?? $title)) ?> - Earlog</title>
   <link rel="icon" href="<?= e(tab_icon()) ?>" type="image/svg+xml">

@@ -210,6 +210,17 @@ function your_t(string $en, array $vars = []): string {
     return \App\I18n::fill((string)($entry[$form] ?? $entry['own'] ?? $en), $vars + ['name' => $en === mb_strtoupper($en) ? mb_strtoupper($name) : $name]);   // a heading in capitals has the name in capitals too
 }
 
+/**
+ * The colour scheme of the page being shown ('dark', app.css's own, or 'light' for a light theme), for the color-scheme meta tag:
+ * the browser paints the empty page in it before the stylesheet arrives, so a light theme does not flash dark between pages.
+ * Set once by the router.
+ */
+function page_scheme(?string $set = null): string {
+    static $scheme = 'dark';
+    if ($set !== null) $scheme = $set === 'light' ? 'light' : 'dark';
+    return $scheme;
+}
+
 /** The theme of the page being shown, as a ready :root rule ('' = the defaults of app.css). Set once by the router. */
 function user_theme_css(?string $set = null): string {
     static $css = '';
