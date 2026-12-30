@@ -13,6 +13,15 @@ RewriteCond %{HTTP_HOST} !^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+(:\d+)?$
 RewriteCond %{HTTP_HOST} \.
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
 
+# The files of assets/ are kept by browsers for a year without asking again: the pages link app.css and the scripts with ?v=<the
+# file's date> (asset()), so a changed file has a new address and is fetched at once. The fonts have no ?v: a changed font needs a
+# new file name. Without mod_headers, browsers decide on their own, as before.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
+
 # Hand the Authorization header (the scrobblers' API token) to PHP: on FastCGI hosts (OVH and other shared hosting) Apache
 # drops it otherwise, and every scrobble is refused.
 RewriteCond %{HTTP:Authorization} .

@@ -8,7 +8,7 @@ RUN apt-get update \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd exif intl opcache \
     && rm -rf /var/lib/apt/lists/* \
-    && a2enmod rewrite remoteip
+    && a2enmod rewrite remoteip headers
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-earlog.ini"

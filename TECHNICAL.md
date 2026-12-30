@@ -572,7 +572,8 @@ Then open `http://localhost:4180` (or the server's address on port 4180; to use 
    every request to `public/`, and those in `storage/` and `import/` refuse all access, so the database can never be downloaded.
    `public/.htaccess` sends `http://` visits to `https://` (except on `localhost`, `127.0.0.1`, `*.test`, `*.local`, private network
    addresses, machine names without a dot and addresses with a port such as `:4180`), so the
-   site needs a certificate; most hosts offer a free one.
+   site needs a certificate; most hosts offer a free one. With `mod_headers`, it also lets browsers keep the files of `/assets/` for a
+   year (the pages link them with `?v=<file date>`, so a new version is fetched at once).
 3. Open the site, **create your account** (the first account can always be created; after it, registration is closed unless
    `EARLOG_REGISTRATION=open`, see *Configuration*), and open **Settings** to find your API token, connection details and
    profile link (profiles are public unless you switch it off there).
@@ -1167,7 +1168,7 @@ earlog/
 ├── tests/               automated tests (php tests/run.php) and their example export files
 ├── storage/             database, artwork/, artwork/custom/, exports/, worker*.lock (writable)
 ├── import/             export files for the importer (ListenBrainz, Last.fm, Spotify, Maloja, Koito, Rockbox, Earlog)
-├── docs/                user guide (static HTML, open docs/index.html; screenshots in docs/assets/img/)
+├── docs/                user guide (static HTML, open docs/index.html; screenshots in docs/assets/img/, fonts in docs/assets/fonts/)
 ├── docker/              Apache and PHP settings, entrypoint and background-job scheduler of the Docker image
 ├── Dockerfile, docker-compose.yml
 ├── config.example.ini   settings for hosts without environment variables (copy to config.ini)

@@ -257,15 +257,15 @@ if (str_starts_with($path, '/1/')) {
     ini_set('display_errors', '0');
 }
 
-/* The user guide: the static pages of docs/ and their screenshots (docs/assets/img/), readable by anyone (they hold nothing about the accounts of this server). */
+/* The user guide: the static pages of docs/, their screenshots (docs/assets/img/) and fonts (docs/assets/fonts/), readable by anyone (they hold nothing about the accounts of this server). */
 if ($method === 'GET' && ($path === '/docs' || str_starts_with($path, '/docs/'))) {
     if ($path === '/docs') redirect('/docs/');
     $name = substr($path, 6);
     if ($name === '') $name = 'index.html';
-    $types = ['html' => 'text/html; charset=utf-8', 'css' => 'text/css; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'svg' => 'image/svg+xml', 'webp' => 'image/webp'];
+    $types = ['html' => 'text/html; charset=utf-8', 'css' => 'text/css; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'svg' => 'image/svg+xml', 'webp' => 'image/webp', 'woff2' => 'font/woff2'];
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
     $file = dirname(__DIR__) . '/docs/' . $name;
-    if (preg_match('#^(?:assets/(?:img/)?)?[a-z0-9-]+\.(html|css|js|svg|webp)$#', $name) !== 1 || !is_file($file)) {
+    if (preg_match('#^(?:assets/(?:img/)?)?[a-z0-9-]+\.(html|css|js|svg|webp)$|^assets/fonts/[a-z0-9-]+\.woff2$#', $name) !== 1 || !is_file($file)) {
         http_response_code(404); page('Not found', 'not-found'); exit;
     }
     header('Content-Type: ' . $types[$ext]);
