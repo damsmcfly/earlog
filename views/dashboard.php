@@ -7,7 +7,7 @@
   <a class="button subtle" href="<?= e(purl('/today.html')) ?>"><?= e(t('View history')) ?> <span>→</span></a>
 </div>
 <div class="stat-grid">
-  <a class="stat-card" href="<?= e(purl('/all-time.html')) ?>">
+  <a class="stat-card stat-listens" href="<?= e(purl('/all-time.html')) ?>">
     <span><?= e(t('Total listens')) ?></span>
     <strong><?= num($total) ?></strong>
     <small><?= e(t('Recorded listens')) ?></small>

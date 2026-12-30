@@ -1969,14 +1969,15 @@ h1 .artist-badges > .eya-badge{top:-3px}
     .ov-stat small{white-space:normal;overflow:visible;text-overflow:clip}
 }
 
-/* Overview: the artists, releases and tracks cards link to their library tab, which shares their colour */
+/* Overview: the artists, releases and tracks cards link to their library tab, which shares their colour; the listens card has the
+   colour of the Listens tab of the artist, release and label pages */
 .stat-artists,.tab-artists{--kind:var(--green)}
 .stat-releases,.tab-releases{--kind:var(--warn)}
 .stat-tracks,.tab-tracks{--kind:var(--milestone)}
 .stat-labels,.tab-labels{--kind:var(--error)}
-.tab-listens{--kind:var(--accent)}   /* Listens (artist, release and label pages): the accent, as Earlog is about listens */
+.stat-listens,.tab-listens{--kind:var(--accent)}   /* Listens (artist, release and label pages): the accent, as Earlog is about listens */
 a.stat-card{color:inherit;text-decoration:none;transition:background .15s}
-.stat-artists,.stat-releases,.stat-tracks,.stat-labels{border-left:3px solid var(--kind)}
+.stat-listens,.stat-artists,.stat-releases,.stat-tracks,.stat-labels{border-left:3px solid var(--kind)}
 a.stat-card:hover{background:var(--bg)}
 .tab[class*="tab-"]{box-shadow:inset 0 2px 0 var(--kind,transparent)}
 .tab.is-active[class*="tab-"]{box-shadow:inset 0 2px 0 var(--kind,var(--accent));color:var(--text-strong)}
