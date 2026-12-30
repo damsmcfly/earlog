@@ -2017,4 +2017,9 @@ return [
     'By {month}: {listens}' => "Fin {month}{$nb}: {listens}",
     'From the first listen of {name}. Shades rank each day against its own busiest days.' => 'Depuis la première écoute de {name}. Les teintes classent chaque jour par rapport à ses jours les plus chargés.',
     'The chart could not be loaded. Close and try again.' => "Le graphique n'a pas pu être chargé. Fermez et réessayez.",
+    // Tabs of artist, release and label pages, and their Listens tab (partials/entity-listens.php)
+    'Lists of the artist' => "Listes de l'artiste",
+    'Lists of the release' => "Listes de l'album",
+    'Select all listens of this page' => 'Sélectionner toutes les écoutes de cette page',
+    'Credited' => 'Créditée',
 ];

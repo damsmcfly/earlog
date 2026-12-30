@@ -2127,4 +2127,9 @@ return [
     'By {month}: {listens}' => 'Bis {month}: {listens}',
     'From the first listen of {name}. Shades rank each day against its own busiest days.' => 'Ab der ersten Wiedergabe von {name}. Die Farbtöne ordnen jeden Tag im Vergleich zu seinen eigenen meistgehörten Tagen ein.',
     'The chart could not be loaded. Close and try again.' => 'Das Diagramm konnte nicht geladen werden. Schließe es und versuche es erneut.',
+    // Tabs of artist, release and label pages, and their Listens tab (partials/entity-listens.php)
+    'Lists of the artist' => 'Listen des Künstlers',
+    'Lists of the release' => 'Listen des Albums',
+    'Select all listens of this page' => 'Alle Wiedergaben dieser Seite auswählen',
+    'Credited' => 'Mit Beteiligung',
 ];

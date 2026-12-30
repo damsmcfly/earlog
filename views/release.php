@@ -237,41 +237,6 @@ require __DIR__ . '/partials/artwork-modal.php';
   </div>
 </section>
 <?php endif; ?>
-<?php if (!empty($various) && !empty($participants)): ?>
-<?php $releaseView = list_view('release'); $participantMax = max_plays($participants); $pg = list_page(count($participants), 'artists'); ?>
-<section class="panel"<?= list_panel_attrs($pg) ?>>
-  <div class="panel-heading">
-    <div>
-      <h2><?= e(tn(count($participants), '{n} Compilation artist', '{n} Compilation artists')) ?><?= list_range($pg) ?></h2>
-      <p><?= e(t('This release is marked as Various Artists. Each artist below contributed at least one track.')) ?></p>
-    </div>
-    <?php require __DIR__ . '/partials/view-menu.php'; ?>
-  </div>
-  <div data-pg-body>
-  <div class="library-grid release-grid<?= $releaseView === 'covers' ? ' is-covers' : '' ?>" data-release-grid>
-    <div class="library-row library-header">
-      <div class="library-art"></div>
-      <div class="library-name"><?= e(t('ARTIST')) ?></div>
-      <div class="library-mb"></div>
-      <div class="library-plays"><?= plays_head() ?></div>
-    </div>
-    <?php foreach (list_slice($participants, $pg) as $p): $pid = !empty($p['artist_id']) ? (int)$p['artist_id'] : null; $pHref = artist_href($pid, (string)$p['name']);
-      $pMb = !empty($p['mbid']) ? '<a href="https://musicbrainz.org/artist/' . e($p['mbid']) . '" target="_blank" rel="noopener noreferrer" class="mb-link" aria-label="' . e(t('View in MusicBrainz')) . '" data-tip="' . e(t('View in MusicBrainz')) . '">' . icon('musicbrainz') . '</a>' : ''; ?>
-    <div class="library-row">
-      <div class="library-art"><?= art_link($pHref, $p['picture'] ?? null) ?></div>
-      <div class="library-name"><strong><?= link_or_text($pHref, (string)$p['name']) ?></strong><span><?= e(tn((int)$p['tracks'], '{n} track', '{n} tracks')) ?>
-        <?php if ($pMb !== ''): ?><span class="mb-line"> · <?= $pMb ?></span>
-        <?php elseif (!empty($p['last_error'])): ?> · <?= e($p['last_error']) ?>
-        <?php else: ?> · <?= e(t('Not matched yet')) ?><?php endif; ?></span></div>
-      <div class="library-mb"><?= $pMb ?></div>
-      <div class="library-plays"><?= plays_bar((int)$p['plays'], $participantMax) ?></div>
-    </div>
-    <?php endforeach; ?>
-  </div>
-  <?= list_pager($pg) ?>
-  </div>
-</section>
-<?php endif; ?>
 <?php if (can_edit() && !empty($candidates)): ?>
 <section class="panel candidate-panel">
   <div class="panel-heading">
@@ -380,6 +345,8 @@ require __DIR__ . '/partials/artwork-modal.php';
   </script>
 </section>
 <?php endif; ?>
+<?php if ($tabItems !== []) { $tabsLabel = t('Lists of the release'); require __DIR__ . '/partials/tabs.php'; } ?>
+<?php if ($activeTab === 'tracks' || $activeTab === ''): ?>
 <?php $pg = list_page(count($tracks), 'tracks'); ?>
 <section class="panel"<?= list_panel_attrs($pg) ?>>
   <div class="panel-heading">
@@ -421,6 +388,43 @@ require __DIR__ . '/partials/artwork-modal.php';
   <?= list_pager($pg) ?>
   </div>
 </section>
+<?php elseif ($activeTab === 'artists'): ?>
+<?php if (!empty($various) && !empty($participants)): ?>
+<?php $releaseView = list_view('release'); $participantMax = max_plays($participants); $pg = list_page(count($participants), 'artists'); ?>
+<section class="panel"<?= list_panel_attrs($pg) ?>>
+  <div class="panel-heading">
+    <div>
+      <h2><?= e(tn(count($participants), '{n} Compilation artist', '{n} Compilation artists')) ?><?= list_range($pg) ?></h2>
+      <p><?= e(t('This release is marked as Various Artists. Each artist below contributed at least one track.')) ?></p>
+    </div>
+    <?php require __DIR__ . '/partials/view-menu.php'; ?>
+  </div>
+  <div data-pg-body>
+  <div class="library-grid release-grid<?= $releaseView === 'covers' ? ' is-covers' : '' ?>" data-release-grid>
+    <div class="library-row library-header">
+      <div class="library-art"></div>
+      <div class="library-name"><?= e(t('ARTIST')) ?></div>
+      <div class="library-mb"></div>
+      <div class="library-plays"><?= plays_head() ?></div>
+    </div>
+    <?php foreach (list_slice($participants, $pg) as $p): $pid = !empty($p['artist_id']) ? (int)$p['artist_id'] : null; $pHref = artist_href($pid, (string)$p['name']);
+      $pMb = !empty($p['mbid']) ? '<a href="https://musicbrainz.org/artist/' . e($p['mbid']) . '" target="_blank" rel="noopener noreferrer" class="mb-link" aria-label="' . e(t('View in MusicBrainz')) . '" data-tip="' . e(t('View in MusicBrainz')) . '">' . icon('musicbrainz') . '</a>' : ''; ?>
+    <div class="library-row">
+      <div class="library-art"><?= art_link($pHref, $p['picture'] ?? null) ?></div>
+      <div class="library-name"><strong><?= link_or_text($pHref, (string)$p['name']) ?></strong><span><?= e(tn((int)$p['tracks'], '{n} track', '{n} tracks')) ?>
+        <?php if ($pMb !== ''): ?><span class="mb-line"> · <?= $pMb ?></span>
+        <?php elseif (!empty($p['last_error'])): ?> · <?= e($p['last_error']) ?>
+        <?php else: ?> · <?= e(t('Not matched yet')) ?><?php endif; ?></span></div>
+      <div class="library-mb"><?= $pMb ?></div>
+      <div class="library-plays"><?= plays_bar((int)$p['plays'], $participantMax) ?></div>
+    </div>
+    <?php endforeach; ?>
+  </div>
+  <?= list_pager($pg) ?>
+  </div>
+</section>
+<?php endif; ?>
+<?php elseif ($activeTab === 'listens'): require __DIR__ . '/partials/entity-listens.php'; endif; ?>
 <script>
 (function () {
   'use strict';

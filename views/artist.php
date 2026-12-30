@@ -289,6 +289,8 @@ require __DIR__ . '/partials/merge-modal.php';
   </ul>
 </section>
 <?php endif; ?>
+<?php if ($tabItems !== []) { $tabsLabel = t('Lists of the artist'); require __DIR__ . '/partials/tabs.php'; } ?>
+<?php if ($activeTab === 'releases'): ?>
 <?php if (!empty($releases)): $pg = list_page(count($releases), 'releases'); ?>
 <section class="panel"<?= list_panel_attrs($pg) ?>>
   <div class="panel-heading">
@@ -364,6 +366,7 @@ require __DIR__ . '/partials/merge-modal.php';
   </div>
 </section>
 <?php endif; ?>
+<?php elseif ($activeTab === 'tracks'): ?>
 <?php if (!empty($unassigned)): $pg = list_page(count($unassigned), 'loose'); ?>
 <form id="assignForm" method="post" action="/tracks/assign">
   <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
@@ -431,3 +434,4 @@ require __DIR__ . '/partials/merge-modal.php';
   </div>
 </section>
 <?php endif; ?>
+<?php elseif ($activeTab === 'listens'): require __DIR__ . '/partials/entity-listens.php'; endif; ?>

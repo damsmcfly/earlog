@@ -849,8 +849,7 @@ if ($user || $profileOwner !== null) {
         verify_csrf();
         $search = trim((string)($_POST['q'] ?? ''));
         $pageNum = max(1, (int)($_POST['page'] ?? 1));
-        $back = (string)($_POST['back'] ?? '');   // a day page deletes too and goes back to itself
-        $back = preg_match('#^(/u/[^/]+)?/\d{4}-\d{2}-\d{2}\.html$#', $back) === 1 ? $back : '';
+        $back = listens_back((string)($_POST['back'] ?? ''));   // a day page or an entity's Listens tab deletes too and goes back to itself
         $historyUrl = static function (int $page) use ($search, $back): string {
             if ($back !== '') return $back;
             $params = array_filter(['q' => $search, 'type' => $search !== '' ? 'listens' : null, 'page' => $page > 1 ? $page : null], static fn($v): bool => $v !== null && $v !== '');
@@ -882,8 +881,8 @@ if ($user || $profileOwner !== null) {
         verify_csrf();
         $search = trim((string)($_POST['q'] ?? ''));
         $pageNum = max(1, (int)($_POST['page'] ?? 1));
-        $back = (string)($_POST['back'] ?? '');
-        $back = preg_match('#^(/u/[^/]+)?/\d{4}-\d{2}-\d{2}\.html$#', $back) === 1 ? $back
+        $back = listens_back((string)($_POST['back'] ?? ''));
+        $back = $back !== '' ? $back
             : '/history?' . http_build_query(array_filter(['q' => $search, 'type' => 'listens', 'page' => $pageNum > 1 ? $pageNum : null], static fn($v): bool => $v !== null && $v !== ''));
         $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['listen_ids'] ?? [])), static fn(int $v): bool => $v > 0)));
         if ($ids === []) { flash('error', t('Select at least one listen to move.')); redirect($back); }
@@ -2875,11 +2874,12 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $ownRelSql = $isCombo ? ' UNION SELECT r.id FROM releases r WHERE r.artist_id = ' . $aid . ' AND NOT EXISTS (SELECT 1 FROM user_release_artists x WHERE x.user_id = :u AND x.release_id = r.id)' : '';
     $comboListens = $comboIds === [] ? '' : ' UNION SELECT id, listened_at, artist_id FROM listens c WHERE c.user_id=:u AND c.artist_id IN (' . implode(',', $comboIds) . ')
                            AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=c.track_id)';
-    $q = $db->prepare('SELECT COUNT(*), MIN(listened_at) FROM (
+    $creditedFrom = '(
                            SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . '))
                            UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $ownRelSql . ')'
                            . $comboListens . '
-                       ) WHERE artist_id IS NOT :a');
+                       )';   // the listens that may count here through a credit: those scrobbled under another artist do (WHERE artist_id IS NOT :a)
+    $q = $db->prepare('SELECT COUNT(*), MIN(listened_at) FROM ' . $creditedFrom . ' WHERE artist_id IS NOT :a');
     $q->execute([':u' => $uid, ':a' => $aid]);
     [$creditedPlays, $creditedFirst] = $q->fetch(PDO::FETCH_NUM);
     $creditedPlays = (int)$creditedPlays;
@@ -3099,11 +3099,24 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $mergeInfo = merge_info($db, $uid, 'artist', $aid); $mergeKind = 'artist';
     $nextHabit = $ownPlays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'artist', $aid);   // the "What comes next" link, when some artist followed it twice
     $overTime = \App\Services\OverTime::years($db, $uid, 'artist', $aid); $otKind = 'artist'; $otId = $aid; $otName = $name;   // the small chart of the heading
-    page('Artist', 'artist', compact('overTime','otKind','otId','otName','nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
+    // The lists of the page, one tab each (/artist/12-name/tracks): Releases (credited ones under them), Tracks (those without a
+    // release first), Listens (its own and its credited ones, as the plays in the header count them; listed only when open).
+    [$tabItems, $activeTab] = entity_tabs((string)artist_href($aid, $name), [
+        'releases' => [t('Releases'), count($releases) + count($creditedReleases)],
+        'tracks' => [t('Tracks'), max(count($tracks), count($unassigned))],
+        'listens' => [t('Listens'), $plays],
+    ], entity_tab_asked($path));
+    $elRows = []; $elPg = null;
+    if ($activeTab === 'listens') {
+        $elPg = list_page($plays, 'listens');
+        $elRows = \App\Services\Timeline::listensOf($db, $uid, 'SELECT id FROM listens WHERE user_id=:u AND artist_id=:a UNION SELECT id FROM ' . $creditedFrom . ' WHERE artist_id IS NOT :a',
+            [':u' => $uid, ':a' => $aid], $elPg, $aid);
+    }
+    page('Artist', 'artist', compact('tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
     exit;
 }
 /* A label's page: the releases of the library it put out (as MusicBrainz lists them) and their artists. */
-if ($method === 'GET' && preg_match('#^/label/(\d+)(?:-[^/]*)?$#', $path, $m)) {
+if ($method === 'GET' && preg_match('#^/label/(\d+)(?:-[^/]*)?(?:/(?:artists|releases|tracks|listens))?$#', $path, $m)) {
     $label = \App\Services\Labels::find($db, (int)$m[1]);
     if ($label === null) { http_response_code(404); page('Not found', 'not-found'); exit; }
     if (($to = \App\Services\Labels::alias($db, $uid, (int)$label['id'])) !== (int)$label['id'] && ($kept = \App\Services\Labels::find($db, $to)) !== null) {
@@ -3120,7 +3133,20 @@ if ($method === 'GET' && preg_match('#^/label/(\d+)(?:-[^/]*)?$#', $path, $m)) {
     $pageTitle = $name;
     $mergeInfo = merge_info($db, $uid, 'label', $lid);
     $overTime = \App\Services\OverTime::years($db, $uid, 'label', $lid); $otKind = 'label'; $otId = $lid; $otName = $name;   // the small chart of the heading
-    page('Label', 'label', compact('overTime', 'otKind', 'otId', 'otName', 'mergeInfo', 'pageTitle', 'lid', 'name', 'mbid', 'plays', 'firstHeard', 'releases', 'artists', 'tracks', 'cover', 'relHints', 'logoUrl', 'logoSource'));
+    // The lists of the page, one tab each (/label/12-name/releases; ?tab=releases of older links too): Artists, Releases, Tracks, Listens.
+    [$tabItems, $activeTab] = entity_tabs((string)label_href($lid, $name), [
+        'artists' => [t('Artists'), count($artists)],
+        'releases' => [t('Releases'), count($releases)],
+        'tracks' => [t('Tracks'), count($tracks)],
+        'listens' => [t('Listens'), (int)$plays],
+    ], entity_tab_asked($path) ?? (isset($_GET['tab']) ? (string)$_GET['tab'] : null));
+    $elRows = []; $elPg = null;
+    if ($activeTab === 'listens') {
+        $elPg = list_page((int)$plays, 'listens');
+        $elRows = \App\Services\Timeline::listensOf($db, $uid, 'SELECT id FROM listens WHERE user_id = :u AND release_id IN (' . \App\Services\Labels::releaseIdsSql() . ')',
+            [':u' => $uid, ':label' => $lid], $elPg);
+    }
+    page('Label', 'label', compact('tabItems', 'activeTab', 'elRows', 'elPg', 'overTime', 'otKind', 'otId', 'otName', 'mergeInfo', 'pageTitle', 'lid', 'name', 'mbid', 'plays', 'firstHeard', 'releases', 'artists', 'tracks', 'cover', 'relHints', 'logoUrl', 'logoSource'));
     exit;
 }
 if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) {
@@ -3278,7 +3304,18 @@ if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) 
     $mergeInfo = merge_info($db, $uid, 'release', $rid); $mergeKind = 'release';
     $nextHabit = $plays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'release', $rid);   // the "What comes next" link, when some release followed it twice
     $overTime = \App\Services\OverTime::years($db, $uid, 'release', $rid); $otKind = 'release'; $otId = $rid; $otName = $name;   // the small chart of the heading
-    page('Release', 'release', compact('overTime','otKind','otId','otName','originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
+    // The lists of the page, one tab each (/release/12-artist/34-title/listens): Tracks, the artists of a compilation, Listens.
+    [$tabItems, $activeTab] = entity_tabs((string)release_href($aid, $artist, $rid, $name), [
+        'tracks' => [t('Tracks'), count($tracks)],
+        'artists' => [t('Artists'), count($participants)],
+        'listens' => [t('Listens'), $plays],
+    ], entity_tab_asked($path));
+    $elRows = []; $elPg = null;
+    if ($activeTab === 'listens') {
+        $elPg = list_page($plays, 'listens');
+        $elRows = \App\Services\Timeline::listensOf($db, $uid, 'SELECT id FROM listens WHERE user_id=:u AND release_id=:r', [':u' => $uid, ':r' => $rid], $elPg);
+    }
+    page('Release', 'release', compact('tabItems','activeTab','elRows','elPg','overTime','otKind','otId','otName','originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
     exit;
 }
 if ($method === 'GET' && preg_match('#^/track/[^/]+/[^/]+/(\d+)#', $path, $m)) {

@@ -137,33 +137,39 @@ document.querySelectorAll('[data-entity-menu]').forEach((menu) => {   // the pag
 })();
 // Delete listens (search results and day pages): the checkboxes, "select all", the floating delete button and its confirmation,
 // and the Move button next to it (its window: views/partials/move-listens-modal.php).
-// Checked rows get .is-checked.
+// Checked rows get .is-checked. The boxes are read when needed: the Listens tab of an entity page swaps its rows for another page
+// of the list (pager.js, "pg:swapped"), which starts with nothing ticked.
 document.querySelectorAll('[data-delete-form]').forEach((form) => {
-  const boxes = Array.from(form.querySelectorAll('input[name="listen_ids[]"]'));
-  const all = form.querySelector('[data-select-all]');
+  const boxes = () => Array.from(form.querySelectorAll('input[name="listen_ids[]"]'));
   const fab = form.querySelector('[data-delete-selected]');
   const moveFab = form.querySelector('[data-move-listens-open]');
-  const count = () => boxes.filter((b) => b.checked).length;
+  const count = () => boxes().filter((b) => b.checked).length;
   const refresh = () => {
-    const n = count();
+    const list = boxes(), n = list.filter((b) => b.checked).length, all = form.querySelector('[data-select-all]');
     fab.hidden = n === 0;
     fab.textContent = earlogTn(n, 'Delete {n} listen', 'Delete {n} listens');
     if (moveFab) { moveFab.hidden = n === 0; moveFab.textContent = earlogTn(n, 'Move {n} listen\u2026', 'Move {n} listens\u2026'); }
-    if (all) { all.checked = n > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
-    boxes.forEach((b) => b.closest('.library-row').classList.toggle('is-checked', b.checked));
+    if (all) { all.checked = n > 0 && n === list.length; all.indeterminate = n > 0 && n < list.length; }
+    list.forEach((b) => b.closest('.library-row').classList.toggle('is-checked', b.checked));
   };
   // Shift-click a box: every box from the one clicked before it to this one takes its state (a range in one go).
   let last = null;
-  boxes.forEach((b) => b.addEventListener('click', (event) => {
-    if (event.shiftKey && last !== null && last !== b) {
-      const [from, to] = [boxes.indexOf(last), boxes.indexOf(b)].sort((x, y) => x - y);
-      for (let i = from; i <= to; i++) boxes[i].checked = b.checked;
+  form.addEventListener('click', (event) => {
+    const b = event.target.closest ? event.target.closest('input[name="listen_ids[]"]') : null;
+    if (!b) return;
+    const list = boxes();
+    if (event.shiftKey && last !== null && last !== b && list.includes(last)) {
+      const [from, to] = [list.indexOf(last), list.indexOf(b)].sort((x, y) => x - y);
+      for (let i = from; i <= to; i++) list[i].checked = b.checked;
     }
     last = b;
     refresh();
-  }));
-  boxes.forEach((b) => b.addEventListener('change', refresh));
-  if (all) all.addEventListener('change', () => { boxes.forEach((b) => { b.checked = all.checked; }); refresh(); });
+  });
+  form.addEventListener('change', (event) => {
+    if (event.target.matches('[data-select-all]')) boxes().forEach((b) => { b.checked = event.target.checked; });
+    refresh();
+  });
+  document.addEventListener('pg:swapped', () => { last = null; refresh(); });
   form.addEventListener('submit', (event) => {
     const n = count();
     if (n === 0) { event.preventDefault(); return; }

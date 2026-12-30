@@ -1,6 +1,6 @@
 <?php
 // A label's page (App\Services\Labels::page()): its artists, its releases and their tracks in your library, most played first. Same layout as the
-// artist and release pages, but one list at a time, in tabs. Each list is paged by 100 (list_page()); the plays bars of a list are scaled
+// artist and release pages, one list at a time, in tabs (Listens too). Each list is paged by 100 (list_page()); the plays bars of a list are scaled
 // on its most played row, whatever its page.
 $artistMax = max_plays($artists ?? []);
 $releaseMax = max_plays($releases ?? []);
@@ -75,17 +75,15 @@ $artistView = list_view('artist');
 <?php if (empty($releases)): ?>
 <section class="panel"><div class="empty-state"><div class="empty-icon">♫</div><strong><?= e(t('No listens yet')) ?></strong><p><?= e(t('None of the releases of this label in your library has been played.')) ?></p></div></section>
 <?php else:
-// The tabs: ?tab=releases, ?tab=tracks (artists without one). Only the active tab's page is sent; a tab link starts its list on page 1.
-$lists = array_filter(['artists' => [$artists, t('Artists')], 'releases' => [$releases, t('Releases')], 'tracks' => [$tracks, t('Tracks')]], static fn(array $l): bool => $l[0] !== []);
-$firstTab = (string)array_key_first($lists);
-$activeTab = isset($lists[$_GET['tab'] ?? '']) ? (string)$_GET['tab'] : $firstTab;
-$labelHref = (string)label_href((int)$lid, $name);
-$tabItems = [];
-foreach ($lists as $key => [, $label]) $tabItems[$key] = [$labelHref . ($key === $firstTab ? '' : '?tab=' . $key), $label];
+// The tabs (entity_tabs(), in the route): each its own address (/label/12-name/releases). Only the open tab's page is sent; a tab
+// link starts its list on page 1.
 $tabsLabel = t('Lists of the label');
 require __DIR__ . '/partials/tabs.php';
-$pg = list_page(count($lists[$activeTab][0]), $activeTab);
-$pageRows = list_slice($lists[$activeTab][0], $pg);
+$lists = ['artists' => $artists, 'releases' => $releases, 'tracks' => $tracks];
+if (isset($lists[$activeTab])) {
+    $pg = list_page(count($lists[$activeTab]), $activeTab);
+    $pageRows = list_slice($lists[$activeTab], $pg);
+}
 ?>
 <?php if ($activeTab === 'artists'): ?>
 <section class="panel"<?= list_panel_attrs($pg) ?>>
@@ -147,6 +145,7 @@ $pageRows = list_slice($lists[$activeTab][0], $pg);
   <?= list_pager($pg) ?>
   </div>
 </section>
+<?php elseif ($activeTab === 'listens'): require __DIR__ . '/partials/entity-listens.php'; ?>
 <?php else: ?>
 <section class="panel"<?= list_panel_attrs($pg) ?>>
   <div class="panel-heading">

@@ -274,6 +274,29 @@ final class Timeline
     private const LISTEN_SQL = 'SELECT id, artist_name, track_name, release_name, listened_at, metadata_json, artist_id, release_id, track_id
                                 FROM listens WHERE user_id = ? AND listened_at >= ? AND listened_at < ? ';
 
+    /**
+     * One page of the Listens tab of an artist, release or label page: the listens $idsSql gives (SQL selecting listen ids, with
+     * its $params), newest first, as history rows. With $artistId (an artist page), a listen is marked 'credited' unless the artists its
+     * row shows are that artist alone: another artist, a combination that includes it ("A & B", a release whose artists were set so),
+     * or it beside others.
+     * @param array{per:int,offset:int} $pg list_page()
+     */
+    public static function listensOf(PDO $db, int $uid, string $idsSql, array $params, array $pg, ?int $artistId = null): array
+    {
+        $q = $db->prepare('SELECT id, artist_name, track_name, release_name, listened_at, metadata_json, artist_id, release_id, track_id
+                            FROM listens WHERE id IN (' . $idsSql . ') ORDER BY listened_at DESC, id DESC LIMIT ' . (int)$pg['per'] . ' OFFSET ' . (int)$pg['offset']);
+        $q->execute($params);
+        $rows = self::withArtwork($db, $uid, $q->fetchAll());   // with the artists each row shows (Library::withArtistLists())
+        if ($artistId !== null) {
+            foreach ($rows as &$row) {
+                $row['credited'] = array_map(static fn(array $a): int => (int)$a['id'], $row['artists']) !== [$artistId];
+            }
+            unset($row);
+        }
+
+        return $rows;
+    }
+
     private static function withArtwork(PDO $db, int $uid, array $rows): array
     {
         foreach ($rows as &$row) {

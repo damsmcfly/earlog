@@ -244,11 +244,11 @@ function is_page_path(string $path): bool {
     $p = (string)parse_url($path, PHP_URL_PATH);
     return preg_match('#^/(today\.html|history|artists|releases|tracks|labels|library|albums)?$#', $p) === 1
         || preg_match('#^/(all-time|top|discovery|pixel-grid|year-to-year|artist-race|monthly-top|lifespans|binges|comebacks|on-repeat|listening-clock|curiosity|decades|fresh-or-old|every-year|weird-stats|eddington|cut-over|nerd-corner|\d{4}(?:-\d{2}){0,2})\.html$#', $p) === 1
-        || preg_match('#^/artist/\d+(-[^/]*)?$#', $p) === 1
-        || preg_match('#^/label/\d+(-[^/]*)?$#', $p) === 1
+        || preg_match('#^/artist/\d+(-[^/]*)?(/(releases|tracks|listens))?$#', $p) === 1   // with its tab (entity_tabs())
+        || preg_match('#^/label/\d+(-[^/]*)?(/(artists|releases|tracks|listens))?$#', $p) === 1
         || preg_match('#^/(artist|release)/\d+/next$#', $p) === 1   // What comes next, loaded into the artist or release page's window
         || preg_match('#^/(artist|release|track|label)/\d+/over-time$#', $p) === 1   // Listening over time: its window, or its page
-        || preg_match('#^/release/(?:[^/]+/)?\d+(-[^/]*)?$#', $p) === 1
+        || preg_match('#^/release/(?:[^/]+/)?\d+(-[^/]*)?(/(artists|tracks|listens))?$#', $p) === 1
         || preg_match('#^/track/[^/]+/[^/]+/\d+(-[^/]*)?$#', $p) === 1;
 }
 
@@ -395,6 +395,34 @@ function label_href(?int $id, ?string $name): ?string {
 }
 function track_href(?int $artistId, ?string $artistName, ?int $releaseId, ?string $releaseTitle, ?int $id, ?string $name): ?string {
     return $id ? purl('/track/' . (int)$artistId . slug_tail($artistName) . '/' . (int)$releaseId . slug_tail($releaseTitle) . '/' . $id . slug_tail($name)) : null;
+}
+/**
+ * The tabs of an artist, release or label page (Releases, Tracks, Listens…), for partials/tabs.php. Each tab is an address of its
+ * own: the page's address (with its name) and the tab's word (/artist/12-name/listens); the first tab's is the page's own address.
+ * A tab without rows is left out. $asked: the tab the address names (entity_tab_asked()); another one, or none, opens the first.
+ * @param array<string, array{0:string,1:int}> $tabs key => [label, number of rows], in their order, the default tab first
+ * @return array{0:array<string, array{0:string,1:string,2:int}>,1:string} the tab items and the open tab ('' without any)
+ */
+function entity_tabs(string $base, array $tabs, ?string $asked): array {
+    $tabs = array_filter($tabs, static fn(array $t): bool => $t[1] > 0);
+    if ($tabs === []) return [[], ''];
+    $first = (string)array_key_first($tabs);
+    $items = [];
+    foreach ($tabs as $key => [$label, $n]) $items[$key] = [$base . ($key === $first ? '' : '/' . $key), $label, $n];
+    return [$items, $asked !== null && isset($tabs[$asked]) ? $asked : $first];
+}
+/** The tab an artist, release or label page's address names (/artist/12-name/listens → 'listens'), or null. */
+function entity_tab_asked(string $path): ?string {
+    return preg_match('#/\d+(?:-[^/]*)?/(artists|releases|tracks|listens)/?$#', $path, $m) === 1 ? $m[1] : null;
+}
+/**
+ * Where deleting or moving listens comes back to: a day page, or the Listens tab of an artist, release or label page (with its page
+ * of the list); '' for anything else.
+ */
+function listens_back(string $back): string {
+    if (str_contains($back, '//')) return '';
+    return preg_match('#^(/u/[^/?\#]+)?/\d{4}-\d{2}-\d{2}\.html$#', $back) === 1
+        || preg_match('#^(/u/[^/?\#]+)?/(artist|release|label)/\d[A-Za-z0-9%._~/-]*(\?listens=\d+)?$#', $back) === 1 ? $back : '';
 }
 /** Every-Year Artist and #1-artist badges of an artist, as HTML (see App\Services\ArtistBadges); empty when it has none. */
 function artist_badges(?int $artistId): string {

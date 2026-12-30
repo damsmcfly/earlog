@@ -108,8 +108,7 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
   details (`release_cache.labels`, JSON, and the `labels` / `release_labels` tables); **Refresh** fetches them again.
 - **Label pages** (`/label/{id}`, `App\Services\Labels`): a label's releases in your library (every release whose MusicBrainz
   release lists it), their artists and their tracks (each with its artist and release), each list most played first with its plays
-  bar and last play; artists and releases have the **List** / **Covers** menu. The three lists are tabs (**Artists**, **Releases**,
-  **Tracks**: `?tab=releases`, `?tab=tracks`); only the active tab's list is sent.
+  bar and last play; artists and releases have the **List** / **Covers** menu. The lists are tabs (below), Listens included.
 - **Editions** on a release page with an MBID (signed in, `views/partials/release-editions-modal.php`): every edition of its album
   (`POST /release/{id}/editions`, `release_group_editions()`: the MusicBrainz release group, one request), the current one first and
   marked, then those with as many tracks, then the others, each part in `editions_sort()` order. Each row shows its cover (Cover Art
@@ -123,7 +122,17 @@ Every page of an account lives under its profile: `/u/<username>/` (the overview
   one found (date, country, format, labels, catalog number), or why there is none; releases already on that label, or without an
   MBID, are left out. **Switch** gives the ticked releases those MBIDs as Edit › MBID does (`release_mbid_replace()`, shared by
   every account), keeps the new edition's labels at once, and fetches their details and covers after the response.
-- **Long lists are paged by 100** on the label, artist, release, track and period pages (label: each tab; artist: releases, credited
+- **Tabs** on artist, release and label pages (`views/partials/tabs.php`, `entity_tabs()`): one list at a time, each tab with its
+  number of rows and an address of its own, the page's address with its name and the tab's word (`/artist/12-name/listens`,
+  `/release/12-artist/34-title/listens`, `/label/5-name/releases`; the first tab is the page's own address, and `?tab=` of a label
+  still opens its tab). Artist: **Releases** (credited releases under them), **Tracks** (tracks without a release first),
+  **Listens**. Release: **Tracks**, **Artists** (a compilation's), **Listens**. Label: **Artists**, **Releases**, **Tracks**,
+  **Listens**. A tab without rows is left out. The panels that ask the owner something (same name, credited artists, MusicBrainz
+  matches) stay above the tabs. **Listens** lists the item's listens, newest first, as history rows (`Timeline::listensOf()`); an
+  artist's are its own and its credited ones (as the plays in its header count them); a row is marked **Credited** unless the artists it shows are that artist alone (so a release whose artists were set to "A & B" has its listens marked on A's page, though they count in A's own plays). Only the open tab's
+  listens are read. Signed in, they can be ticked, deleted and moved as on a day page, which then comes back to that page of the
+  list (`listens_back()`).
+- **Long lists are paged by 100** on the label, artist, release, track and period pages (artist, release and label: Listens; label: each tab; artist: releases, credited
   releases, tracks without a release, tracks; release: compilation artists, tracks; track: listens; all-time, year and month:
   listens), each list on its own:
   `?tracks=3` (`?releases=`, `?credited=`, `?loose=`, `?artists=`, `?listens=`). Below the list: "201–300 of 3,303" and the
