@@ -217,9 +217,9 @@ final class Timeline
         $vars['charts'] = self::charts($db, $uid, $from, $to, $level);
         Profile::lap('hour/day/month charts');
         if ($level === 'all' || $level === 'year') {
-            $vars['growth'] = self::growth($db, $uid);   // a year's page: the whole history, that year's months highlighted
+            // The growth chart (the whole history; a year's page highlights that year's months) is the same on every one of these pages
+            // and on the Overview: the page adds the Overview's saved one ('growth', see overview_charts() in public/index.php).
             $vars['growthYear'] = $level === 'year' ? $y : null;
-            Profile::lap('growth chart');
         }
 
         /* ---- paginated listens of the period ---- */
@@ -677,6 +677,42 @@ final class Timeline
         return $out;
     }
 
+    /**
+     * The first listen of every artist, release and track id: ['artist_id' => [id => listened_at], 'release_id' => …, 'track_id' => …,
+     * 'maxId' => the newest listen id it saw], for discovery ("new in this period" = first listen not before it). One pass for all the
+     * period pages instead of a look into the past for each item of each page. Served as saved while only scrobbles came in since (a
+     * change you make builds it again): the listens it misses all came after it was made, which changes nothing for a period that ends
+     * before them; when one of them is older than $to (an import of old listens), it is made again at once.
+     * @return array{artist_id: array<int,int>, release_id: array<int,int>, track_id: array<int,int>, maxId: int}
+     */
+    public static function firsts(PDO $db, int $uid, int $to): array
+    {
+        static $memo = [];
+        $map = $memo[$uid] ?? ResultCache::remember($db, $uid, 'firsts1', static fn(): array => self::computeFirsts($db, $uid), null, true);
+        // listens added since the map was made (rowids above its newest: the unary + keeps SQLite on the rowid range) older than $to
+        $q = $db->prepare('SELECT 1 FROM listens WHERE id > ? AND +user_id = ? AND +listened_at < ? LIMIT 1');
+        $q->execute([$map['maxId'], $uid, $to]);
+        if ($q->fetchColumn() !== false) {
+            $map = self::computeFirsts($db, $uid);
+        }
+
+        return $memo[$uid] = $map;
+    }
+
+    private static function computeFirsts(PDO $db, int $uid): array
+    {
+        $q = $db->prepare('SELECT COALESCE(MAX(id), 0) FROM listens WHERE user_id = ?');
+        $q->execute([$uid]);
+        $map = ['maxId' => (int)$q->fetchColumn()];
+        foreach (['artist_id', 'release_id', 'track_id'] as $col) {   // GROUP BY over the (user_id, <id>, listened_at) indexes
+            $q = $db->prepare("SELECT {$col}, MIN(listened_at) FROM listens WHERE user_id = ? AND {$col} IS NOT NULL GROUP BY {$col}");
+            $q->execute([$uid]);
+            $map[$col] = array_map('intval', $q->fetchAll(PDO::FETCH_KEY_PAIR));
+        }
+
+        return $map;
+    }
+
     private static function discover(PDO $db, int $uid, int $from, int $to, string $kind): array
     {
         if ($kind === 'artist') {
@@ -701,40 +737,44 @@ final class Timeline
             }
 
             return ['total' => (int)$all['total'], 'fresh' => (int)$all['total'], 'pct' => $all['total'] > 0 ? 100.0 : 0.0, 'top' => $top];
-        } elseif ($from > 0) {
-            $sql = "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM listens p WHERE p.user_id = ? AND p.{$id} = c.id AND p.listened_at < ?) THEN 1 ELSE 0 END), 0) AS fresh FROM ({$cand}) c";
-            $args = [$uid, $from, $uid, $from, $to];
-        } else {
-            $sql = "SELECT COUNT(*) AS total, COUNT(*) AS fresh FROM ({$cand}) c";
-            $args = [$uid, $from, $to];
         }
-        $q = $db->prepare($sql);
-        $q->execute($args);
-        $counts = $q->fetch();
-        $total = (int)($counts['total'] ?? 0);
-        $fresh = (int)($counts['fresh'] ?? 0);
+        // Only ids and counts are grouped (answered from an index); the names of the single winner are read afterwards.
+        $inner = "SELECT {$id} AS id, COUNT(*) AS plays FROM listens WHERE {$range} GROUP BY {$id}";
+        $win = null;
+        if ($from > 0) {
+            // New: first listen ever (firsts(), shared by every period) not before the period. Most played first, then lowest id.
+            $firsts = self::firsts($db, $uid, $to)[$id];
+            $q = $db->prepare($inner);
+            $q->execute([$uid, $from, $to]);
+            $total = $fresh = 0;
+            while (($r = $q->fetch(PDO::FETCH_NUM)) !== false) {
+                $total++;
+                if (($firsts[(int)$r[0]] ?? $from) < $from) {
+                    continue;
+                }
+                $fresh++;
+                if ($win === null || (int)$r[1] > $win['plays'] || ((int)$r[1] === $win['plays'] && (int)$r[0] < $win['id'])) {
+                    $win = ['id' => (int)$r[0], 'plays' => (int)$r[1]];
+                }
+            }
+        } else {
+            $q = $db->prepare("SELECT COUNT(*) FROM ({$cand}) c");
+            $q->execute([$uid, $from, $to]);
+            $total = $fresh = (int)$q->fetchColumn();
+            if ($fresh > 0) {
+                $q = $db->prepare("SELECT c.id, c.plays FROM ({$inner}) c ORDER BY c.plays DESC, c.id LIMIT 1");
+                $q->execute([$uid, $from, $to]);
+                $win = $q->fetch() ?: null;
+            }
+        }
 
         $top = null;
-        if ($fresh > 0) {
-            // Only ids and counts are grouped (answered from an index); the names of the single winner are read afterwards.
-            $inner = "SELECT {$id} AS id, COUNT(*) AS plays FROM listens WHERE {$range} GROUP BY {$id}";
-            if ($from > 0) {
-                $sql = "SELECT c.id, c.plays FROM ({$inner}) c WHERE NOT EXISTS (SELECT 1 FROM listens p WHERE p.user_id = ? AND p.{$id} = c.id AND p.listened_at < ?) ORDER BY c.plays DESC, c.id LIMIT 1";
-                $args = [$uid, $from, $to, $uid, $from];
-            } else {
-                $sql = "SELECT c.id, c.plays FROM ({$inner}) c ORDER BY c.plays DESC, c.id LIMIT 1";
-                $args = [$uid, $from, $to];
-            }
-            $q = $db->prepare($sql);
-            $q->execute($args);
-            $win = $q->fetch();
-            if ($win) {
-                $d = $db->prepare("SELECT {$nameCol} AS name, artist_id, artist_name, release_id, release_name FROM listens WHERE user_id = ? AND {$id} = ? AND listened_at >= ? AND listened_at < ? ORDER BY listened_at DESC LIMIT 1");
-                $d->execute([$uid, (int)$win['id'], $from, $to]);
-                $r = $d->fetch();
-                if ($r) {
-                    $top = self::discoveryItem($db, $uid, $from, $to, $kind, $id, $r + ['id' => (int)$win['id'], 'plays' => (int)$win['plays']]);
-                }
+        if ($win !== null) {
+            $d = $db->prepare("SELECT {$nameCol} AS name, artist_id, artist_name, release_id, release_name FROM listens WHERE user_id = ? AND {$id} = ? AND listened_at >= ? AND listened_at < ? ORDER BY listened_at DESC LIMIT 1");
+            $d->execute([$uid, (int)$win['id'], $from, $to]);
+            $r = $d->fetch();
+            if ($r) {
+                $top = self::discoveryItem($db, $uid, $from, $to, $kind, $id, $r + ['id' => (int)$win['id'], 'plays' => (int)$win['plays']]);
             }
         }
 
@@ -752,7 +792,7 @@ final class Timeline
         }
         $stats = CreditedArtists::period($db, $uid, $from, $to);
         $total = count($stats);
-        $fresh = CreditedArtists::fresh($db, $uid, $from, $stats);
+        $fresh = CreditedArtists::fresh($db, $uid, $from, $stats, self::firsts($db, $uid, $to));
         $top = null;
         foreach ($fresh as $aid => $st) {   // most played first
             $top = CreditedArtists::item($db, $uid, (int)$aid, $st['plays'], $from, $to);

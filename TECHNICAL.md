@@ -1258,12 +1258,18 @@ day or month pages are opened in between.
 
 - **What ends a saved page.** A change you make (any form you send: edits, merges, deletions, settings; signing in or out
   does not count) ends every saved page. New scrobbles, new covers and a new day end most of them too.
+- **Past periods keep their page.** A year, month or day that is over is checked against the listens before its end only
+  (their count and newest id), so new scrobbles do not end its saved page; an import of older listens, a change you make, a
+  new cover or a new day still do.
+- **Shared parts.** The growth chart of the all-time and year pages is the Overview's saved one. Discovery on a period page
+  reads one saved map of the first listen of every artist, release and track (`Timeline::firsts()`) instead of looking into the
+  past for each item; it is made again at once when an imported listen is older than the period's end.
 - **Served as saved, refreshed after.** Top, Discovery, the all-time page, this year's page and the Overview's blocks
   change with every scrobble. They are served as saved while only scrobbles, covers or the date changed since; once the
   answer has been sent, the server builds them again for the next visit, so they are at most one visit behind. The newest
   listens on the all-time and year pages are always read fresh. A change you make is never served from an older copy.
-- **Built again after a change.** After a change you make, the all-time page, this year's page, Top and Discovery are built
-  again in the background, so the next visit does not wait for them.
+- **Built again after a change.** After a change you make, the all-time page, this year's page, the Overview's charts (with
+  the growth chart those pages share), Top and Discovery are built again in the background, so the next visit does not wait for them.
 - Work after the answer needs PHP-FPM or LiteSpeed (`fastcgi_finish_request()` / `litespeed_finish_request()`; most shared
   hosts, OVH included). Elsewhere (Apache's mod_php, `php -S`) nothing runs in the background: a saved page is served
   for up to 10 minutes after new scrobbles, then built while you wait. Only one request at a time does background work

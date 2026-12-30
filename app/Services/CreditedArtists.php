@@ -125,15 +125,25 @@ final class CreditedArtists
      * part of, or a track or release re-credited to them), most played first (earliest first on a tie).
      *
      * @param array<int,array{plays:int,first:int}> $stats period()
+     * @param array|null $firsts Timeline::firsts(), for the periods that have it: no query per artist
      * @return array<int,array{plays:int,first:int}>
      */
-    public static function fresh(PDO $db, int $uid, int $from, array $stats): array
+    public static function fresh(PDO $db, int $uid, int $from, array $stats, ?array $firsts = null): array
     {
         if ($from > 0 && $stats !== []) {
             $map = self::for($db, $uid);
             $combosOf = self::combosOf($db, array_keys($stats));
-            $before = static function (string $col, array $ids) use ($db, $uid, $from): bool {
+            $before = static function (string $col, array $ids) use ($db, $uid, $from, $firsts): bool {
                 if ($ids === []) {
+                    return false;
+                }
+                if ($firsts !== null) {   // Timeline::firsts(): the first listen of every id, already read
+                    foreach ($ids as $id) {
+                        if (($firsts[$col][(int)$id] ?? $from) < $from) {
+                            return true;
+                        }
+                    }
+
                     return false;
                 }
                 $q = $db->prepare("SELECT 1 FROM listens WHERE user_id = ? AND {$col} IN (" . implode(',', array_fill(0, count($ids), '?')) . ') AND listened_at < ? LIMIT 1');

@@ -118,14 +118,28 @@ function overview_block(PDO $db, int $uid, string $block, array $period) {
         : static fn() => \App\Services\Dashboard::discoveries($db, $uid, $period['from'], $period['to']), null, true);
 }
 /**
+ * The all-time hour / day / month charts and the growth chart (Timeline::overviewCharts()), served as saved while only scrobbles
+ * came in since, like the all-time page. The Overview shows them all; the all-time page and the year pages show its growth chart.
+ */
+function overview_charts(PDO $db, int $uid): array {
+    return \App\Services\ResultCache::remember($db, $uid, 'overview-charts', static fn() => \App\Services\Timeline::overviewCharts($db, $uid), null, true);
+}
+/**
  * A period page (all-time, YYYY, YYYY-MM, YYYY-MM-DD) as built by Timeline::build, from the cache. The all-time page and this year's
  * page change with every scrobble: they are served as saved and built again in the background (the newest listens on them are
- * read fresh anyway, see Timeline::refreshListens).
+ * read fresh anyway, see Timeline::refreshListens). A period that is over (a past year, month or day) only reads listens from before
+ * its end: new scrobbles keep its saved page (see ResultCache::remember()'s $until); a change you make still builds it again.
  */
 function timeline_cached(PDO $db, int $uid, string $period, int $pageNum): ?array {
+    $until = null;
+    if (preg_match('/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/', $period, $pm)) {   // the period's end, in the server's time zone like Timeline::build
+        $start = mktime(0, 0, 0, isset($pm[2]) && $pm[2] !== '' ? (int)$pm[2] : 1, isset($pm[3]) && $pm[3] !== '' ? (int)$pm[3] : 1, (int)$pm[1]);
+        $end = isset($pm[3]) && $pm[3] !== '' ? strtotime('+1 day', $start) : (isset($pm[2]) && $pm[2] !== '' ? strtotime('+1 month', $start) : strtotime('+1 year', $start));
+        if ($end !== false && $end <= time()) $until = $end;
+    }
     // the profile prefix is in the key because the cached links carry it
     return \App\Services\ResultCache::remember($db, $uid, 'timeline9:' . profile_base() . ':' . $period . ':' . $pageNum,
-        static fn() => \App\Services\Timeline::build($db, $uid, $period, $pageNum), null, $period === 'all-time' || $period === date('Y'));
+        static fn() => \App\Services\Timeline::build($db, $uid, $period, $pageNum), null, $period === 'all-time' || $period === date('Y'), $until);
 }
 
 /** The rows of My Library's Artists, Releases or Tracks tab ($kind: artists, releases, tracks), most played first, with their pictures and MBIDs. */
@@ -213,6 +227,7 @@ function warm_pages(PDO $db, int $uid): void {
     for ($i = 0; $i < 3; $i++) {
         $rev = \App\Services\ResultCache::revision();
         foreach (['all-time', date('Y')] as $period) timeline_cached($db, $uid, $period, 1);
+        overview_charts($db, $uid);   // their growth chart (and the Overview's charts)
         foreach (['top', 'discovery'] as $page) overview_cached($db, $uid, $page);
         if (\App\Services\ResultCache::revision() === $rev) break;   // no other change meanwhile: the pages are stored
     }
@@ -793,6 +808,10 @@ if ($user || $profileOwner !== null) {
         if ($built[0] === 'timeline' && ($m[1] === 'all-time' || $m[1] === date('Y'))) {
             $built[1] = \App\Services\Timeline::refreshListens($db, $uid, $built[1], $m[1], $pageNum);   // the newest listens are never from the cache
         }
+        if (array_key_exists('growthYear', $built[1])) {   // the all-time and year pages: the growth chart, shared with the Overview
+            $built[1]['growth'] = overview_charts($db, $uid)['growth'];
+            \App\Services\Profile::lap('growth chart');
+        }
         $built[1]['pageTitle'] = $m[1] === 'all-time' ? 'All-time' : $m[1];
         page('Timeline', $built[0], $built[1]);
         exit;
@@ -825,7 +844,7 @@ if ($user || $profileOwner !== null) {
         $onThisDay = $total > 0 ? \App\Services\ResultCache::remember($db, $uid, 'ov-otd2:' . profile_base() . ':' . $day, static fn() => \App\Services\Dashboard::onThisDay($db, $uid), 86400) : ['years' => 0, 'days' => []];
         $playing = now_playing_for($db, $uid);
         // The all-time charts (hours, days, months, growth), served as saved while only scrobbles came in since, like the all-time page.
-        $overviewCharts = $total > 0 ? \App\Services\ResultCache::remember($db, $uid, 'overview-charts', static fn() => \App\Services\Timeline::overviewCharts($db, $uid), null, true) : ['charts' => [], 'growth' => null];
+        $overviewCharts = $total > 0 ? overview_charts($db, $uid) : ['charts' => [], 'growth' => null];
         $charts = $overviewCharts['charts'];
         $growth = $overviewCharts['growth'];
         page('Overview', 'dashboard', compact('total','artists','releases','tracks','labelCount','recent','playing','charts','growth','topPeriod','discPeriod','ovTop','ovDisc','days','onThisDay'));

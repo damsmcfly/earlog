@@ -28,9 +28,12 @@ final class ResultCache
      * @param bool $stale Serve the saved result even when only new scrobbles or covers arrived since, and build it again once the
      *        answer has left (where the server allows it: PHP-FPM, LiteSpeed; elsewhere a result older than 10 minutes is built
      *        at once). A change a person makes (the revision) always ends it.
+     * @param int|null $until For a result that only reads listens before this time (a past year, month or day): only the listens
+     *        before it count in the data version, so new scrobbles keep it. Everything else still ends it as usual: a change a person
+     *        makes (names, MBIDs, merges, artist lists, deletions: the revision), an import of older listens, a new cover, the date.
      * @return T
      */
-    public static function remember(PDO $db, int $uid, string $key, callable $compute, ?int $maxAge = null, bool $stale = false)
+    public static function remember(PDO $db, int $uid, string $key, callable $compute, ?int $maxAge = null, bool $stale = false, ?int $until = null)
     {
         if (Profile::cold()) {
             return $compute();   // ?profile=cold measures the real work, not the cache
@@ -44,7 +47,7 @@ final class ResultCache
             $rev = 'rev' . self::revision();
             // With $maxAge the result is kept up to that many seconds even when new scrobbles or covers arrive; only a change a person
             // makes (the revision) or the age ends it early.
-            $version = $maxAge !== null ? $rev : self::version($db, $uid);
+            $version = $maxAge !== null ? $rev : self::version($db, $uid, false, $until);
             if (is_file($file)) {
                 $data = @unserialize((string)@file_get_contents($file), ['allowed_classes' => false]);
                 if (is_array($data) && array_key_exists('value', $data)) {
@@ -54,7 +57,7 @@ final class ResultCache
                     }
                     if ($stale && ($data['rev'] ?? null) === $rev) {
                         if (self::canDefer()) {
-                            self::later(static fn() => self::store($db, $uid, $file, $compute, $maxAge, $dir));
+                            self::later(static fn() => self::store($db, $uid, $file, $compute, $maxAge, $dir, null, null, $until));
                             return $data['value'];
                         }
                         if (time() - (int)($data['at'] ?? 0) < 600) {
@@ -68,20 +71,20 @@ final class ResultCache
             return $compute();
         }
 
-        return self::store($db, $uid, $file, $compute, $maxAge, $dir, $version, $rev);
+        return self::store($db, $uid, $file, $compute, $maxAge, $dir, $version, $rev, $until);
     }
 
     /** Computes a result and saves it, unless the data changed while computing (then it is returned but not kept). */
-    private static function store(PDO $db, int $uid, string $file, callable $compute, ?int $maxAge, string $dir, ?string $version = null, ?string $rev = null)
+    private static function store(PDO $db, int $uid, string $file, callable $compute, ?int $maxAge, string $dir, ?string $version = null, ?string $rev = null, ?int $until = null)
     {
         if ($version === null) {   // a background refresh: the versions are those seen now
             $rev = 'rev' . self::revision();
-            $version = $maxAge !== null ? $rev : self::version($db, $uid, true);
+            $version = $maxAge !== null ? $rev : self::version($db, $uid, true, $until);
         }
         $value = $compute();
 
         try {
-            if (($maxAge !== null ? 'rev' . self::revision() : self::version($db, $uid, true)) === $version) {
+            if (($maxAge !== null ? 'rev' . self::revision() : self::version($db, $uid, true, $until)) === $version) {
                 if (!is_dir($dir)) {
                     @mkdir($dir, 0750, true);
                 }
@@ -154,23 +157,29 @@ final class ResultCache
         }
     }
 
-    /** @var array<int, string> version() of each account, read once per request (a page asks for several results) */
+    /** @var array<string, string> version() of each account (and $until), read once per request (a page asks for several results) */
     private static array $versions = [];
 
-    private static function version(PDO $db, int $uid, bool $fresh = false): string
+    private static function version(PDO $db, int $uid, bool $fresh = false, ?int $until = null): string
     {
-        if (!$fresh && isset(self::$versions[$uid])) {
-            return self::$versions[$uid];
+        $k = $uid . '|' . ($until ?? '');
+        if (!$fresh && isset(self::$versions[$k])) {
+            return self::$versions[$k];
         }
-        return self::$versions[$uid] = self::readVersion($db, $uid);
+        return self::$versions[$k] = self::readVersion($db, $uid, $until);
     }
 
-    private static function readVersion(PDO $db, int $uid): string
+    private static function readVersion(PDO $db, int $uid, ?int $until = null): string
     {
         $parts = [];
-        $q = $db->prepare('SELECT COUNT(*), MAX(id) FROM listens WHERE user_id = ?');
-        $q->execute([$uid]);
-        $parts[] = implode(':', $q->fetch(PDO::FETCH_NUM) ?: []);
+        if ($until === null) {
+            $q = $db->prepare('SELECT COUNT(*), MAX(id) FROM listens WHERE user_id = ?');
+            $q->execute([$uid]);
+        } else {   // only the listens before $until (the (user_id, listened_at) index): new scrobbles leave it as it is
+            $q = $db->prepare('SELECT COUNT(*), MAX(id) FROM listens WHERE user_id = ? AND listened_at < ?');
+            $q->execute([$uid, $until]);
+        }
+        $parts[] = ($until !== null ? 'to' . $until . ':' : '') . implode(':', $q->fetch(PDO::FETCH_NUM) ?: []);
         // Covers that were fetched meanwhile (the background metadata job): only a NEW cover changes this, not every job write.
         $parts[] = (int)$db->query("SELECT COUNT(*) FROM release_cache WHERE artwork_file IS NOT NULL AND artwork_file <> ''")->fetchColumn();
         $parts[] = implode(':', $db->query('SELECT COUNT(*), COALESCE(MAX(updated_at), 0) FROM release_artwork')->fetch(PDO::FETCH_NUM) ?: []);
