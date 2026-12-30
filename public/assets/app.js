@@ -773,3 +773,39 @@ document.querySelectorAll('[data-scroll-end]').forEach((el) => {
     location.reload();
   });
 })();
+
+// Artist, release, track and label pages: "Listening over time" (over-time-chart.php) opens a window and loads its chart and pixel
+// grid then (GET /<kind>/<id>/over-time), once. On a phone there is no window: the small chart is all there is, and a tap on a bar
+// shows its tooltip (tooltip.js). The pixel grid opens on the week of the item's last listen (data-scroll-to: its column), a few
+// weeks from the right edge; on the page of its own too.
+(function () {
+  function toLastListen(root) {
+    root.querySelectorAll('[data-scroll-to]').forEach(function (el) {
+      var col = Number(el.getAttribute('data-scroll-to')) || 0;
+      el.scrollLeft = Math.max(0, (col + 1) * 16 - el.clientWidth + 48);   // a column is 12 px + a 4 px gap
+    });
+  }
+  toLastListen(document);
+  var link = document.querySelector('[data-over-time-open]');
+  var dialog = document.getElementById('overTimeModal');
+  if (!link || !dialog || typeof dialog.showModal !== 'function') return;
+  var phone = window.matchMedia('(max-width: 620px)');
+  var body = dialog.querySelector('[data-over-time-body]');
+  var loaded = false;
+  link.addEventListener('click', function (event) {
+    event.preventDefault();
+    if (phone.matches) return;
+    dialog.showModal();
+    if (loaded) return;
+    loaded = true;
+    fetch(link.href, { credentials: 'same-origin', headers: { 'X-Earlog-Part': '1' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) { body.innerHTML = html; toLastListen(body); })
+      .catch(function () {
+        loaded = false;
+        body.innerHTML = '<div class="empty-small"></div>';
+        body.firstChild.textContent = earlogT('The chart could not be loaded. Close and try again.');
+      });
+  });
+  dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });   // a click outside the window closes it
+})();

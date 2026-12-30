@@ -2833,6 +2833,24 @@ if ($method === 'GET' && preg_match('#^/(artist|release)/(\d+)/next$#', $path, $
     exit;
 }
 
+/* Listening over time of an artist, release, track or label (App\Services\OverTime): loaded into its page's window when that is
+   opened (X-Earlog-Part), or a page of its own (a new tab, no JavaScript). */
+if ($method === 'GET' && preg_match('#^/(artist|release|track|label)/(\d+)/over-time$#', $path, $m)) {
+    $otName = \App\Services\OverTime::name($db, $uid, $m[1], (int)$m[2]);
+    if ($otName === null) { http_response_code(404); page('Not found', 'not-found'); exit; }
+    $otDetail = \App\Services\OverTime::detail($db, $uid, $m[1], (int)$m[2]);
+    if (($_SERVER['HTTP_X_EARLOG_PART'] ?? '') === '1') {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Vary: X-Earlog-Part');
+        require dirname(__DIR__) . '/views/partials/over-time.php';
+        exit;
+    }
+    $otBack = ['artist' => '/artist/', 'release' => '/release/', 'label' => '/label/'][$m[1]] ?? null;
+    page(ucfirst($m[1]), 'over-time', ['otName' => $otName, 'otDetail' => $otDetail, 'otKind' => $m[1], 'otBack' => $otBack !== null ? purl($otBack . (int)$m[2]) : null,
+        'pageTitle' => $otName . ' · ' . t('Listening over time')]);
+    exit;
+}
+
 /* Detail pages by ID */
 if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $aid = (int)$m[1];
@@ -3080,7 +3098,8 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     $review = can_edit() && review_kind() === 'artists' ? \App\Services\ReviewQueue::state($db, $uid, 'artists', (int)$aid) : null;   // review run: its place in the queue
     $mergeInfo = merge_info($db, $uid, 'artist', $aid); $mergeKind = 'artist';
     $nextHabit = $ownPlays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'artist', $aid);   // the "What comes next" link, when some artist followed it twice
-    page('Artist', 'artist', compact('nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
+    $overTime = \App\Services\OverTime::years($db, $uid, 'artist', $aid); $otKind = 'artist'; $otId = $aid; $otName = $name;   // the small chart of the heading
+    page('Artist', 'artist', compact('overTime','otKind','otId','otName','nextHabit','mergeInfo','mergeKind','review','pageTitle','rank','firstHeard','ownPlays','creditedPlays','artistImage','zoomSet','gallery','aid','name','originalName','mbid','plays','releases','tracks','mergeSub','candidates','credits','creditCandidates','creditPages','creditPictures','creditedReleases','unassigned','sameName','nameDefaultId','nameOverride','relHints','releaseMbids'));
     exit;
 }
 /* A label's page: the releases of the library it put out (as MusicBrainz lists them) and their artists. */
@@ -3100,7 +3119,8 @@ if ($method === 'GET' && preg_match('#^/label/(\d+)(?:-[^/]*)?$#', $path, $m)) {
     $relHints = \App\Services\Library::releaseHints($db, array_column($releases, 'release_id'));
     $pageTitle = $name;
     $mergeInfo = merge_info($db, $uid, 'label', $lid);
-    page('Label', 'label', compact('mergeInfo', 'pageTitle', 'lid', 'name', 'mbid', 'plays', 'firstHeard', 'releases', 'artists', 'tracks', 'cover', 'relHints', 'logoUrl', 'logoSource'));
+    $overTime = \App\Services\OverTime::years($db, $uid, 'label', $lid); $otKind = 'label'; $otId = $lid; $otName = $name;   // the small chart of the heading
+    page('Label', 'label', compact('overTime', 'otKind', 'otId', 'otName', 'mergeInfo', 'pageTitle', 'lid', 'name', 'mbid', 'plays', 'firstHeard', 'releases', 'artists', 'tracks', 'cover', 'relHints', 'logoUrl', 'logoSource'));
     exit;
 }
 if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) {
@@ -3257,7 +3277,8 @@ if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) 
     $fitArtists = array_values(array_unique(array_filter(array_merge([(string)($r['artist_name'] ?? ''), $artist], array_column($releaseArtists, 'name')))));
     $mergeInfo = merge_info($db, $uid, 'release', $rid); $mergeKind = 'release';
     $nextHabit = $plays > 1 && \App\Services\NextUp::hasHabit($db, $uid, 'release', $rid);   // the "What comes next" link, when some release followed it twice
-    page('Release', 'release', compact('originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
+    $overTime = \App\Services\OverTime::years($db, $uid, 'release', $rid); $otKind = 'release'; $otId = $rid; $otName = $name;   // the small chart of the heading
+    page('Release', 'release', compact('overTime','otKind','otId','otName','originalDate','labels','nextHabit','mergeInfo','mergeKind','review','fitArtists','pageTitle','rank','firstHeard','releaseEmpty','rid','aid','name','originalName','artist','plays','tracks','artwork_url','mbid','mergeSub','candidates','customArtwork','metaJob','various','participants','releaseArtists','releaseArtistsEdited','releaseDefaultArtist','sameTitle','titleDefaultId','titleOverride','sameTitleOthers'));
     exit;
 }
 if ($method === 'GET' && preg_match('#^/track/[^/]+/[^/]+/(\d+)#', $path, $m)) {
@@ -3300,7 +3321,8 @@ if ($method === 'GET' && preg_match('#^/track/[^/]+/[^/]+/(\d+)#', $path, $m)) {
     $mergeSub = (string)(\App\Services\Merger::find($db, 'track', $tid)['sub'] ?? '');
     $pageTitle = $name;
     $mergeInfo = merge_info($db, $uid, 'track', $tid); $mergeKind = 'track';
-    page('Track', 'track', compact('mergeInfo','mergeKind','pageTitle','rank','firstHeard','tid','aid','rid','name','originalName','artist','plays','recent','pg','artwork_url','mergeSub','trackArtists','trackArtistsEdited','trackDefaultArtist'));
+    $overTime = \App\Services\OverTime::years($db, $uid, 'track', $tid); $otKind = 'track'; $otId = $tid; $otName = $name;   // the small chart of the heading
+    page('Track', 'track', compact('overTime','otKind','otId','otName','mergeInfo','mergeKind','pageTitle','rank','firstHeard','tid','aid','rid','name','originalName','artist','plays','recent','pg','artwork_url','mergeSub','trackArtists','trackArtistsEdited','trackDefaultArtist'));
     exit;
 }
 

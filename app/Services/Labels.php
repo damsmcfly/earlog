@@ -290,7 +290,7 @@ final class Labels
     }
 
     /** SQL list of the library's release ids on a label (every release whose MBID lists it, or a label this account merged into it). */
-    private static function releaseIdsSql(): string
+    public static function releaseIdsSql(): string
     {
         return "SELECT r.id FROM releases r JOIN release_labels rl ON rl.release_mbid = r.mbid
                 WHERE rl.label_id = :label OR rl.label_id IN (SELECT source_id FROM merge_rules WHERE user_id = :u AND kind = 'label' AND target_id = :label)";

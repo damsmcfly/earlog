@@ -1615,7 +1615,7 @@ final class Overviews
      *
      * @return array{cells:list<?array>,weeks:int,days:int,yearLabels:list<array>,monthLabels:list<array>}
      */
-    private static function pixelGrid(DateTimeImmutable $firstDay, DateTimeImmutable $today, array $daily, array $thresholds, array $milestoneByDay): array
+    public static function pixelGrid(DateTimeImmutable $firstDay, DateTimeImmutable $today, array $daily, array $thresholds, array $milestoneByDay): array
     {
         $cursor = $firstDay->modify('-' . ((int)$firstDay->format('N') - 1) . ' days');   // the Monday of the first week
         $cells = [];

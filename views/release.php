@@ -47,6 +47,7 @@ $trackMax = max_plays($tracks ?? []);
   </div>
   </div>
   <div class="entity-side">
+  <?php require __DIR__ . '/partials/over-time-chart.php'; ?>
   <div class="entity-menu" data-entity-menu>
   <button class="button entity-menu-toggle" type="button" aria-expanded="false" data-entity-menu-toggle><?= e(t('Actions')) ?> <span aria-hidden="true">▾</span></button>
   <div class="entity-actions">

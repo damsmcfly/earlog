@@ -68,6 +68,9 @@
 
   function show(el, x, y) {
     if (!tip) build();
+    // A window opened with showModal() is drawn above the whole page, the tooltip too: inside one, the tooltip goes in it.
+    var host = el.closest('dialog[open]') || document.body;
+    if (tip.parentNode !== host) host.appendChild(tip);
     if (current !== el) { fill(el); current = el; }
     tip.hidden = false;
     place(x, y);
@@ -94,8 +97,16 @@
     if (!current.contains(e.target)) { hide(); return; }
     place(e.clientX, e.clientY);
   });
-  document.addEventListener('pointerdown', hide);   // a click (opening a window…) ends the tooltip
+  // A click (opening a window…) ends the tooltip. A touch has no hover: inside [data-tip-touch] (the small chart of listening over
+  // time) a tap shows the tooltip of what it touches instead, and keeps it until the next tap or a scroll.
+  var touchHeld = false;
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.pointerType !== 'mouse' && e.target.closest && e.target.closest('[data-tip-touch]') ? e.target.closest(SEL) : null;
+    touchHeld = !!el;
+    if (el) show(el, e.clientX, e.clientY); else hide();
+  });
   document.addEventListener('pointerout', function (e) {
+    if (touchHeld && e.pointerType !== 'mouse') return;
     var el = e.target.closest ? e.target.closest(SEL) : null;
     if (el && el === current && !(e.relatedTarget && el.contains(e.relatedTarget))) hide();
   });

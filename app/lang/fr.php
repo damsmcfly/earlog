@@ -2008,4 +2008,13 @@ return [
     'Released {date} · you have v{version}' => 'Publiée le {date} · vous avez la v{version}',
     'You have v{version}' => 'Vous avez la v{version}',
     'View on GitHub' => 'Voir sur GitHub',
+    // Listening over time on artist, release, track and label pages (partials/over-time-chart.php, partials/over-time.php)
+    'Listening over time' => 'Écoute au fil du temps',
+    'Open' => 'Ouvrir',
+    'credited' => 'créditées',
+    'Listening over time of {name}: listens per year since {year}. Opens a chart and a pixel grid.' => "Écoute au fil du temps de {name}{$nb}: écoutes par année depuis {year}. Ouvre une courbe et une grille de pixels.",
+    '{listens} on {days}, since {date}' => '{listens} sur {days}, depuis le {date}',
+    'By {month}: {listens}' => "Fin {month}{$nb}: {listens}",
+    'From the first listen of {name}. Shades rank each day against its own busiest days.' => 'Depuis la première écoute de {name}. Les teintes classent chaque jour par rapport à ses jours les plus chargés.',
+    'The chart could not be loaded. Close and try again.' => "Le graphique n'a pas pu être chargé. Fermez et réessayez.",
 ];

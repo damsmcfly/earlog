@@ -265,4 +265,5 @@ Each gets the MusicBrainz ID of the edition shown, as with Edit › MBID, for ev
     '{span} after the first listen',
     'Each line starts at that artist’s first listen: who caught on fastest.',
     'Running totals on the calendar since the first listen of the artists picked.',
+    'The chart could not be loaded. Close and try again.',
 ];

@@ -247,6 +247,7 @@ function is_page_path(string $path): bool {
         || preg_match('#^/artist/\d+(-[^/]*)?$#', $p) === 1
         || preg_match('#^/label/\d+(-[^/]*)?$#', $p) === 1
         || preg_match('#^/(artist|release)/\d+/next$#', $p) === 1   // What comes next, loaded into the artist or release page's window
+        || preg_match('#^/(artist|release|track|label)/\d+/over-time$#', $p) === 1   // Listening over time: its window, or its page
         || preg_match('#^/release/(?:[^/]+/)?\d+(-[^/]*)?$#', $p) === 1
         || preg_match('#^/track/[^/]+/[^/]+/\d+(-[^/]*)?$#', $p) === 1;
 }

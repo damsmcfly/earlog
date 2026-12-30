@@ -1731,8 +1731,8 @@ h1 .artist-badges{gap:8px;margin-left:12px}
 .library-grid.is-covers .library-rank{position:absolute;top:8px;right:8px;z-index:2;min-width:0;padding:1px 7px;border-radius:999px;background:var(--panel);box-shadow:0 1px 4px var(--shadow);font-size:11px;font-weight:700;color:var(--text)}
 .search-section .panel-tools{display:flex;align-items:center;gap:8px}
 .pagination + .library-grid.is-covers{margin-top:18px}   /* Covers view: the pager above the grid does not touch the first covers */
-.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard){color:var(--accent)}   /* text links on the page background (outside panels), like the breadcrumbs */
-.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard):hover{text-decoration:underline}
+.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard):not(.ot-mini){color:var(--accent)}   /* text links on the page background (outside panels), like the breadcrumbs */
+.page-heading a:not(.button):not(.entity-rank):not(.mb-link):not(.mbid):not(.first-heard):not(.ot-mini):hover{text-decoration:underline}
 /* Artist, release and track headings: the eyebrow, then the cover with the title and the artists line in a larger size. Every
    MusicBrainz icon there has the same size and gap, so the title and the artist line up when both have one. */
 .entity-main,.entity-text{min-width:0}
@@ -1833,6 +1833,8 @@ h1 .artist-badges > .eya-badge{top:-3px}
 .entity-side{margin-left:0;flex:0 1 auto;max-width:50%;align-items:flex-end}
 .entity-side .entity-actions{justify-content:flex-end}
 .entity-side .meta-status{max-width:100%;margin-top:0}
+.entity-side:has(.ot-mini){align-self:stretch;justify-content:flex-end;margin-top:22px}   /* from the top of the cover (under the eyebrow: 15px + 7px) to its bottom */
+.entity-side .ot-mini{margin-bottom:auto}
 @media (max-width:620px){
     .page-heading:has(.entity-header){flex-direction:column;align-items:stretch;gap:14px}
     .entity-main,.entity-side{width:100%;max-width:none}
@@ -2456,3 +2458,38 @@ a.pg-link:hover{border-color:var(--accent);color:var(--accent)}
 .release-notes pre code{padding:0;background:none}
 .release-notes a{color:var(--accent-light)}
 .release-modal .merge-actions{padding:14px 22px;border-top:1px solid var(--line);justify-content:space-between;align-items:center}
+/* Artist, release, track and label pages: listening over time. The small chart at the top of the heading's right column (a
+   link to the window), its bars stacked for an artist's credited plays; on a phone it goes under the heading, shorter. */
+.ot-mini{display:flex;flex-direction:column;gap:6px;width:300px;max-width:100%;box-sizing:border-box;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--text);text-decoration:none}
+.ot-mini:hover .ot-mini-title,.ot-mini:hover .ot-mini-open,.ot-mini:hover .ot-mini-foot>span:not(.ot-keys),.ot-mini:hover .ot-key{text-decoration:underline}   /* each in its own colour */
+.ot-mini:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ot-mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ot-mini-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-soft)}
+.ot-mini-open{font-size:12px;color:var(--accent);white-space:nowrap}
+.ot-bars{display:flex;align-items:flex-end;gap:3px;height:46px}
+.ot-bar{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.ot-bar:hover{background:var(--tint)}
+.ot-own,.ot-cred{min-height:2px;border-radius:var(--radius-small)}
+.ot-own{background:var(--accent)}
+.ot-cred{background:color-mix(in srgb,var(--accent) 45%,var(--panel))}
+.ot-bar-empty::after{content:'';height:2px;border-radius:var(--radius-small);background:var(--line)}
+.ot-mini-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.ot-keys{display:flex;gap:10px}
+.ot-key{display:inline-flex;align-items:center;gap:4px}
+.ot-key::before{content:'';width:8px;height:8px;border-radius:var(--radius-small);background:var(--accent)}
+.ot-key-cred::before{background:color-mix(in srgb,var(--accent) 45%,var(--panel))}
+/* Its window (and its page): the running total, then the pixel grid */
+.over-time-modal{width:min(94vw,1000px);max-height:90vh;overflow:auto}
+.ot-summary{margin:4px 0 6px;font-size:13px;color:var(--text-soft)}
+.ot-section{margin-top:18px}
+.ot-heading{margin:0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft)}
+.ot-sub{margin:2px 0 10px;font-size:12px;color:var(--muted)}
+.ot-linechart{padding:6px 12px 26px 46px}
+.ot-linechart .linechart-plot{height:200px}
+@media (max-width:620px){
+    .entity-side .ot-mini{order:2;width:100%;margin-bottom:0}
+    .entity-side:has(.ot-mini){margin-top:0}
+    .ot-mini{cursor:default}
+    .ot-mini-open{display:none}
+    .ot-bars{height:22px}
+}

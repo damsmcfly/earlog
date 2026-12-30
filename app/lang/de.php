@@ -2118,4 +2118,13 @@ return [
     '{n} edition on MusicBrainz.' => '{n} Ausgabe bei MusicBrainz.',
     '{n} editions on MusicBrainz.' => '{n} Ausgaben bei MusicBrainz.',
     'The current MBID is not among them any more.' => 'Die aktuelle MBID ist nicht mehr dabei.',
+    // Listening over time on artist, release, track and label pages (partials/over-time-chart.php, partials/over-time.php)
+    'Listening over time' => 'Hören im Lauf der Zeit',
+    'Open' => 'Öffnen',
+    'credited' => 'mit Beteiligung',
+    'Listening over time of {name}: listens per year since {year}. Opens a chart and a pixel grid.' => 'Hören im Lauf der Zeit von {name}: Wiedergaben pro Jahr seit {year}. Öffnet ein Diagramm und ein Pixelraster.',
+    '{listens} on {days}, since {date}' => '{listens} an {days}, seit {date}',
+    'By {month}: {listens}' => 'Bis {month}: {listens}',
+    'From the first listen of {name}. Shades rank each day against its own busiest days.' => 'Ab der ersten Wiedergabe von {name}. Die Farbtöne ordnen jeden Tag im Vergleich zu seinen eigenen meistgehörten Tagen ein.',
+    'The chart could not be loaded. Close and try again.' => 'Das Diagramm konnte nicht geladen werden. Schließe es und versuche es erneut.',
 ];
