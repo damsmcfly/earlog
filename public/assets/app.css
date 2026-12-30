@@ -1974,7 +1974,10 @@ h1 .artist-badges > .eya-badge{top:-3px}
 .stat-artists,.tab-artists{--kind:var(--green)}
 .stat-releases,.tab-releases{--kind:var(--warn)}
 .stat-tracks,.tab-tracks{--kind:var(--milestone)}
-.stat-labels,.tab-labels{--kind:var(--error)}
+/* Labels: a colour worked out per theme to stay away from the accent and the three colours above (App\Services\Theme::labelsColour(),
+   sent with the theme). Outside the :root block of the variables, so the Theme tab does not offer it; this is Earlog's own palette's. */
+:root{--labels:#617eed}
+.stat-labels,.tab-labels{--kind:var(--labels)}
 .stat-listens,.tab-listens{--kind:var(--accent)}   /* Listens (artist, release and label pages): the accent, as Earlog is about listens */
 a.stat-card{color:inherit;text-decoration:none;transition:background .15s}
 .stat-listens,.stat-artists,.stat-releases,.stat-tracks,.stat-labels{border-left:3px solid var(--kind)}

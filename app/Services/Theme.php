@@ -297,8 +297,83 @@ final class Theme
     public static function css(array $saved): string
     {
         $decl = '';
-        foreach (self::clean($saved) as $name => $value) if ($name !== 'preset') $decl .= $name . ':' . $value . ';';
+        $clean = self::clean($saved);
+        foreach ($clean as $name => $value) if ($name !== 'preset') $decl .= $name . ':' . $value . ';';
+        if ($decl !== '') $decl .= '--labels:' . self::labelsColour($clean) . ';';   // with Earlog's own palette, app.css has it
         return $decl === '' ? '' : ':root{' . $decl . '}';
+    }
+
+    /**
+     * The colour of labels (the Overview's Labels card, My Library's Labels tab), worked out from the theme rather than set: the hue
+     * farthest from the accent (the Listens card and tabs) and from the artists, releases and tracks colours (--green, --warn,
+     * --milestone), with the lightness and chroma of the theme's --error, so it suits the palette. No fixed colour could do this:
+     * every hue is some theme's accent. Worked out in OKLCH, where one lightness looks as light whatever the hue (a blue as light as
+     * a red in HSL looks much darker). A grey colour does not count.
+     * @param array<string, string> $clean clean() of the theme (missing variables: app.css's defaults)
+     */
+    public static function labelsColour(array $clean): string
+    {
+        $value = static function (string $name) use ($clean): string {
+            $v = $clean[$name] ?? self::normalise('color', self::resolve(self::defaults()[$name] ?? '#808080'));
+            return self::validate('color', $v) ?? '#808080';
+        };
+        $taken = [];
+        foreach (['--accent', '--green', '--warn', '--milestone'] as $name) {
+            [, $c, $h] = self::oklch($value($name));
+            if ($c >= 0.04) $taken[] = $h;
+        }
+        $best = 280.0; $bestGap = -1.0;
+        for ($h = 0; $h < 360; $h += 5) {
+            $gap = 360.0;
+            foreach ($taken as $t) $gap = min($gap, 180 - abs(180 - abs($h - $t)));
+            if ($gap > $bestGap) { $best = (float)$h; $bestGap = $gap; }
+        }
+        [$l, $c] = self::oklch($value('--error'));
+        $light = self::scheme($clean) === 'light';
+        $l = $light ? max(0.45, min(0.58, $l)) : max(0.62, min(0.75, $l));
+        $c = max(0.10, min(0.17, $c));
+        for (; $c > 0; $c -= 0.005) {   // the most colourful version the screen can show
+            $rgb = self::fromOklch($l, $c, $best);
+            if ($rgb !== null) return $rgb;
+        }
+        return self::fromOklch($l, 0, $best) ?? '#808080';
+    }
+
+    /** #rrggbb as OKLCH: [lightness 0-1, chroma, hue in degrees]. */
+    private static function oklch(string $hex): array
+    {
+        $lin = array_map(static function (string $h): float {
+            $v = hexdec($h) / 255;
+            return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+        }, str_split(ltrim($hex, '#'), 2));
+        [$r, $g, $b] = $lin;
+        $l = (0.4122214708 * $r + 0.5363325363 * $g + 0.0514459929 * $b) ** (1 / 3);
+        $m = (0.2119034982 * $r + 0.6806995451 * $g + 0.1073969566 * $b) ** (1 / 3);
+        $s = (0.0883024619 * $r + 0.2817188376 * $g + 0.6299787005 * $b) ** (1 / 3);
+        $L = 0.2104542553 * $l + 0.7936177850 * $m - 0.0040720468 * $s;
+        $A = 1.9779984951 * $l - 2.4285922050 * $m + 0.4505937099 * $s;
+        $B = 0.0259040371 * $l + 0.7827717662 * $m - 0.8086757660 * $s;
+        return [$L, sqrt($A * $A + $B * $B), fmod(rad2deg(atan2($B, $A)) + 360, 360)];
+    }
+
+    /** OKLCH as #rrggbb, or null when the screen cannot show it (outside sRGB). */
+    private static function fromOklch(float $L, float $C, float $H): ?string
+    {
+        $A = $C * cos(deg2rad($H)); $B = $C * sin(deg2rad($H));
+        $l = ($L + 0.3963377774 * $A + 0.2158037573 * $B) ** 3;
+        $m = ($L - 0.1055613458 * $A - 0.0638541728 * $B) ** 3;
+        $s = ($L - 0.0894841775 * $A - 1.2914855480 * $B) ** 3;
+        $rgb = [4.0767416621 * $l - 3.3077115913 * $m + 0.2309699292 * $s,
+                -1.2684380046 * $l + 2.6097574011 * $m - 0.3413193965 * $s,
+                -0.0041960863 * $l - 0.7034186147 * $m + 1.7076147010 * $s];
+        $out = '#';
+        foreach ($rgb as $v) {
+            if ($v < -0.0005 || $v > 1.0005) return null;
+            $v = max(0.0, min(1.0, $v));
+            $v = $v <= 0.0031308 ? 12.92 * $v : 1.055 * $v ** (1 / 2.4) - 0.055;
+            $out .= sprintf('%02x', (int)round($v * 255));
+        }
+        return $out;
     }
 
     /** The name a visitor's theme menu stores for Earlog's own palette (the ready-made themes go by their names). */

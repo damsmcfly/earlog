@@ -498,6 +498,9 @@ only says how many (*99 releases merged into this ›*) and links to its group i
   `--input-bg` (text fields and dropdowns), `--control-bg` (buttons, button groups, tabs) and `--inset-bg` (cover placeholders,
   tooltips, MBID chips, month labels, warning notices) start from `--side`, and `--input-text`, `--control-text` and `--inset-text`
   from `--text`; a saved theme keeps their own values, so changing the sidebar or the main text later leaves them alone.
+  One colour is not offered: `--labels` (the Overview's Labels card, My Library's Labels tab) is worked out from the theme
+  (`Theme::labelsColour()`): the hue farthest from the accent and from the artists, releases and tracks colours, as light and
+  as colourful as the theme's `--error` (in OKLCH), so it never looks like the Listens card next to it, whatever the accent.
   A **Theme** dropdown above the rows fills in every colour from one of twenty ready-made themes (dark: Midnight,
   Forest, Amethyst, Ember, Ocean, Gruvbox Dark, Monokai Pro, Monokai Pro Classic, Monokai Pro Spectrum, Monokai Pro Ristretto, Monokai Pro Octagon, Monokai Pro Machine; light: Paper, Sky, Mint, Lavender, Sand, Gruvbox Light, Monokai Pro Light, Monokai Pro Sun) or the original palette, leaving corners alone;
   nothing is saved until **Save theme**. The chosen theme is stored with the colours (`preset`; for themes saved without it, the ready-made theme with the same background and accent) and is the baseline of the rows: a colour shows a dot when it differs from that theme's value, corners when they differ from the defaults. Light themes also store `color-scheme: light` so native controls and scrollbars follow.
