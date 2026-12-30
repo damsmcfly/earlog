@@ -333,12 +333,16 @@ if ($solo !== null) {
     }
 }
 
-/* Theme: a profile is shown with its owner's theme, the account's own pages (settings) with the account's. */
+/* Theme: a profile is shown with its owner's theme, the account's own pages (settings) with the account's. A visitor (not signed in)
+   who picked another one in the sidebar's menu sees that one: only in their browser, nothing is stored on the server. */
 $themeUid = $profileOwner !== null ? (int)$profileOwner['id'] : ($viewer !== null ? (int)$viewer['id'] : 0);
 if ($themeUid > 0) {
     $q = $db->prepare('SELECT theme FROM users WHERE id = ?');
     $q->execute([$themeUid]);
     $savedTheme = \App\Services\Theme::decode((string)$q->fetchColumn());
+    if ($viewer === null && ($picked = visitor_theme()) !== '') {
+        $savedTheme = \App\Services\Theme::forVisitor($picked) ?? $savedTheme;
+    }
     user_theme_css(\App\Services\Theme::css($savedTheme));
     tab_icon($savedTheme);   // the browser tab's icon in the theme's colours
     $q->closeCursor();   // a half-read query would keep an old snapshot, and later writes of this request could fail as "database is locked"

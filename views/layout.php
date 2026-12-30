@@ -100,6 +100,22 @@ window.earlogTn = function (n, one, many, vars) {
       <a class="signin-link" href="/login"><?= e(t('Sign in')) ?></a>
     </div>
     <?php endif; ?>
+    <?php if (!$user && $owner !== null): $visitorTheme = visitor_theme(); ?>
+    <div class="visitor-theme">   <!-- visitors: try the ready-made themes; kept in a cookie of their browser only -->
+      <label for="visitor-theme"><?= e(t('Theme')) ?></label>
+      <select id="visitor-theme" data-visitor-theme>
+        <option value=""<?= $visitorTheme === '' ? ' selected' : '' ?>><?= e(t('This profile\'s theme')) ?></option>
+        <option value="<?= e(\App\Services\Theme::VISITOR_ORIGINAL) ?>"<?= $visitorTheme === \App\Services\Theme::VISITOR_ORIGINAL ? ' selected' : '' ?>><?= e(t('Earlog (original, dark)')) ?></option>
+        <?php foreach (['dark' => t('Dark'), 'light' => t('Light')] as $sc => $label): ?>
+        <optgroup label="<?= e($label) ?>">
+          <?php foreach (\App\Services\Theme::presets() as $pname => $pr): if ($pr['scheme'] !== $sc) continue; ?>
+          <option value="<?= e($pname) ?>"<?= $visitorTheme === $pname ? ' selected' : '' ?>><?= e($pname) ?></option>
+          <?php endforeach; ?>
+        </optgroup>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <?php endif; ?>
     <?php if ($user && ($update = \App\Services\UpdateCheck::available()) !== null): ?>
     <a class="update-button" href="<?= e($update['url']) ?>" target="_blank" rel="noopener" title="<?= e(t('What is new, and how to update')) ?>"<?= trim($update['notes']) !== '' ? ' data-release-open' : '' ?>><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8 11l4-4 4 4"/></svg><?= e(t('earlog {version} is out', ['version' => $update['version']])) ?></a>
     <?php if (trim($update['notes']) !== '') require __DIR__ . '/partials/release-modal.php'; ?>

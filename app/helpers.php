@@ -310,6 +310,15 @@ function login_path_for(string $set): string {
 }
 
 /** Whether the sign-in page has an address of its own (EARLOG_LOGIN_PATH): then nothing on the site links or leads to it. */
+/**
+ * The theme a visitor (not signed in) picked in the sidebar's menu, from its cookie: a ready-made theme's name, or
+ * Theme::VISITOR_ORIGINAL; '' when none was picked (the profile's own theme). Only the visitor's browser keeps it.
+ */
+function visitor_theme(): string {
+    $name = $_COOKIE['earlog_theme'] ?? '';
+    return is_string($name) && ($name === \App\Services\Theme::VISITOR_ORIGINAL || isset(\App\Services\Theme::presets()[$name])) ? $name : '';
+}
+
 function login_hidden(): bool {
     return login_path() !== '/login';
 }

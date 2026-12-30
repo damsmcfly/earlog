@@ -14,7 +14,6 @@
     --accent-bg: #262626;
     --on-accent: var(--text);   /* text on primary buttons */
     --green: #80c6a0;
-    --radius: 0px;
     --radius: 6px;
     --radius-button: 6px;
     --radius-small: 2px;   /* bars, pixel squares, swatches: small items that would look like pills or dots with more */
@@ -2019,6 +2018,10 @@ a.stat-card:hover{background:var(--bg)}
 .source-link{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none}
 .source-link svg{display:block;flex:none}
 .source-link:hover,.source-link:focus-visible{color:var(--text)}
+/* Sidebar: visitors' theme menu, above the version */
+.visitor-theme{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:11px;color:var(--muted)}
+.visitor-theme select{flex:1;min-width:0;padding:4px 6px;font:inherit;font-size:11px;color:var(--control-text);background:var(--control-bg);border:1px solid var(--line);border-radius:var(--radius-button)}
+.visitor-theme select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 /* The Earlog mark (brand_mark()): light bars on the accent tile */
 .brand-mark{color:var(--white)}
 .brand-mark svg{display:block;width:100%;height:100%}

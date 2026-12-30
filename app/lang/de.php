@@ -1256,6 +1256,7 @@ return [
     'The colours and corners of your pages, also as visitors see your profile. Changes show here as you make them; {save} keeps them. A dot marks a colour you changed from the chosen theme; ↺ puts it back.' => 'Farben und Ecken deiner Seiten, auch für Besucher deines Profils. Änderungen siehst du hier sofort; {save} übernimmt sie. Ein Punkt markiert Farben, die vom gewählten Design abweichen; ↺ setzt sie zurück.',
     'Save theme' => 'Design speichern',
     'Earlog (original, dark)' => 'Earlog (Original, dunkel)',
+    'This profile\'s theme' => 'Theme dieses Profils',
     'Dark' => 'Dunkel',
     'Light' => 'Hell',
     'Picking one fills in the colours below (corners stay as they are). Adjust anything, then Save theme.' => 'Die Auswahl füllt die Farben unten aus (Ecken bleiben, wie sie sind). Passe an, was du willst, dann „Design speichern“.',

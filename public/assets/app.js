@@ -760,3 +760,16 @@ document.querySelectorAll('[data-scroll-end]').forEach((el) => {
   dialog.querySelector('[data-release-close]').addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });   // a click outside the window closes it
 })();
+
+// Visitors (not signed in): the sidebar's theme menu. The choice is kept in a cookie of this browser only, and the page is loaded
+// again so the server draws it in that theme (no flash of the old colours). "This profile's theme" removes the cookie.
+(function () {
+  var select = document.querySelector('[data-visitor-theme]');
+  if (!select) return;
+  select.addEventListener('change', function () {
+    document.cookie = select.value === ''
+      ? 'earlog_theme=; path=/; max-age=0; samesite=lax'
+      : 'earlog_theme=' + encodeURIComponent(select.value) + '; path=/; max-age=31536000; samesite=lax';
+    location.reload();
+  });
+})();

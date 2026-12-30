@@ -462,7 +462,9 @@ only says how many (*99 releases merged into this ›*) and links to its group i
   surfaces, text, accent, notices, jobs and badges, corners) with a short note on what it paints, a colour picker (plus an opacity
   slider for see-through colours) or a px field, a live preview, ↺ to put one value back to the chosen theme's and **Reset all to default**. Only the
   values that differ from the defaults are stored (`users.theme`, JSON); a profile is shown with its owner's theme, visitors
-  included. The list is read from `app.css` itself, so a new variable appears in the tab by itself (add its description in
+  included. Visitors (not signed in) also get a **Theme** menu at the bottom of the sidebar to try the ready-made themes or the
+  original palette on that profile, as they come, with the default corners (`Theme::forVisitor()`): the choice is kept only in their browser
+  (`earlog_theme` cookie, one year; only names from the menu are read) and changes nothing on the server. The list is read from `app.css` itself, so a new variable appears in the tab by itself (add its description in
   `app/Services/Theme.php`). Values are checked strictly (`#rrggbb`, `rgba()`, 0–40 px) before they reach the page.
   `--input-bg` (text fields and dropdowns), `--control-bg` (buttons, button groups, tabs) and `--inset-bg` (cover placeholders,
   tooltips, MBID chips, month labels, warning notices) start from `--side`, and `--input-text`, `--control-text` and `--inset-text`

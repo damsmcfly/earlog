@@ -1118,6 +1118,7 @@ return [
     'The colours and corners of your pages, also as visitors see your profile. Changes show here as you make them; {save} keeps them. A dot marks a colour you changed from the chosen theme; ↺ puts it back.' => "Les couleurs et les coins de vos pages, aussi tels que les visiteurs voient votre profil. Les changements s'affichent ici au fur et à mesure{$nnb}; {save} les garde. Un point signale une couleur modifiée par rapport au thème choisi{$nnb}; ↺ la rétablit.",
     'Save theme' => "Enregistrer le thème",
     'Earlog (original, dark)' => "Earlog (d'origine, sombre)",
+    'This profile\'s theme' => 'Thème de ce profil',
     'Dark' => "Sombres",
     'Light' => "Clairs",
     'Picking one fills in the colours below (corners stay as they are). Adjust anything, then Save theme.' => "En choisir un remplit les couleurs ci-dessous (les coins restent tels quels). Ajustez ce que vous voulez, puis Enregistrer le thème.",

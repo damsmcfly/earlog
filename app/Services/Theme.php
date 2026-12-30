@@ -301,6 +301,23 @@ final class Theme
         return $decl === '' ? '' : ':root{' . $decl . '}';
     }
 
+    /** The name a visitor's theme menu stores for Earlog's own palette (the ready-made themes go by their names). */
+    public const VISITOR_ORIGINAL = 'earlog';
+
+    /**
+     * What a visitor sees after picking a theme in the sidebar's menu: that ready-made theme, or Earlog's own palette (VISITOR_ORIGINAL),
+     * as it comes: nothing of the profile's theme is kept, so the corners are app.css's defaults. Null for a name that is neither: the
+     * profile's theme stays.
+     * @return array<string, string>|null
+     */
+    public static function forVisitor(string $name): ?array
+    {
+        if ($name === self::VISITOR_ORIGINAL) return [];
+        if (!isset(self::presets()[$name])) return null;
+        $p = self::presets()[$name];
+        return self::clean($p['vars'] + ['preset' => $name] + ($p['scheme'] === 'light' ? ['color-scheme' => 'light'] : []));
+    }
+
     /** @return array<string, string> the overrides stored for an account */
     public static function decode(?string $json): array
     {
