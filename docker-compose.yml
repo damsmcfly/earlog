@@ -15,6 +15,8 @@ services:
       # EARLOG_MUSICBRAINZ_URL: "http://192.168.1.20:5000"
       # "0": never ask GitHub whether a newer Earlog is out (once a day; nothing but the version is sent).
       # EARLOG_UPDATE_CHECK: "0"
+      # The address people reach this server at: the stats API's links start with it, even when a program calls it as http://earlog.
+      # EARLOG_PUBLIC_URL: "https://music.example.com"
       # A sign-in address of your own, such as /my-door (empty: /login).
       EARLOG_LOGIN_PATH: ""
       # open: anyone can create an account. closed: only the first account (default).

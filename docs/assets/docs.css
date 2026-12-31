@@ -40,6 +40,10 @@
     --tip-bg: #20332a;
     --warn: #e5a000;
     --warn-bg: rgba(229, 160, 0, .12);
+    --json-key: #8fb8e8;
+    --json-string: #80c6a0;
+    --json-number: #e0a96d;
+    --json-literal: #e07a7a;
     --radius: 6px;
 }
 @media (prefers-color-scheme: light) {
@@ -62,6 +66,10 @@
         --tip-bg: #e7f3ec;
         --warn: #9a6a00;
         --warn-bg: #fbf1dc;
+        --json-key: #2f5f9a;
+        --json-string: #2f7a52;
+        --json-number: #a35a00;
+        --json-literal: #9a2f2f;
     }
 }
 
@@ -165,6 +173,13 @@ pre {
     padding: 14px 16px; overflow-x: auto; line-height: 1.55;
 }
 pre code { background: none; border: 0; padding: 0; font-size: 13px; word-break: normal; }
+/* JSON examples, coloured by docs.js: property names, strings, numbers, true / false / null, and the punctuation */
+.tok-key, .tok-keyword, .tok-tag { color: var(--json-key); }
+.tok-string { color: var(--json-string); }
+.tok-number, .tok-attr { color: var(--json-number); }
+.tok-literal, .tok-variable { color: var(--json-literal); }
+.tok-punct { color: var(--muted); }
+.tok-comment { color: var(--muted); font-style: italic; }
 .copy-button {
     position: absolute; top: 8px; right: 8px; font: 600 11px 'Inter', sans-serif; color: var(--muted); background: var(--panel);
     border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; cursor: pointer; opacity: 0; transition: opacity .15s;

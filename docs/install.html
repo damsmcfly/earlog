@@ -36,6 +36,15 @@
         <a href="exporting.html">Exporting and moving</a>
       </div>
       <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
+      </div>
+      <div class="nav-group">
         <div class="nav-label">Running a server</div>
         <a href="administration.html">Running a server</a>
         <a href="reference.html">Reference</a>
@@ -60,7 +69,7 @@ itself. You only need the project&rsquo;s <code>docker-compose.yml</code>.</p>
   <li><p>Put <code>docker-compose.yml</code> in an empty folder, open it and set at least your time zone and a contact for MusicBrainz
     (see <a href="#docker-settings">the settings below</a>).</p></li>
   <li><p>In that folder, download the image and start it:</p>
-<pre><code>docker compose up -d</code></pre></li>
+<pre><code class="lang-shell">docker compose up -d</code></pre></li>
   <li><p>Open <code>http://localhost:4180</code>, or your server's address on port 4180, and <a href="#first-account">create your account</a>.</p></li>
 </ol>
 
@@ -117,7 +126,7 @@ the left number of <code>ports:</code>: change <code>"4180:80"</code> to <code>"
 <p>Everyone here means the accounts and programs of the NAS itself: the folder is not shared on the network by this.</p>
 
 <h3 id="docker-commands">Useful commands</h3>
-<pre><code># What the background jobs report
+<pre><code class="lang-shell"># What the background jobs report
 docker compose logs -f
 
 # Run a command-line script

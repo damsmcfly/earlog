@@ -114,7 +114,31 @@ final class WeirdStats
         $q->execute([$uid]);
         $first = $q->fetch(PDO::FETCH_ASSOC) ?: null;
         $q->closeCursor();
-        $perDay = LocalTime::perLocalDay($db, $uid, 0, 4102444800);   // local day number => listens
+        $cards = self::days($db, $uid, 0, 4102444800);
+        $firstTs = $first !== null ? (int)$first['listened_at'] : time();
+        $days = (int)round((strtotime('today') - strtotime(date('Y-m-d', $firstTs))) / 86400);   // round: a day of 23 or 25 hours on the way
+        $firstRow = null;
+        if ($first !== null) {
+            $tid = $first['track_id'] !== null ? (int)$first['track_id'] : null;
+            $firstRow = ['ts' => $firstTs, 'track' => (string)$first['track_name'], 'artist' => (string)$first['artist_name'],
+                'trackHref' => \track_href($first['artist_id'] !== null ? (int)$first['artist_id'] : null, (string)$first['artist_name'],
+                    $first['release_id'] !== null ? (int)$first['release_id'] : null, (string)$first['release_name'], $tid, (string)$first['track_name']),
+                'artistHref' => \artist_href($first['artist_id'] !== null ? (int)$first['artist_id'] : null, (string)$first['artist_name'])];
+        }
+
+        return ['first' => $firstRow, 'days' => $days] + $cards;
+    }
+
+    /**
+     * The numbers of the cards drawn from the listens per local day, over a period (the API's info) or the whole history (the page):
+     * the days with listens, the Eddington number, and the year, month and day with the most listens ([key, listens], the oldest
+     * of a tie; null without listens).
+     *
+     * @return array{activeDays:int,eddington:int,year:?array{0:string,1:int},month:?array{0:string,1:int},day:?array{0:string,1:int}}
+     */
+    public static function days(PDO $db, int $uid, int $from, int $to): array
+    {
+        $perDay = LocalTime::perLocalDay($db, $uid, $from, $to);   // local day number => listens; kept for the whole history
         $years = $months = [];
         $bestDay = null;
         foreach ($perDay as $d => $n) {
@@ -134,19 +158,8 @@ final class WeirdStats
 
             return [$k, (int)$a[$k]];
         };
-        $firstTs = $first !== null ? (int)$first['listened_at'] : time();
-        $days = (int)round((strtotime('today') - strtotime(date('Y-m-d', $firstTs))) / 86400);   // round: a day of 23 or 25 hours on the way
-        $firstRow = null;
-        if ($first !== null) {
-            $tid = $first['track_id'] !== null ? (int)$first['track_id'] : null;
-            $firstRow = ['ts' => $firstTs, 'track' => (string)$first['track_name'], 'artist' => (string)$first['artist_name'],
-                'trackHref' => \track_href($first['artist_id'] !== null ? (int)$first['artist_id'] : null, (string)$first['artist_name'],
-                    $first['release_id'] !== null ? (int)$first['release_id'] : null, (string)$first['release_name'], $tid, (string)$first['track_name']),
-                'artistHref' => \artist_href($first['artist_id'] !== null ? (int)$first['artist_id'] : null, (string)$first['artist_name'])];
-        }
 
-        return ['first' => $firstRow, 'days' => $days, 'eddington' => self::eddington($perDay), 'activeDays' => count($perDay),
-            'year' => $best($years), 'month' => $best($months), 'day' => $bestDay];
+        return ['activeDays' => count($perDay), 'eddington' => self::eddington($perDay), 'year' => $best($years), 'month' => $best($months), 'day' => $bestDay];
     }
 
     /** @return array<string,mixed> */

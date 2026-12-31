@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The stats API - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html" aria-current="page">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="sidebar-version">v1.1.8 · <a class="source-link" href="https://github.com/damsmcfly/earlog" title="Earlog's source code (AGPL v3)"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source</a></div>
+        <div class="sidebar-copy">© 2026 Damien Gosset · <a href="https://www.sweeep.fr">sweeep.fr</a></div>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Stats API</div>
+        <h1>The stats API</h1>
+<p class="lead">Show your listens and your most played artists, releases, tracks and labels on another website or in another program.</p>
+
+<p>Earlog answers in JSON at addresses in the style of ListenBrainz's API, so programs made for ListenBrainz can often read it by
+changing only the server's address. It only reads: nothing you do with it changes your data. Replace <code>music.example.com</code>
+with your server's address and <code>damien</code> with your username in the examples.</p>
+
+<h2 id="endpoints">The endpoints</h2>
+<table>
+  <thead><tr><th>Request</th><th>Gives</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /1/user/{username}/info</code></td><td class="wrap"><a href="api-info.html">Profile and numbers</a>: the numbers of
+      the Overview and of Weird stats over a period.</td></tr>
+    <tr><td><code>GET /1/user/{username}/listens</code></td><td class="wrap"><a href="api-listens.html">Listens</a>, newest first; of one
+      artist, release, track or label.</td></tr>
+    <tr><td><code>GET /1/user/{username}/listen-count</code></td><td class="wrap"><a href="api-listen-count.html">Listen count</a>: how many
+      listens.</td></tr>
+    <tr><td><code>GET /1/user/{username}/playing-now</code></td><td class="wrap"><a href="api-playing-now.html">Playing now</a>: the track
+      playing.</td></tr>
+    <tr><td><code>GET /1/stats/user/{username}/{list}</code></td><td class="wrap"><a href="api-stats.html">Most played</a> artists, releases,
+      tracks or labels of a period.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="access">Who can read it</h2>
+<p>The same people who can see your pages. With your profile public (<span class="path">Settings › Account</span>, <span class="ui">Public
+profile</span>), anyone can, without a token. With it private, only requests carrying your API token can (see
+<a href="scrobblers.html#token">Your API token</a> to find it). Anyone else gets <code>404 User not found</code>, as for an account
+that does not exist.</p>
+
+<h2 id="browser">Your profile is public? Put it on any web page</h2>
+<p>With your profile public, a web page can call the API straight from the visitor's browser, without a token: its answers allow
+any site (<code>Access-Control-Allow-Origin: *</code>).</p>
+<pre><code class="lang-html">&lt;ol id="top"&gt;&lt;/ol&gt;
+&lt;script&gt;
+fetch('https://music.example.com/1/stats/user/damien/artists?range=this_month&amp;count=10')
+  .then((response) =&gt; response.json())
+  .then((data) =&gt; {
+    for (const artist of data.payload.artists) {
+      const item = document.createElement('li');
+      item.textContent = artist.artist_name + ' (' + artist.listen_count + ')';
+      document.getElementById('top').append(item);
+    }
+  });
+&lt;/script&gt;</code></pre>
+
+<h2 id="token">Your profile is private? Send your token</h2>
+<p>The token goes in a header of the request, <code>Authorization: Token YOUR_API_TOKEN</code>, never in the address: Earlog does not
+read it there. Any language that can make a web request can send it, whatever Earlog runs on (a PHP host or Docker). From a
+terminal:</p>
+<pre><code class="lang-shell">curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/user/damien/info</code></pre>
+<p>The same request from a program or a script on your computer or your server, listing your last 5 listens. In Python (with the
+<code>requests</code> package):</p>
+<pre><code class="lang-python">import requests
+
+answer = requests.get("https://music.example.com/1/user/damien/listens?count=5",
+                      headers={"Authorization": "Token YOUR_API_TOKEN"})
+for listen in answer.json()["payload"]["listens"]:
+    track = listen["track_metadata"]
+    print(track["artist_name"], "–", track["track_name"])</code></pre>
+<p>In JavaScript, with Node.js 18 or later (in a <code>.mjs</code> file):</p>
+<pre><code class="lang-js">const answer = await fetch('https://music.example.com/1/user/damien/listens?count=5', {
+  headers: { Authorization: 'Token YOUR_API_TOKEN' },
+});
+for (const listen of (await answer.json()).payload.listens) {
+  console.log(listen.track_metadata.artist_name + ' – ' + listen.track_metadata.track_name);
+}</code></pre>
+<p>In PHP, here as a web page that writes the list:</p>
+<pre><code class="lang-php">&lt;?php
+$context = stream_context_create(['http' =&gt; ['header' =&gt; "Authorization: Token YOUR_API_TOKEN\r\n"]]);
+$answer = file_get_contents('https://music.example.com/1/user/damien/listens?count=5', false, $context);
+foreach (json_decode($answer, true)['payload']['listens'] as $listen) {
+    $track = $listen['track_metadata'];
+    echo htmlspecialchars($track['artist_name'] . ' – ' . $track['track_name']), "&lt;br&gt;\n";
+}</code></pre>
+<p>On a website, code that runs on your server like this page is the safe way to use the token: visitors only receive the list it
+writes, never its code.</p>
+<div class="callout warn"><span class="callout-title">Don't put your token in a web page</span>
+<p>The code of a web page (its HTML and JavaScript) reaches every visitor, who can read it, and the token also lets them send
+listens to your account. Keep the token in code that runs on a server, as above, or make your profile public and call the API
+without a token.</p></div>
+
+<h2 id="links">Links in the answers</h2>
+<p>Answers give full addresses for your Earlog pages, covers and pictures (<code>url</code>, <code>cover_url</code>,
+<code>image_url</code>). They start with the address the request was sent to. A program that calls Earlog by an address only it can
+reach, such as <code>http://earlog</code> from another container on the same Docker network, or a local network address, would get
+links that visitors' browsers cannot open. Set <code>EARLOG_PUBLIC_URL</code> to the address people use
+(<code>https://music.example.com</code>, see <a href="reference.html#configuration">Configuration</a>): every link then starts with it,
+whatever address was called.</p>
+
+<h2 id="errors">Errors</h2>
+<p>An error answers <code>{"code": 400, "error": "Invalid range"}</code>, with the same code as the HTTP status:</p>
+<table>
+  <thead><tr><th>Code</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td><code>400</code></td><td class="wrap">A parameter Earlog cannot read (an unknown <code>range</code>, a date that does not
+      exist, a period that ends before it starts), or two of <code>artist_id</code>, <code>release_id</code>, <code>track_id</code>,
+      <code>label_id</code> at once.</td></tr>
+    <tr><td><code>401</code></td><td class="wrap">A private profile, with a token that is not its owner's.</td></tr>
+    <tr><td><code>404</code></td><td class="wrap">An account that does not exist, a private one without a token, or an artist,
+      release, track or label that does not exist.</td></tr>
+  </tbody>
+</table>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="exporting.html"><small>Previous</small>Exporting and moving</a>
+        <a class="next" href="api-info.html"><small>Next</small>Profile and numbers</a>
+      </nav>
+        <footer class="footer">Earlog 1.1 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

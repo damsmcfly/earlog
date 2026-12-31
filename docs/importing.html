@@ -36,6 +36,15 @@
         <a href="exporting.html">Exporting and moving</a>
       </div>
       <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
+      </div>
+      <div class="nav-group">
         <div class="nav-label">Running a server</div>
         <a href="administration.html">Running a server</a>
         <a href="reference.html">Reference</a>
@@ -138,11 +147,11 @@ it.</p>
 
 <h2 id="command-line">From the command line</h2>
 <p>For histories of several hundred thousand listens, the import script does the same work without any web time-out. Give the account's username (here <code>damien</code>) and the source:</p>
-<pre><code>php scripts/import-history.php damien --source=lastfm
+<pre><code class="lang-shell">php scripts/import-history.php damien --source=lastfm
 php scripts/import-history.php damien --source=spotify --dry-run</code></pre>
 <p>Without a file name, it reads the files of that source in the <code>import</code> folder. <code>--dry-run</code> counts without writing,
 like <span class="ui">Check</span>. With Docker:</p>
-<pre><code>docker compose exec -u www-data earlog php scripts/import-history.php damien --source=lastfm</code></pre>
+<pre><code class="lang-shell">docker compose exec -u www-data earlog php scripts/import-history.php damien --source=lastfm</code></pre>
 <p>Sources: <code>listenbrainz</code>, <code>lastfm</code>, <code>spotify</code>, <code>maloja</code>, <code>koito</code>,
 <code>rockbox</code>, <code>earlog</code>. See the <a href="reference.html#scripts">script reference</a> for every option.</p>
       <nav class="pager" aria-label="Previous and next page">

@@ -37,6 +37,13 @@ final class Config {
         return $set !== false && preg_match('#^https?://#i', $set) === 1 ? $set : 'https://github.com/damsmcfly/earlog';
     }
 
+    /** The address people reach this server at (EARLOG_PUBLIC_URL, such as https://music.example.com), without a final /, or null
+     *  when it is not set: the API's links then start with the address it was called at. */
+    public static function publicUrl(): ?string {
+        $set = self::env('PUBLIC_URL');
+        return $set !== false && preg_match('~^https?://[^\s/?#]+(/[^\s?#]*)?$~i', trim($set)) === 1 ? rtrim(trim($set), '/') : null;
+    }
+
     /** The folder of everything the server writes (database, covers, pictures, caches, exports, backups): EARLOG_STORAGE if set, else storage/. */
     public static function storage(): string {
         $set = self::env('STORAGE');
