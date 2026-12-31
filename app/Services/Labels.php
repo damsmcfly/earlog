@@ -261,7 +261,8 @@ final class Labels
         $rows = $q->fetchAll();
         if ($rows === []) return [];
         $ids = implode(',', array_map(static fn(array $r): int => (int)$r['label_id'], $rows));
-        // Per label: its most played release (for the cover when it has no logo) and how many artists the listens were scrobbled under.
+        // Per label: its most played release (for the cover when it has no logo) and how many artists the listens of the period were
+        // scrobbled under.
         $top = []; $artists = [];
         $q = $db->prepare('SELECT label_id, release_id, n FROM (' . self::playsSql($range) . ') WHERE label_id IN (' . $ids . ') ORDER BY n DESC');
         $q->execute([':u' => $uid] + ($range ? [':from' => $from, ':to' => $to] : []));
@@ -269,11 +270,11 @@ final class Labels
         // The artists of each release first (one read of the release index), then the labels: joining listens straight to the labels
         // made SQLite read every listen once per label of the page (3 s instead of 0.5).
         $q = $db->prepare("SELECT COALESCE(m.target_id, rl.label_id) AS lid, COUNT(DISTINCT p.artist_id) FROM (SELECT DISTINCT release_id, artist_id FROM listens INDEXED BY idx_listens_user_release
-                               WHERE user_id = ? AND release_id IS NOT NULL) p
+                               WHERE user_id = ? AND release_id IS NOT NULL" . ($range ? ' AND listened_at >= ? AND listened_at < ?' : '') . ") p
                            JOIN releases r ON r.id = p.release_id JOIN release_labels rl ON rl.release_mbid = r.mbid
                            LEFT JOIN merge_rules m ON m.user_id = ? AND m.kind = 'label' AND m.source_id = rl.label_id
                            WHERE COALESCE(m.target_id, rl.label_id) IN (" . $ids . ') GROUP BY lid');
-        $q->execute([$uid, $uid]);
+        $q->execute($range ? [$uid, $from, $to, $uid] : [$uid, $uid]);
         $artists = array_map('intval', $q->fetchAll(PDO::FETCH_KEY_PAIR));
         $out = [];
         foreach ($rows as $r) {

@@ -1,0 +1,296 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * The read-only API for other programs and websites (docs/api.html), in the style of ListenBrainz's:
+ *   /1/user/<name>/listens       the listens, newest first, a page at a time (max_ts / min_ts)
+ *   /1/user/<name>/listen-count  how many listens
+ *   /1/user/<name>/playing-now   the track playing now, if any
+ *   /1/stats/user/<name>/artists | releases | recordings (or tracks) | labels   the most played of a period (range=…, or from/to)
+ * A public profile is readable by anyone; a private one only with its owner's token, like its pages. Names are the ones the pages
+ * show (after merges and edits); ?raw=1 on /listens gives the listens as they were scrobbled. Websites may call it from the browser
+ * (Access-Control-Allow-Origin: *).
+ */
+
+const API_MAX_LISTENS = 1000;
+const API_MAX_STATS = 1000;
+
+/** Handles the read API's requests; returns without answering for any other path. */
+function api_read_routes(PDO $db, string $method, string $path): void {
+    if (preg_match('#^/1/user/([^/]+)/(listens|listen-count|playing-now)$#', $path, $m) === 1) {
+        $what = $m[2];
+    } elseif (preg_match('#^/1/stats/user/([^/]+)/(artists|releases|recordings|tracks|labels)$#', $path, $m) === 1) {
+        $what = 'stats';
+    } else {
+        return;
+    }
+    header('Access-Control-Allow-Origin: *');
+    if ($method === 'OPTIONS') {   // a website's browser asking first (a request with a token)
+        header('Access-Control-Allow-Methods: GET');
+        header('Access-Control-Allow-Headers: Authorization');
+        header('Access-Control-Max-Age: 86400');
+        http_response_code(204);
+        exit;
+    }
+    if ($method !== 'GET') return;
+    header('Cache-Control: no-cache');
+    $u = api_profile($db, rawurldecode($m[1]));
+    $uid = (int)$u['id'];
+
+    if ($what === 'listen-count') {
+        $q = $db->prepare('SELECT COUNT(*) FROM listens WHERE user_id = ?');
+        $q->execute([$uid]);
+        json_response(['payload' => ['count' => (int)$q->fetchColumn()]]);
+    }
+    if ($what === 'playing-now') {
+        $p = now_playing_for($db, $uid);
+        $listens = $p === null ? [] : [[
+            'playing_now' => true,
+            'track_metadata' => ['artist_name' => $p['artist_name'], 'track_name' => $p['track_name'], 'release_name' => $p['release_name']],
+            'cover_url' => api_absolute($p['artwork_url'] ?? null),
+        ]];
+        json_response(['payload' => ['count' => count($listens), 'playing_now' => $p !== null, 'user_id' => $u['username'], 'listens' => $listens]]);
+    }
+    if ($what === 'listens') {
+        api_listens($db, $u);
+    }
+    api_stats($db, $u, $m[2]);
+}
+
+/**
+ * The account a request names, if the caller may read it: a public profile, or a private one with its owner's token. A private
+ * profile without a token gets the same 404 as an unknown name (as its pages do); with another account's token, 401.
+ * @return array{id:int,username:string,public:int}
+ */
+function api_profile(PDO $db, string $name): array {
+    $q = $db->prepare('SELECT id, username, public, language FROM users WHERE username = :n COLLATE NOCASE ORDER BY username = :n DESC LIMIT 1');
+    $q->execute([':n' => $name]);
+    $u = $q->fetch();
+    if (!$u) json_response(['code' => 404, 'error' => 'User not found'], 404);
+    if (!(int)$u['public']) {
+        if (!api_token_sent()) json_response(['code' => 404, 'error' => 'User not found'], 404);
+        $caller = api_user($db);
+        if (!$caller || (int)$caller['id'] !== (int)$u['id']) json_response(['code' => 401, 'error' => 'Unauthorized'], 401);
+    }
+    // Links to the profile's pages: at the root of a one-account server, else under /u/<name>. Artist pictures: this profile's picks.
+    $solo = solo_owner($db);
+    profile_base($solo !== null && (int)$solo['id'] === (int)$u['id'] ? '' : '/u/' . rawurlencode((string)$u['username']));
+    \App\Services\ArtistImages::setViewer((int)$u['id']);
+    // The owner's language (else English), whatever the caller's: the lists are then the ones its pages saved (the cache keeps one
+    // per language), and a name such as "Various Artists" does not change with the program that asks.
+    \App\I18n::set((string)$u['language'] !== '' ? (string)$u['language'] : 'en');
+    return $u;
+}
+
+/** A path of this site as a full address (https://host/path), for programs that read it elsewhere; null stays null. */
+function api_absolute(?string $path): ?string {
+    if ($path === null || $path === '') return null;
+    if (!str_starts_with($path, '/')) return $path;
+    $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+    if (preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) !== 1) $host = 'localhost';
+    return ($https ? 'https://' : 'http://') . $host . $path;
+}
+
+/** A whole number from the query string, within [$min, $max]; $default when missing; an error answer when not a number. */
+function api_int(string $name, int $default, int $min, int $max): int {
+    $v = $_GET[$name] ?? null;
+    if ($v === null || $v === '') return $default;
+    if (!is_string($v) || preg_match('/^-?\d{1,12}$/', $v) !== 1) json_response(['code' => 400, 'error' => "Invalid $name"], 400);
+    return max($min, min($max, (int)$v));
+}
+
+/** The listens, newest first: count (default 25, at most 1000), max_ts (before that time), min_ts (after it), raw=1. */
+function api_listens(PDO $db, array $u): never {
+    $uid = (int)$u['id'];
+    $count = api_int('count', 25, 1, API_MAX_LISTENS);
+    $sql = 'SELECT id, listened_at, artist_name, track_name, release_name, metadata_json, artist_id, release_id, track_id FROM listens WHERE user_id = ?';
+    $args = [$uid];
+    if (($_GET['max_ts'] ?? '') !== '') { $sql .= ' AND listened_at < ?'; $args[] = api_int('max_ts', 0, 0, PHP_INT_MAX); }
+    if (($_GET['min_ts'] ?? '') !== '') { $sql .= ' AND listened_at > ?'; $args[] = api_int('min_ts', 0, 0, PHP_INT_MAX); }
+    $q = $db->prepare($sql . ' ORDER BY listened_at DESC, id DESC LIMIT ' . $count);
+    $q->execute($args);
+    $rows = $q->fetchAll();
+
+    $listens = [];
+    if (!empty($_GET['raw'])) {
+        // As the scrobbler sent them (what ListenBrainz programs compare with what they sent).
+        foreach ($rows as $row) {
+            $listens[] = ['listened_at' => (int)$row['listened_at'], 'track_metadata' => json_decode((string)$row['metadata_json'], true) ?: [
+                'artist_name' => $row['artist_name'], 'track_name' => $row['track_name'], 'release_name' => $row['release_name'],
+            ]];
+        }
+    } else {
+        // As the pages show them: after merges and edits, with every artist of the track and the links to their pages.
+        foreach ($rows as &$row) {
+            $row['meta'] = json_decode((string)$row['metadata_json'], true) ?: [];
+            $row['artwork_url'] = \App\Services\Library::artworkUrl($db, $uid, $row['release_id'] !== null ? (int)$row['release_id'] : null, $row['meta']);
+        }
+        unset($row);
+        $rows = \App\Services\Library::withArtistLists($db, $uid, $rows);
+        $artistIds = [];
+        foreach ($rows as $row) foreach ($row['artists'] as $a) if ($a['id'] > 0) $artistIds[] = (int)$a['id'];
+        $artistMbids = api_mbids($db, 'artists', $artistIds);
+        $releaseMbids = api_mbids($db, 'releases', array_map('intval', array_filter(array_column($rows, 'release_id'))));
+        foreach ($rows as $row) {
+            $info = is_array($row['meta']['additional_info'] ?? null) ? $row['meta']['additional_info'] : [];
+            $artists = array_map(static fn(array $a): array => [
+                'id' => $a['id'] ?: null, 'name' => $a['name'], 'mbid' => $artistMbids[$a['id']] ?? null,
+                'url' => api_absolute(artist_href($a['id'] ?: null, $a['name'])),
+            ], $row['artists']);
+            $rid = $row['release_id'] !== null ? (int)$row['release_id'] : null;
+            $releaseMbid = $rid !== null ? ($releaseMbids[$rid] ?? null) : null;
+            $recordingMbid = is_string($info['recording_mbid'] ?? null) && preg_match('/^[a-f0-9-]{36}$/i', $info['recording_mbid']) === 1 ? strtolower($info['recording_mbid']) : null;
+            $listens[] = [
+                'listened_at' => (int)$row['listened_at'],
+                'track_metadata' => [
+                    'artist_name' => $row['artist_name'], 'track_name' => $row['track_name'], 'release_name' => $row['release_name'],
+                    'additional_info' => array_filter([
+                        'artist_mbids' => array_values(array_filter(array_column($artists, 'mbid'))),
+                        'release_mbid' => $releaseMbid,
+                        'recording_mbid' => $recordingMbid,
+                    ], static fn($v): bool => $v !== null && $v !== []),
+                ],
+                'artists' => $artists,
+                'release' => $rid !== null ? ['id' => $rid, 'name' => $row['release_name'], 'mbid' => $releaseMbid,
+                    'url' => api_absolute(release_href((int)$row['artist_id'], $row['artist_name'], $rid, $row['release_name']))] : null,
+                'track' => $row['track_id'] !== null ? ['id' => (int)$row['track_id'], 'name' => $row['track_name'],
+                    'url' => api_absolute(track_href((int)$row['artist_id'], $row['artist_name'], $rid, $row['release_name'], (int)$row['track_id'], $row['track_name']))] : null,
+                'cover_url' => api_absolute($row['artwork_url']),
+            ];
+        }
+    }
+    json_response(['payload' => ['user_name' => $u['username'], 'count' => count($listens), 'listens' => $listens]]);
+}
+
+/** @return array<int,string> id => MBID, for the rows of $table ('artists' or 'releases') that have one */
+function api_mbids(PDO $db, string $table, array $ids): array {
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+    if ($ids === [] || !in_array($table, ['artists', 'releases'], true)) return [];
+    return $db->query("SELECT id, mbid FROM $table WHERE mbid IS NOT NULL AND mbid <> '' AND id IN (" . implode(',', $ids) . ')')->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/**
+ * The period a stats request asks for: from=YYYY-MM-DD and/or to=YYYY-MM-DD (days included), else min_ts / max_ts (Unix time, the
+ * end excluded), else range= today | this_week | last_week | this_month | last_month | this_year | last_year | all_time | 2024 |
+ * 2024-03 | 2024-03-15 (all_time when missing). Days, weeks (from Monday) and months follow the server's time zone, like the pages.
+ * @return array{range:string,from:int,to:int,named:bool} named: one of the usual periods (its first page may be saved, see api_top())
+ */
+function api_period(): array {
+    $get = static fn(string $k): ?string => is_string($_GET[$k] ?? null) && trim($_GET[$k]) !== '' ? trim($_GET[$k]) : null;
+    $bad = static fn(string $what): never => json_response(['code' => 400, 'error' => "Invalid $what"], 400);
+    $day = static function (string $s) use ($bad, $get): DateTimeImmutable {
+        $d = DateTimeImmutable::createFromFormat('!Y-m-d', $s);
+        if ($d === false || $d->format('Y-m-d') !== $s) $bad('date ' . $s);
+        return $d;
+    };
+    $far = 4102444800;   // 2100-01-01: "no end", as the pages use it
+    if ($get('from') !== null || $get('to') !== null) {
+        $from = $get('from') !== null ? $day($get('from'))->getTimestamp() : 0;
+        $to = $get('to') !== null ? $day($get('to'))->modify('+1 day')->getTimestamp() : $far;
+        if ($to <= $from) $bad('period: to is before from');
+        return ['range' => 'custom', 'from' => $from, 'to' => $to, 'named' => false];
+    }
+    if ($get('min_ts') !== null || $get('max_ts') !== null) {
+        $from = $get('min_ts') !== null ? api_int('min_ts', 0, 0, $far) : 0;
+        $to = $get('max_ts') !== null ? api_int('max_ts', $far, 0, $far) : $far;
+        if ($to <= $from) $bad('period: max_ts is not after min_ts');
+        return ['range' => 'custom', 'from' => $from, 'to' => $to, 'named' => false];
+    }
+    $range = $get('range') ?? 'all_time';
+    if ($range === 'all_time') return ['range' => $range, 'from' => 0, 'to' => $far, 'named' => true];
+    if ($range === 'today') {
+        $t = new DateTimeImmutable('today');
+        return ['range' => $range, 'from' => $t->getTimestamp(), 'to' => $t->modify('+1 day')->getTimestamp(), 'named' => true];
+    }
+    if (in_array($range, ['this_week', 'last_week', 'this_month', 'last_month', 'this_year', 'last_year'], true)) {
+        $p = \App\Services\Dashboard::period(str_replace('_', '-', $range));   // the same periods as My Library's
+        return ['range' => $range, 'from' => (int)$p['from'], 'to' => (int)$p['to'], 'named' => true];
+    }
+    if (preg_match('/^\d{4}$/', $range) === 1) {
+        $s = $day($range . '-01-01');
+        return ['range' => $range, 'from' => $s->getTimestamp(), 'to' => $s->modify('+1 year')->getTimestamp(), 'named' => false];
+    }
+    if (preg_match('/^\d{4}-\d{2}$/', $range) === 1) {
+        $s = $day($range . '-01');
+        return ['range' => $range, 'from' => $s->getTimestamp(), 'to' => $s->modify('+1 month')->getTimestamp(), 'named' => false];
+    }
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $range) === 1) {
+        $s = $day($range);
+        return ['range' => $range, 'from' => $s->getTimestamp(), 'to' => $s->modify('+1 day')->getTimestamp(), 'named' => false];
+    }
+    $bad('range');
+}
+
+/**
+ * $count + 1 rows of a My Library list from $offset (the extra one tells whether there are more). The first page of a usual period
+ * comes from My Library's saved page (the same one); other pages and periods are worked out each time and not saved, so that
+ * a program going through many of them does not push the pages' saved results out of the cache (it keeps 150).
+ */
+function api_top(PDO $db, int $uid, string $kind, array $period, int $count, int $offset): array {
+    if ($period['named'] && $offset + $count <= 100) {
+        $rows = $kind === 'labels'
+            ? labels_cached($db, $uid, 100, 1, $period['from'], $period['to'], 'plays')
+            : library_cached($db, $uid, $kind, 100, 1, $period['from'], $period['to'], 'plays');
+        return array_slice($rows, $offset, $count + 1);
+    }
+    return $kind === 'labels'
+        ? \App\Services\Labels::library($db, $uid, $count + 1, $offset, $period['from'], $period['to'], 'plays')
+        : library_rows($db, $uid, $kind, $count + 1, $offset, $period['from'], $period['to'], 'plays');
+}
+
+/** The most played artists, releases, recordings (tracks) or labels of a period: count (default 25, at most 1000), offset. */
+function api_stats(PDO $db, array $u, string $what): never {
+    $uid = (int)$u['id'];
+    $period = api_period();
+    $count = api_int('count', 25, 1, API_MAX_STATS);
+    $offset = api_int('offset', 0, 0, 1000000);
+    $what = $what === 'tracks' ? 'recordings' : $what;   // ListenBrainz's word; "tracks" is accepted too
+    $kind = $what === 'recordings' ? 'tracks' : $what;
+    $rows = api_top($db, $uid, $kind, $period, $count, $offset);
+    $more = count($rows) > $count;
+    $rows = array_slice($rows, 0, $count);
+
+    if ($kind === 'tracks') {   // the release's MBID (My Library's track rows do not carry it)
+        $releaseMbids = api_mbids($db, 'releases', array_column($rows, 'release_id'));
+    }
+    $items = [];
+    foreach ($rows as $r) {
+        $aid = !empty($r['artist_id']) ? (int)$r['artist_id'] : null;
+        $rid = !empty($r['release_id']) ? (int)$r['release_id'] : null;
+        $artistMbid = ($r['artist_mbid'] ?? '') !== '' ? $r['artist_mbid'] : null;
+        $items[] = match ($kind) {
+            'artists' => [
+                'artist_name' => $r['name'], 'artist_mbid' => $artistMbid, 'listen_count' => (int)$r['plays'],
+                'credited_listen_count' => (int)($r['credited_plays'] ?? 0),
+                'id' => $aid, 'url' => api_absolute(artist_href($aid, $r['name'])),
+                'image_url' => api_absolute($r['artwork_url'] ?? null),   // as My Library shows it: the artist's picture, else a cover
+            ],
+            'releases' => [
+                'release_name' => $r['name'], 'release_mbid' => ($r['release_mbid'] ?? '') !== '' ? $r['release_mbid'] : null,
+                'artist_name' => $r['artist_name'], 'artist_mbids' => $artistMbid !== null ? [$artistMbid] : [], 'listen_count' => (int)$r['plays'],
+                'id' => $rid, 'url' => api_absolute(release_href($aid, $r['artist_name'], $rid, $r['name'])),
+                'cover_url' => api_absolute($r['artwork_url'] ?? null),
+            ],
+            'tracks' => [
+                'track_name' => $r['name'], 'release_name' => $r['release_name'], 'release_mbid' => $rid !== null ? ($releaseMbids[$rid] ?? null) : null,
+                'artist_name' => $r['artist_name'], 'listen_count' => (int)$r['plays'],
+                'id' => !empty($r['track_id']) ? (int)$r['track_id'] : null,
+                'url' => api_absolute(track_href($aid, $r['artist_name'], $rid, $r['release_name'], !empty($r['track_id']) ? (int)$r['track_id'] : null, $r['name'])),
+                'cover_url' => api_absolute($r['artwork_url'] ?? null),
+            ],
+            'labels' => [
+                'label_name' => $r['name'], 'label_mbid' => ($r['mbid'] ?? '') !== '' ? $r['mbid'] : null, 'listen_count' => (int)$r['plays'],
+                'release_count' => (int)($r['releases'] ?? 0), 'artist_count' => (int)($r['artists'] ?? 0),
+                'id' => (int)$r['label_id'], 'url' => api_absolute(label_href((int)$r['label_id'], $r['name'])),
+                'image_url' => api_absolute($r['artwork_url'] ?? null),
+            ],
+        };
+    }
+    json_response(['payload' => [
+        'user_id' => $u['username'], 'range' => $period['range'],
+        'from_ts' => $period['from'], 'to_ts' => min($period['to'], 4102444800),
+        'offset' => $offset, 'count' => count($items), 'has_more' => $more,
+        $what => $items,
+    ]]);
+}

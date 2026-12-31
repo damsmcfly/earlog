@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/api.php';
+
+/** api_period() with this query string. */
+function api_period_for(array $query): array {
+    $saved = $_GET;
+    $_GET = $query;
+    try {
+        return api_period();
+    } finally {
+        $_GET = $saved;
+    }
+}
+
+test('API periods: a year, a month, a day', function () {
+    $p = api_period_for(['range' => '2024']);
+    assert_same([mktime(0, 0, 0, 1, 1, 2024), mktime(0, 0, 0, 1, 1, 2025), false], [$p['from'], $p['to'], $p['named']], 'a year');
+    $p = api_period_for(['range' => '2024-02']);
+    assert_same([mktime(0, 0, 0, 2, 1, 2024), mktime(0, 0, 0, 3, 1, 2024)], [$p['from'], $p['to']], 'a month');
+    $p = api_period_for(['range' => '2024-02-29']);
+    assert_same([mktime(0, 0, 0, 2, 29, 2024), mktime(0, 0, 0, 3, 1, 2024)], [$p['from'], $p['to']], 'a day');
+});
+
+test('API periods: the usual ones, and all time when none is given', function () {
+    $p = api_period_for([]);
+    assert_same(['all_time', 0, true], [$p['range'], $p['from'], $p['named']], 'none given');
+    $p = api_period_for(['range' => 'today']);
+    assert_same([mktime(0, 0, 0), mktime(0, 0, 0, (int)date('n'), (int)date('j') + 1)], [$p['from'], $p['to']], 'today');
+    $p = api_period_for(['range' => 'this_month']);
+    assert_same([mktime(0, 0, 0, (int)date('n'), 1), true], [$p['from'], $p['named']], 'this month, as My Library has it');
+});
+
+test('API periods: from/to include both days; min_ts/max_ts as given', function () {
+    $p = api_period_for(['from' => '2024-03-01', 'to' => '2024-06-30']);
+    assert_same(['custom', mktime(0, 0, 0, 3, 1, 2024), mktime(0, 0, 0, 7, 1, 2024), false], [$p['range'], $p['from'], $p['to'], $p['named']], 'both days');
+    $p = api_period_for(['from' => '2024-03-01']);
+    assert_same([mktime(0, 0, 0, 3, 1, 2024), 4102444800], [$p['from'], $p['to']], 'no end');
+    $p = api_period_for(['min_ts' => '1700000000', 'max_ts' => '1710000000']);
+    assert_same([1700000000, 1710000000], [$p['from'], $p['to']], 'timestamps');
+});
+
+test('API addresses: full, with the scheme the request came with', function () {
+    $saved = $_SERVER;
+    try {
+        $_SERVER['HTTP_HOST'] = 'music.example.org';
+        unset($_SERVER['HTTPS'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
+        assert_same('http://music.example.org/artist/1-a', api_absolute('/artist/1-a'), 'plain http');
+        $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
+        assert_same('https://music.example.org/artist/1-a', api_absolute('/artist/1-a'), 'behind a proxy that speaks https');
+        $_SERVER['HTTP_HOST'] = 'bad host/<x>';
+        assert_same('https://localhost/a', api_absolute('/a'), 'an odd Host header is not copied');
+        assert_same(null, api_absolute(null), 'nothing stays nothing');
+    } finally {
+        $_SERVER = $saved;
+    }
+});

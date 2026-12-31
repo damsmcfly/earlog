@@ -996,17 +996,27 @@ and country decide.
 
 ## HTTP API
 
-Authentication: `Authorization: Token YOUR_API_TOKEN`.
+Authentication: `Authorization: Token YOUR_API_TOKEN`. The reading requests (`/1/user/…`, `/1/stats/…`, in `app/api.php`) need no
+token when the profile is public; a private one answers only its owner's token (without one, the same `404` as an unknown name).
 
 | Method and path | Purpose |
 |---|---|
 | `GET /health` | Status, application name and version. |
 | `GET /1/validate-token` | Checks a token. |
 | `POST /1/submit-listens` | Submits `single`, `import` or `playing_now` listens (`single` and `playing_now` take exactly one). |
-| `GET /1/user/{username}/listen-count` | Number of listens of the authenticated user. |
-| `GET /1/user/{username}/listens` | Listens of the authenticated user (`count` up to 1000, `min_ts`, `max_ts`). |
+| `GET /1/user/{username}/listen-count` | Number of listens. |
+| `GET /1/user/{username}/listens` | Listens, newest first (`count` up to 1000, `min_ts`, `max_ts`; `raw=1` for the scrobbled names). |
+| `GET /1/user/{username}/playing-now` | The track playing now. |
+| `GET /1/stats/user/{username}/{list}` | Most played `artists`, `releases`, `recordings` (or `tracks`) or `labels` of a period (`range`, or `from`/`to`, or `min_ts`/`max_ts`; `count` up to 1000, `offset`). |
 
 A listen needs `artist_name`, `track_name` and, except for `playing_now`, a `listened_at` timestamp.
+
+The reading requests answer with `Access-Control-Allow-Origin: *`, so websites can call them from the browser. Listens come with
+the names the pages show (after merges and edits), every artist of the track, the release and track, their pages, MBIDs and
+cover, as full addresses. The lists are My Library's (`library_rows()`, `Labels::library()`), in the profile owner's language
+whatever the caller's. The first page of a usual period (all time, today, this or last week, month and year) is My Library's saved
+page; other pages and periods are worked out each time and not saved, so a program going through many of them cannot push the
+pages' saved results out of the cache. Full reference: `docs/api.html`.
 
 ## Importing your history
 Put export files in the **`import`** folder at the project root, then open the **Data** tab of Settings: it
@@ -1161,6 +1171,7 @@ earlog/
 │   ├── I18nKeys.php     every text of the code, for the translation test and scripts/translations.php
 │   ├── lang/            translations, one file per language (fr.php), and scripts.php (the texts the scripts write)
 │   ├── workers.php      MusicBrainz / artwork workers shared by web and scripts
+│   ├── api.php          the reading API: listens, playing now, the most played of a period (/1/user/…, /1/stats/…)
 │   ├── Database/        SQLite connection and migrations
 │   └── Services/        AccountExport, AccountImport, ArtistCredits, Artwork, HistoryExport, HistoryImport, Library, LoginThrottle, Merger, MergeUndo, Search, SecretBox, Timeline, UserNames
 ├── views/               page templates and partials (merge, artwork and edit-name modals)

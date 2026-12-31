@@ -7,6 +7,7 @@ use App\Database\Database;
 use App\Services\SecretBox;
 require_once dirname(__DIR__) . '/app/Services/SecretBox.php';
 require_once dirname(__DIR__) . '/app/workers.php';
+require_once dirname(__DIR__) . '/app/api.php';
 
 function json_response(array $payload, int $status = 200): never {
     http_response_code($status);
@@ -156,7 +157,7 @@ function library_cached(PDO $db, int $uid, string $kind, int $perPage, int $page
 /** One page of My Library's Labels tab (Labels::library(), $perPage + 1 rows), from the cache like library_cached(); its key also has
  * the version of the label data, which the metadata jobs change without a form. */
 function labels_cached(PDO $db, int $uid, int $perPage, int $pageNum, int $from, int $to, string $sort): array {
-    return \App\Services\ResultCache::remember($db, $uid, 'labels:' . profile_base() . ':' . $pageNum . ':' . $sort . ':' . $from . '-' . $to . ':' . \App\Services\Labels::dataVersion($db),
+    return \App\Services\ResultCache::remember($db, $uid, 'labels2:' . profile_base() . ':' . $pageNum . ':' . $sort . ':' . $from . '-' . $to . ':' . \App\Services\Labels::dataVersion($db),
         static fn() => \App\Services\Labels::library($db, $uid, $perPage + 1, ($pageNum - 1) * $perPage, $from, $to, $sort), null, true);
 }
 
@@ -509,39 +510,8 @@ if (preg_match('/^[a-f0-9-]{36}$/', $releaseMbid)) {
     json_response(['status' => 'ok']);
 }
 
-if ($method === 'GET' && preg_match('#^/1/user/([^/]+)/listen-count$#', $path, $m)) {
-    $q = $db->prepare('SELECT id FROM users WHERE username = :n COLLATE NOCASE ORDER BY username = :n DESC LIMIT 1');
-    $q->execute([':n' => rawurldecode($m[1])]);
-    $u = $q->fetch();
-    if (!$u) json_response(['error' => 'User not found'], 404);
-    $caller = api_user($db);
-    if (!$caller || (int)$caller['id'] !== (int)$u['id']) json_response(['error' => 'Unauthorized'], 401);
-    $q = $db->prepare('SELECT COUNT(*) FROM listens WHERE user_id = ?');
-    $q->execute([$u['id']]);
-    json_response(['payload' => ['count' => (int)$q->fetchColumn()]]);
-}
-if ($method === 'GET' && preg_match('#^/1/user/([^/]+)/listens$#', $path, $m)) {
-    $q = $db->prepare('SELECT id,username FROM users WHERE username = :n COLLATE NOCASE ORDER BY username = :n DESC LIMIT 1');
-    $q->execute([':n' => rawurldecode($m[1])]);
-    $u = $q->fetch();
-    if (!$u) json_response(['error' => 'User not found'], 404);
-    $caller = api_user($db);
-    if (!$caller || (int)$caller['id'] !== (int)$u['id']) json_response(['error' => 'Unauthorized'], 401);
-    $limit = max(1, min(1000, (int)($_GET['count'] ?? 25)));
-    $sql = 'SELECT listened_at,metadata_json,artist_name,track_name,release_name FROM listens WHERE user_id = ?';
-    $args = [$u['id']];
-    if (isset($_GET['max_ts'])) { $sql .= ' AND listened_at < ?'; $args[] = (int)$_GET['max_ts']; }
-    if (isset($_GET['min_ts'])) { $sql .= ' AND listened_at > ?'; $args[] = (int)$_GET['min_ts']; }
-    $sql .= ' ORDER BY listened_at DESC LIMIT ' . $limit;
-    $q = $db->prepare($sql); $q->execute($args);
-    $listens = [];
-    foreach ($q->fetchAll() as $row) {
-        $listens[] = ['listened_at' => (int)$row['listened_at'], 'track_metadata' => json_decode($row['metadata_json'], true) ?: [
-            'artist_name' => $row['artist_name'], 'track_name' => $row['track_name'], 'release_name' => $row['release_name']
-        ]];
-    }
-    json_response(['payload' => ['user_name' => $u['username'], 'count' => count($listens), 'listens' => $listens]]);
-}
+/* The read API for other programs and websites: listens, now playing, the most played of a period (app/api.php). */
+api_read_routes($db, $method, $path);
 
 
 /*
