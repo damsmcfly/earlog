@@ -139,6 +139,22 @@ function api_info(PDO $db, array $u): never {
             + $count("SELECT COUNT(DISTINCT track_name || char(0) || artist_name) FROM listens WHERE $in AND track_id IS NULL");
         $labels = \App\Services\Labels::count($db, $uid, $from, $to);
     }
+    // The cards of Weird stats, over the period: its first listen, the days since it (until today, or the period's last day), and
+    // the numbers drawn from the listens per local day (saved for the whole history, worked out for another period).
+    $first = null;
+    $since = null;
+    if ($firstAt !== null) {
+        $q = $db->prepare('SELECT listened_at, artist_name, track_name, release_name FROM listens WHERE user_id = ? AND listened_at >= ? AND listened_at < ? ORDER BY listened_at, id LIMIT 1');
+        $q->execute([$uid, $from, $to]);
+        $f = $q->fetch(PDO::FETCH_ASSOC);
+        $first = ['listened_at' => (int)$f['listened_at'], 'artist_name' => $f['artist_name'], 'track_name' => $f['track_name'],
+            'release_name' => $f['release_name'], 'url' => api_absolute(purl('/' . date('Y-m-d', (int)$f['listened_at']) . '.html'))];
+        $end = min(strtotime('today'), strtotime(date('Y-m-d', min($to, 4102444800) - 1)));
+        $since = (int)round(($end - strtotime(date('Y-m-d', (int)$f['listened_at']))) / 86400);   // round: a day of 23 or 25 hours on the way
+    }
+    $cards = \App\Services\WeirdStats::days($db, $uid, $from, $to);
+    $busiest = static fn(?array $b, string $key): ?array => $b === null ? null
+        : [$key => $b[0], 'listen_count' => $b[1], 'url' => api_absolute(purl('/' . $b[0] . '.html'))];
     $q = $db->prepare('SELECT created_at FROM users WHERE id = ?');
     $q->execute([$uid]);
     json_response(['payload' => [
@@ -147,6 +163,9 @@ function api_info(PDO $db, array $u): never {
         'listen_count' => (int)$listens, 'artist_count' => (int)$artists, 'release_count' => (int)$releases,
         'track_count' => (int)$tracks, 'label_count' => (int)$labels,
         'first_listen_at' => $firstAt !== null ? (int)$firstAt : null, 'last_listen_at' => $lastAt !== null ? (int)$lastAt : null,
+        'first_listen' => $first, 'days_since_first_listen' => $since, 'active_day_count' => $cards['activeDays'],
+        'eddington_number' => $cards['eddington'], 'busiest_year' => $busiest($cards['year'], 'year'),
+        'busiest_month' => $busiest($cards['month'], 'month'), 'busiest_day' => $busiest($cards['day'], 'day'),
     ]]);
 }
 

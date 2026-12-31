@@ -58,10 +58,11 @@
       <article class="content">
         <div class="eyebrow">Stats API</div>
         <h1>Profile and numbers</h1>
-<p class="lead">Your profile and the numbers of the Overview's cards, over your whole history or any period.</p>
+<p class="lead">Your profile, the numbers of the Overview's cards and those of Weird stats, over your whole history or any period.</p>
 <pre><code>GET /1/user/damien/info?range=2014</code></pre>
-<p>Listens, artists, releases, tracks and labels, with your first and last listen. Without a period they cover your whole history;
-with one, only that period's listens.</p>
+<p>Listens, artists, releases, tracks and labels, with your first and last listen, as on the Overview; and the cards at the top of
+Weird stats (Nerd corner): the first listen, the days since it, the Eddington number, and the busiest year, month and day. Without a
+period they cover your whole history; with one, only that period's listens.</p>
 
 <h2 id="periods">Choosing a period</h2>
 <p>All time by default, or one of these:</p>
@@ -100,7 +101,32 @@ the period it used: <code>range</code> (<code>custom</code> for dates and timest
     "track_count": 9280,
     "label_count": 535,
     "first_listen_at": 1389520144,
-    "last_listen_at": 1418498477
+    "last_listen_at": 1418498477,
+    "first_listen": {
+      "listened_at": 1389520144,
+      "artist_name": "Systematic Death",
+      "track_name": "Step",
+      "release_name": "For The Punx And Thrasher",
+      "url": "https://music.example.com/2014-01-12.html"
+    },
+    "days_since_first_listen": 353,
+    "active_day_count": 311,
+    "eddington_number": 100,
+    "busiest_year": {
+      "year": "2014",
+      "listen_count": 24879,
+      "url": "https://music.example.com/2014.html"
+    },
+    "busiest_month": {
+      "month": "2014-07",
+      "listen_count": 2768,
+      "url": "https://music.example.com/2014-07.html"
+    },
+    "busiest_day": {
+      "day": "2014-05-19",
+      "listen_count": 268,
+      "url": "https://music.example.com/2014-05-19.html"
+    }
   }
 }</code></pre>
 <dl class="terms">
@@ -117,12 +143,27 @@ the period it used: <code>range</code> (<code>custom</code> for dates and timest
   <dd>Labels with listens in the period, through the releases MusicBrainz lists them on.</dd>
   <dt><code>first_listen_at</code>, <code>last_listen_at</code></dt>
   <dd>The first and last listen of the period, or <code>null</code> when it has none.</dd>
+  <dt><code>first_listen</code></dt>
+  <dd>The period's first listen with its names, as your pages show them, and its day's page (<code>url</code>).</dd>
+  <dt><code>days_since_first_listen</code></dt>
+  <dd>Days from the day of the first listen to today, or to the period's last day when the period has ended: <code>0</code> when
+    every listen is on one day.</dd>
+  <dt><code>active_day_count</code></dt>
+  <dd>Days with at least one listen.</dd>
+  <dt><code>eddington_number</code></dt>
+  <dd>The most days E with at least E listens each: <code>100</code> above means 100 days of 2014 with 100 listens or more.</dd>
+  <dt><code>busiest_year</code>, <code>busiest_month</code>, <code>busiest_day</code></dt>
+  <dd>The year, month and day with the most listens of the period (the oldest of a tie), their listens counted in the period only, and
+    their page. Over a single month, the busiest year is that month's year, with that month's listens.</dd>
 </dl>
+<p>Days follow your server's time zone. Without listens in the period, these are <code>null</code>, or <code>0</code> for the
+counts.</p>
 
 <h2 id="freshness">How fresh</h2>
 <p>Over all time, the numbers of artists, releases and tracks are the Overview's saved ones: right after new scrobbles they can lag
 until they are worked out again, and the number of labels can be up to 10 minutes old. The number of listens is always counted on the
-spot, and over any other period everything is.</p>
+spot, and over any other period everything is. The Weird stats values are always up to date: over all time they come from your listens
+per day, saved until the next scrobble.</p>
       <nav class="pager" aria-label="Previous and next page">
         <a class="prev" href="api.html"><small>Previous</small>About the API</a>
         <a class="next" href="api-listens.html"><small>Next</small>Listens</a>

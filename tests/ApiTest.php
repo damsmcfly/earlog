@@ -80,3 +80,24 @@ test('API addresses: EARLOG_PUBLIC_URL wins over the address of the call', funct
         $_SERVER = $saved;
     }
 });
+
+test('API info: the Weird stats cards follow the period (days with listens, Eddington number, busiest year, month and day)', function () {
+    $db = fresh_db();
+    $uid = make_user($db);
+    $add = $db->prepare('INSERT INTO listens (user_id, listened_at, artist_name, track_name, release_name, metadata_json) VALUES (?,?,?,?,?,?)');
+    $listens = ['2023-12-31 12:00' => 1, '2024-03-01 12:00' => 3, '2024-03-02 12:00' => 2, '2024-04-10 12:00' => 1];
+    foreach ($listens as $when => $n) for ($i = 0; $i < $n; $i++) $add->execute([$uid, strtotime($when) + $i, 'A', 'T', 'R', '{}']);
+
+    $all = \App\Services\WeirdStats::days($db, $uid, 0, 4102444800);
+    assert_same(4, $all['activeDays'], 'days with listens');
+    assert_same(2, $all['eddington'], 'Eddington number: 2 days with 2 listens or more');
+    assert_same(['2024', 6], $all['year'], 'busiest year');
+    assert_same(['2024-03', 5], $all['month'], 'busiest month');
+    assert_same(['2024-03-01', 3], $all['day'], 'busiest day');
+
+    $april = \App\Services\WeirdStats::days($db, $uid, strtotime('2024-04-01'), strtotime('2024-05-01'));
+    assert_same([1, 1, ['2024', 1], ['2024-04', 1], ['2024-04-10', 1]], [$april['activeDays'], $april['eddington'], $april['year'], $april['month'], $april['day']], 'April only');
+
+    $none = \App\Services\WeirdStats::days($db, $uid, strtotime('2030-01-01'), 4102444800);
+    assert_same([0, 0, null, null, null], [$none['activeDays'], $none['eddington'], $none['year'], $none['month'], $none['day']], 'a period without listens');
+});

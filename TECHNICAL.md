@@ -1005,7 +1005,7 @@ token when the profile is public; a private one answers only its owner's token (
 | `GET /health` | Status, application name and version. |
 | `GET /1/validate-token` | Checks a token. |
 | `POST /1/submit-listens` | Submits `single`, `import` or `playing_now` listens (`single` and `playing_now` take exactly one). |
-| `GET /1/user/{username}/info` | The profile and the Overview's card numbers (listens, artists, releases, tracks, labels, first and last listen) over a period, as for the stats. |
+| `GET /1/user/{username}/info` | The profile, the Overview's card numbers (listens, artists, releases, tracks, labels, first and last listen) and Weird stats' cards (first listen, days since it, days with listens, Eddington number, busiest year, month and day) over a period, as for the stats. |
 | `GET /1/user/{username}/listen-count` | Number of listens. |
 | `GET /1/user/{username}/listens` | Listens, newest first (`count` up to 1000, `min_ts`, `max_ts`; `raw=1` for the scrobbled names; `artist_id`, `release_id`, `track_id` or `label_id` for one item's, as its page's Listens tab). |
 | `GET /1/user/{username}/playing-now` | The track playing now. |
@@ -1019,7 +1019,7 @@ cover, as full addresses. The lists are My Library's (`library_rows()`, `Labels:
 whatever the caller's. The first page of a usual period (all time, today, this or last week, month and year) is My Library's saved
 page; other pages and periods are worked out each time and not saved (the artists' credited plays included), so a program going
 through many of them cannot push the pages' saved results out of the cache. `info` over all time gives the Overview's saved
-numbers; over a period, they are counted each time. Full reference: `docs/api.html` and the `docs/api-*.html` pages.
+numbers; over a period, they are counted each time. Its Weird stats cards come from `WeirdStats::days()` (the page uses it too), on the listens per local day: saved for the whole history until the data changes, worked out for a period. Full reference: `docs/api.html` and the `docs/api-*.html` pages.
 
 ## Importing your history
 Put export files in the **`import`** folder at the project root, then open the **Data** tab of Settings: it
