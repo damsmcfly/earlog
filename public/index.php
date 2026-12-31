@@ -589,14 +589,18 @@ if ($method === 'GET' && preg_match('#^/artwork/([a-fA-F0-9-]{36})/full$#', $pat
 /* Locally cached release artwork. Only UUID-like MusicBrainz IDs are accepted. */
 if ($method === 'GET' && preg_match('#^/artwork/([a-fA-F0-9-]{36})$#', $path, $m)) {
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();   // many covers load at once: do not make them wait for each other
-    $q = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?');
+    $q = $db->prepare('SELECT artwork_file, fetched_at FROM release_cache WHERE release_mbid=?');
     $q->execute([strtolower($m[1])]);
-    $file = $q->fetchColumn();
+    $row = $q->fetch();
+    $file = $row ? $row['artwork_file'] : null;
     $full = $file ? \App\Shards::file(\App\Config::storage() . '/artwork', basename((string)$file)) : '';
     if (!$file || !is_file($full)) { http_response_code(404); exit; }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
     if (!str_starts_with($mime, 'image/')) { http_response_code(404); exit; }
-    send_image($full, $mime, 'public, max-age=604800');   // the URL stays the same when a better cover is fetched: a week, then "changed?"
+    // The address carries the cover's version (Library::coverVersion()): a cover fetched again gets a new one, so this one is kept a
+    // year. Without it, or with an older one (a page saved before), a week, then "changed?".
+    $current = isset($_GET['v']) && (string)$_GET['v'] === \App\Services\Library::coverVersion($row['fetched_at']);
+    send_image($full, $mime, $current ? 'public, max-age=31536000, immutable' : 'public, max-age=604800');
 }
 
 if ($method === 'POST' && !preg_match('#-batch$#', $path) && $path !== login_path() && $path !== '/logout') {
@@ -630,7 +634,10 @@ if ($method === 'GET' && preg_match('#^/artist-image/([a-f0-9]{16})(/full)?$#', 
         http_response_code(404);
         exit;
     }
-    send_image($file, 'image/jpeg', 'public, max-age=2592000');
+    // The small picture's address carries the file's date (?v=, ArtistImages::deezerUrl()): a picture fetched again gets a new one,
+    // so this one is kept a year. Otherwise (the large one, an older address) 30 days, then "changed?".
+    $current = empty($m[2]) && isset($_GET['v']) && (string)$_GET['v'] === (string)(int)@filemtime($file);
+    send_image($file, 'image/jpeg', $current ? 'public, max-age=31536000, immutable' : 'public, max-age=2592000');
 }
 /* A label's logo (App\Services\LabelLogos): one PNG, its URL carries the version (?v=hash). */
 if ($method === 'GET' && preg_match('#^/label-logo/(\d+)$#', $path, $m)) {

@@ -1276,8 +1276,10 @@ day or month pages are opened in between.
   for up to 10 minutes after new scrobbles, then built while you wait. Only one request at a time does background work
   (`cache/later.lock`).
 - **Pictures** (covers, artist pictures) are sent without a session, with `ETag` and `Last-Modified`: a reload gets a short
-  `304` instead of the file. Downloaded covers are kept by the browser for a week, artist pictures for 30 days, covers added
-  by hand for a year (their URL changes with the picture).
+  `304` instead of the file. Their addresses carry a version (`?v=`: when a cover was fetched, the date of an artist
+  picture's file, the hash of a cover added by hand), which changes with the picture, so browsers keep them for a year
+  without asking again. An address without its current version (a page saved before) is kept a week (covers) or 30 days
+  (artist pictures); the large version of a downloaded cover or of an artist picture, 30 days.
 - **Artist pictures' records** (one `artist-images/meta/<key>.json` per artist) are also gathered in
   `artist-images/meta/index.json`, so Settings and the pictures job read one file instead of thousands. The index is built
   from the per-artist files when it is missing (after an account import too); it can be deleted at any time.

@@ -861,7 +861,7 @@ function list_view(string $kind): string {
  */
 function zoom_url(string $url): string {
     if (preg_match('#^(/artwork/release/\d+|/artist-image/[a-f0-9]{16}|/artist-image/g/\d+-[a-f0-9]{12})(\?.*)?$#', $url, $m) === 1) return $m[1] . '/full' . ($m[2] ?? '');
-    if (preg_match('#^/artwork/([a-f0-9-]{36})$#i', $url, $m) === 1) return '/artwork/' . strtolower($m[1]) . '/full';
+    if (preg_match('#^/artwork/([a-f0-9-]{36})(\?.*)?$#i', $url, $m) === 1) return '/artwork/' . strtolower($m[1]) . '/full';
     return $url;
 }
 

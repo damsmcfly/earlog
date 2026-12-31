@@ -173,7 +173,7 @@ final class Library {
         $q->execute([self::lookupKey($artist), self::lookupKey($title)]);
         $mbid = self::validMbid($q->fetchColumn());
 
-        return ($mbid !== '' && self::hasArtwork($db, $mbid)) ? '/artwork/' . $mbid : null;
+        return ($mbid !== '' && self::hasArtwork($db, $mbid)) ? self::coverUrl($db, $mbid) : null;
     }
 
     /** Artist names as one list: "A", "A & B", "A, B & C". */
@@ -417,7 +417,21 @@ final class Library {
             $own = self::metaMbid($meta);
             if ($own !== '' && self::hasArtwork($db, $own)) $mbid = $own;
         }
-        return $mbid === null ? null : '/artwork/' . $mbid;
+        return $mbid === null ? null : self::coverUrl($db, $mbid);
+    }
+
+    /**
+     * Address of a downloaded cover, with its version (?v=, from when it was fetched): a cover fetched again gets a new address, so
+     * browsers may keep each one for a year without asking again (see the /artwork/ route).
+     */
+    private static function coverUrl(PDO $db, string $mbid): string {
+        self::hasArtwork($db, $mbid);
+        return '/artwork/' . $mbid . '?v=' . self::$coverVersions[$mbid];
+    }
+
+    /** The version of a cover in its address: when its release was fetched, in base 36. */
+    public static function coverVersion(mixed $fetchedAt): string {
+        return base_convert((string)(int)$fetchedAt, 10, 36);
     }
 
     /** URL of the artwork added by hand for a release, or null. */
@@ -1066,14 +1080,17 @@ final class Library {
         return preg_match('/^[a-f0-9-]{36}$/', $m) ? $m : '';
     }
 
+    /** @var array<string,string|false> each cover asked for: its version (coverVersion()), false when it has none */
+    private static array $coverVersions = [];
+
     private static function hasArtwork(PDO $db, string $mbid): bool {
-        static $memo = [];
-        if (!array_key_exists($mbid, $memo)) {
-            $q = $db->prepare("SELECT 1 FROM release_cache WHERE release_mbid=? AND artwork_file IS NOT NULL AND artwork_file <> ''");
+        if (!array_key_exists($mbid, self::$coverVersions)) {
+            $q = $db->prepare("SELECT fetched_at FROM release_cache WHERE release_mbid=? AND artwork_file IS NOT NULL AND artwork_file <> ''");
             $q->execute([$mbid]);
-            $memo[$mbid] = (bool)$q->fetchColumn();
+            $row = $q->fetch(PDO::FETCH_NUM);
+            self::$coverVersions[$mbid] = $row === false ? false : self::coverVersion($row[0]);
         }
-        return $memo[$mbid];
+        return self::$coverVersions[$mbid] !== false;
     }
 
     /** The spelling a row already has for a name that matches it but for case (ASCII), else the name as given. $params ends with the name. */
