@@ -104,9 +104,11 @@ with their Earlog pages and MBIDs, and its cover. <code>GET /1/user/damien/liste
             "id": 1353,
             "name": "Descendents",
             "mbid": "f035837e-4117-438d-a524-cacf43500e68",
-            "url": "https://music.example.com/artist/1353-descendents"
+            "url": "https://music.example.com/artist/1353-descendents",
+            "join_phrase": ""
           }
         ],
+        "artist_credit": null,
         "release": {
           "id": 2215,
           "name": "Milo Goes to College",
@@ -126,6 +128,36 @@ with their Earlog pages and MBIDs, and its cover. <code>GET /1/user/damien/liste
 <p><code>additional_info</code> has <code>recording_mbid</code> too when your scrobbler sent one. A value Earlog does not have is
 <code>null</code>, or left out of <code>additional_info</code>: <code>release</code> and <code>track</code> for a listen without them,
 an MBID or a cover not found.</p>
+
+<h2 id="credited">Artists credited together</h2>
+<p>A listen credited to several artists (“A &amp; B”) has each of them in <code>artists</code>, in order, with their own page and
+MBID, and the words that join each one to the next in <code>join_phrase</code> (<code>""</code> after the last), as its release page
+names them. <code>artist_mbids</code> has all their MBIDs. When the credit is an artist of its own on your pages, it is in
+<code>artist_credit</code>, with its page; otherwise <code>artist_credit</code> is <code>null</code>. A listen of
+<em>Waves</em> by Wun Two &amp; CoryaYo has:</p>
+<pre><code>"artists": [
+  {
+    "id": 871,
+    "name": "Wun Two",
+    "mbid": "2e5fa0a4-55fb-4781-aae1-59522e677981",
+    "url": "https://music.example.com/artist/871-wun-two",
+    "join_phrase": " &amp; "
+  },
+  {
+    "id": 945,
+    "name": "CoryaYo",
+    "mbid": "b26b33a5-8ada-4eaf-b92f-2b1669b8004c",
+    "url": "https://music.example.com/artist/945-coryayo",
+    "join_phrase": ""
+  }
+],
+"artist_credit": {
+  "id": 5008,
+  "name": "Wun Two &amp; CoryaYo",
+  "url": "https://music.example.com/artist/5008-wun-two-coryayo"
+}</code></pre>
+<p>Use <code>artist_credit</code>'s <code>id</code> with <code>artist_id</code> for the listens credited to the pair, and an
+artist's own <code>id</code> for all of that artist's listens, the pair's included.</p>
       <nav class="pager" aria-label="Previous and next page">
         <a class="prev" href="api-info.html"><small>Previous</small>Profile and numbers</a>
         <a class="next" href="api-listen-count.html"><small>Next</small>Listen count</a>

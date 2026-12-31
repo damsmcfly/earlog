@@ -102,6 +102,31 @@ test('API info: the Weird stats cards follow the period (days with listens, Eddi
     assert_same([0, 0, null, null, null], [$none['activeDays'], $none['eddington'], $none['year'], $none['month'], $none['day']], 'a period without listens');
 });
 
+test('API listens: a combination ("A & B") gives the artists credited in it, with their MBIDs and joining words', function () {
+    $db = fresh_db();
+    $uid = make_user($db);
+    $artist = $db->prepare('INSERT INTO artists (name, mbid) VALUES (?, ?)');
+    $mbidA = '11111111-1111-1111-1111-111111111111';
+    $mbidB = '22222222-2222-2222-2222-222222222222';
+    $artist->execute(['Wun Two', $mbidA]);
+    $a = (int)$db->lastInsertId();
+    $artist->execute(['CoryaYo', $mbidB]);
+    $b = (int)$db->lastInsertId();
+    $artist->execute(['Wun Two & CoryaYo', '']);
+    $combo = (int)$db->lastInsertId();
+    $artist->execute(['Descendents', '']);
+    $plain = (int)$db->lastInsertId();
+    $credit = $db->prepare('INSERT INTO artist_credits (artist_id, position, name, join_phrase, mbid) VALUES (?,?,?,?,?)');
+    $credit->execute([$combo, 0, 'Wun Two', ' & ', $mbidA]);
+    $credit->execute([$combo, 1, 'CoryaYo', '', $mbidB]);
+
+    $got = api_credited_artists($db, $uid, [['id' => $combo, 'name' => 'Wun Two & CoryaYo']]);
+    assert_same([[$a, 'Wun Two', $mbidA, ' & '], [$b, 'CoryaYo', $mbidB, '']],
+        array_map(static fn(array $x): array => [$x['id'], $x['name'], $x['mbid'], $x['join']], $got), 'the two credited artists');
+    $got = api_credited_artists($db, $uid, [['id' => $plain, 'name' => 'Descendents']]);
+    assert_same([[$plain, 'Descendents', null, '']], array_map(static fn(array $x): array => [$x['id'], $x['name'], $x['mbid'], $x['join']], $got), 'one artist');
+});
+
 test('API info: the busiest year, month or day only over a period that runs over more than one', function () {
     $spans = static function (array $query): array {
         $p = api_period_for($query);

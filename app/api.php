@@ -234,16 +234,20 @@ function api_listens(PDO $db, array $u): never {
         }
         unset($row);
         $rows = \App\Services\Library::withArtistLists($db, $uid, $rows);
+        foreach ($rows as &$row) $row['credited'] = api_credited_artists($db, $uid, $row['artists']);
+        unset($row);
         $artistIds = [];
-        foreach ($rows as $row) foreach ($row['artists'] as $a) if ($a['id'] > 0) $artistIds[] = (int)$a['id'];
+        foreach ($rows as $row) foreach ($row['credited'] as $a) if ($a['id'] > 0) $artistIds[] = (int)$a['id'];
         $artistMbids = api_mbids($db, 'artists', $artistIds);
         $releaseMbids = api_mbids($db, 'releases', array_map('intval', array_filter(array_column($rows, 'release_id'))));
         foreach ($rows as $row) {
             $info = is_array($row['meta']['additional_info'] ?? null) ? $row['meta']['additional_info'] : [];
             $artists = array_map(static fn(array $a): array => [
-                'id' => $a['id'] ?: null, 'name' => $a['name'], 'mbid' => $artistMbids[$a['id']] ?? null,
-                'url' => api_absolute(artist_href($a['id'] ?: null, $a['name'])),
-            ], $row['artists']);
+                'id' => $a['id'] ?: null, 'name' => $a['name'], 'mbid' => $a['mbid'] ?? $artistMbids[$a['id']] ?? null,
+                'url' => api_absolute(artist_href($a['id'] ?: null, $a['name'])), 'join_phrase' => $a['join'],
+            ], $row['credited']);
+            // A listen credited to a combination ("A & B"): its own page, besides the artists above.
+            $combo = count($row['artists']) === 1 && count($row['credited']) > 1 ? $row['artists'][0] : null;
             $rid = $row['release_id'] !== null ? (int)$row['release_id'] : null;
             $releaseMbid = $rid !== null ? ($releaseMbids[$rid] ?? null) : null;
             $recordingMbid = is_string($info['recording_mbid'] ?? null) && preg_match('/^[a-f0-9-]{36}$/i', $info['recording_mbid']) === 1 ? strtolower($info['recording_mbid']) : null;
@@ -258,6 +262,8 @@ function api_listens(PDO $db, array $u): never {
                     ], static fn($v): bool => $v !== null && $v !== []),
                 ],
                 'artists' => $artists,
+                'artist_credit' => $combo !== null ? ['id' => (int)$combo['id'], 'name' => $combo['name'],
+                    'url' => api_absolute(artist_href((int)$combo['id'], $combo['name']))] : null,
                 'release' => $rid !== null ? ['id' => $rid, 'name' => $row['release_name'], 'mbid' => $releaseMbid,
                     'url' => api_absolute(release_href((int)$row['artist_id'], $row['artist_name'], $rid, $row['release_name']))] : null,
                 'track' => $row['track_id'] !== null ? ['id' => (int)$row['track_id'], 'name' => $row['track_name'],
@@ -267,6 +273,25 @@ function api_listens(PDO $db, array $u): never {
         }
     }
     json_response(['payload' => ['user_name' => $u['username'], 'count' => count($listens), 'listens' => $listens]]);
+}
+
+/**
+ * A listen's artists one by one, as its release page names them: a combination ("A & B") gives the artists credited in it, each
+ * with its MBID when the credit has one, and the words that join each one to the next (join, "" after the last).
+ * @param list<array{id:int,name:string}> $list Library::withArtistLists()'s
+ * @return list<array{id:int,name:string,mbid:?string,join:string}>
+ */
+function api_credited_artists(PDO $db, int $uid, array $list): array {
+    $out = [];
+    foreach (\App\Services\Library::listJoins($list) as $a) {
+        $members = \App\Services\ArtistCredits::members($db, $uid, (int)$a['id']);
+        if ($members === []) { $out[] = ['id' => (int)$a['id'], 'name' => $a['name'], 'mbid' => null, 'join' => $a['join']]; continue; }
+        foreach ($members as $i => $m) {
+            $out[] = ['id' => (int)($m['id'] ?? 0), 'name' => $m['name'], 'mbid' => ($m['mbid'] ?? '') !== '' ? strtolower($m['mbid']) : null,
+                'join' => $i === count($members) - 1 ? $a['join'] : $m['join']];
+        }
+    }
+    return $out;
 }
 
 /** @return array<int,string> id => MBID, for the rows of $table ('artists' or 'releases') that have one */
@@ -378,7 +403,8 @@ function api_stats(PDO $db, array $u, string $what): never {
             ],
             'releases' => [
                 'release_name' => $r['name'], 'release_mbid' => ($r['release_mbid'] ?? '') !== '' ? $r['release_mbid'] : null,
-                'artist_name' => $r['artist_name'], 'artist_mbids' => $artistMbid !== null ? [$artistMbid] : [], 'listen_count' => (int)$r['plays'],
+                'artist_name' => $r['artist_name'], 'artist_mbids' => $artistMbid !== null ? [$artistMbid]
+                    : array_values(array_filter(array_column(api_credited_artists($db, $uid, [['id' => (int)$aid, 'name' => (string)$r['artist_name']]]), 'mbid'))), 'listen_count' => (int)$r['plays'],
                 'id' => $rid, 'url' => api_absolute(release_href($aid, $r['artist_name'], $rid, $r['name'])),
                 'cover_url' => api_absolute($r['artwork_url'] ?? null),
             ],
