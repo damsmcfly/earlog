@@ -135,7 +135,7 @@ final class WeirdStats
             return [$k, (int)$a[$k]];
         };
         $firstTs = $first !== null ? (int)$first['listened_at'] : time();
-        $days = (int)floor((strtotime('today') - strtotime(date('Y-m-d', $firstTs))) / 86400);
+        $days = (int)round((strtotime('today') - strtotime(date('Y-m-d', $firstTs))) / 86400);   // round: a day of 23 or 25 hours on the way
         $firstRow = null;
         if ($first !== null) {
             $tid = $first['track_id'] !== null ? (int)$first['track_id'] : null;
