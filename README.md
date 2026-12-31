@@ -32,6 +32,8 @@ host, as the [demo](https://dams.earlog.io) does.
   at your listening.
 - **Bring your past:** import from Last.fm, ListenBrainz, Spotify, Maloja, Koito or a Rockbox player, and export everything at
   any time.
+- **A stats API** in the ListenBrainz style, to show your listens, what's playing and your top artists, releases, tracks and
+  labels of any period on another website or in another program.
 - **Several accounts** on one server, each with its own profile, public or private.
 - **Works on a phone** too.
 - **Themes:** 21 built in, dark and light, including classic palettes such as Monokai Pro and Gruvbox, and every colour & radius can be
