@@ -112,11 +112,7 @@ the period it used: <code>range</code> (<code>custom</code> for dates and timest
     "days_since_first_listen": 353,
     "active_day_count": 311,
     "eddington_number": 100,
-    "busiest_year": {
-      "year": "2014",
-      "listen_count": 24879,
-      "url": "https://music.example.com/2014.html"
-    },
+    "busiest_year": null,
     "busiest_month": {
       "month": "2014-07",
       "listen_count": 2768,
@@ -154,7 +150,9 @@ the period it used: <code>range</code> (<code>custom</code> for dates and timest
   <dd>The most days E with at least E listens each: <code>100</code> above means 100 days of 2014 with 100 listens or more.</dd>
   <dt><code>busiest_year</code>, <code>busiest_month</code>, <code>busiest_day</code></dt>
   <dd>The year, month and day with the most listens of the period (the oldest of a tie), their listens counted in the period only, and
-    their page. Over a single month, the busiest year is that month's year, with that month's listens.</dd>
+    their page. <code>null</code> when the period lies within one year (a month, a day): above, 2014 has no busiest year but
+    one of its months; over a month, only <code>busiest_day</code> is given; over a day, none. A period that has not ended counts
+    up to today: <code>last_30_days</code> gives a busiest month only when it started last month.</dd>
 </dl>
 <p>Days follow your server's time zone. Without listens in the period, these are <code>null</code>, or <code>0</code> for the
 counts.</p>

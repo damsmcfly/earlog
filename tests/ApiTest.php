@@ -101,3 +101,18 @@ test('API info: the Weird stats cards follow the period (days with listens, Eddi
     $none = \App\Services\WeirdStats::days($db, $uid, strtotime('2030-01-01'), 4102444800);
     assert_same([0, 0, null, null, null], [$none['activeDays'], $none['eddington'], $none['year'], $none['month'], $none['day']], 'a period without listens');
 });
+
+test('API info: the busiest year, month or day only over a period that runs over more than one', function () {
+    $spans = static function (array $query): array {
+        $p = api_period_for($query);
+        return array_values(api_spans($p['from'], $p['to']));
+    };
+    assert_same([true, true, true], $spans([]), 'all time');
+    assert_same([false, true, true], $spans(['range' => '2015']), 'a year');
+    assert_same([false, false, true], $spans(['range' => '2015-03']), 'a month');
+    assert_same([false, false, false], $spans(['range' => '2015-03-14']), 'a day');
+    assert_same([true, true, true], $spans(['from' => '2014-12-15', 'to' => '2015-01-13']), 'over the new year');
+    assert_same([false, true, true], $spans(['from' => '2015-01-31', 'to' => '2015-02-01']), 'over two months');
+    assert_same([false, false, false], $spans(['range' => 'today']), 'today');
+    assert_same([false, false, false], array_values(api_spans(strtotime('2099-01-01'), 4102444800)), 'not started yet');
+});

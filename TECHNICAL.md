@@ -1005,7 +1005,7 @@ token when the profile is public; a private one answers only its owner's token (
 | `GET /health` | Status, application name and version. |
 | `GET /1/validate-token` | Checks a token. |
 | `POST /1/submit-listens` | Submits `single`, `import` or `playing_now` listens (`single` and `playing_now` take exactly one). |
-| `GET /1/user/{username}/info` | The profile, the Overview's card numbers (listens, artists, releases, tracks, labels, first and last listen) and Weird stats' cards (first listen, days since it, days with listens, Eddington number, busiest year, month and day) over a period, as for the stats. |
+| `GET /1/user/{username}/info` | The profile, the Overview's card numbers (listens, artists, releases, tracks, labels, first and last listen) and Weird stats' cards (first listen, days since it, days with listens, Eddington number, busiest year, month and day; each of the last three `null` when the period lies within one year, month or day, from its first day to its last one or today) over a period, as for the stats. |
 | `GET /1/user/{username}/listen-count` | Number of listens. |
 | `GET /1/user/{username}/listens` | Listens, newest first (`count` up to 1000, `min_ts`, `max_ts`; `raw=1` for the scrobbled names; `artist_id`, `release_id`, `track_id` or `label_id` for one item's, as its page's Listens tab). |
 | `GET /1/user/{username}/playing-now` | The track playing now. |

@@ -153,7 +153,9 @@ function api_info(PDO $db, array $u): never {
         $since = (int)round(($end - strtotime(date('Y-m-d', (int)$f['listened_at']))) / 86400);   // round: a day of 23 or 25 hours on the way
     }
     $cards = \App\Services\WeirdStats::days($db, $uid, $from, $to);
-    $busiest = static fn(?array $b, string $key): ?array => $b === null ? null
+    // null when the period lies within one year (month, day): its busiest year would only be that year, with all its listens.
+    $spans = api_spans($from, $to);
+    $busiest = static fn(?array $b, string $key): ?array => $b === null || !$spans[$key] ? null
         : [$key => $b[0], 'listen_count' => $b[1], 'url' => api_absolute(purl('/' . $b[0] . '.html'))];
     $q = $db->prepare('SELECT created_at FROM users WHERE id = ?');
     $q->execute([$uid]);
@@ -167,6 +169,17 @@ function api_info(PDO $db, array $u): never {
         'eddington_number' => $cards['eddington'], 'busiest_year' => $busiest($cards['year'], 'year'),
         'busiest_month' => $busiest($cards['month'], 'month'), 'busiest_day' => $busiest($cards['day'], 'day'),
     ]]);
+}
+
+/**
+ * Whether a period runs over more than one year, month and day, from its first day to its last one (today for a period that has
+ * not ended), in the server's time zone.
+ * @return array{year:bool,month:bool,day:bool}
+ */
+function api_spans(int $from, int $to): array {
+    $last = max($from, min($to, time()) - 1);
+    $spans = static fn(string $f): bool => date($f, $from) !== date($f, $last);
+    return ['year' => $spans('Y'), 'month' => $spans('Y-m'), 'day' => $spans('Y-m-d')];
 }
 
 /**
