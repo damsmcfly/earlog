@@ -56,3 +56,27 @@ test('API addresses: full, with the scheme the request came with', function () {
         $_SERVER = $saved;
     }
 });
+
+test('API periods: rolling ones end now and are not saved', function () {
+    $before = time();
+    $p = api_period_for(['range' => 'last_7_days']);
+    assert_true($p['from'] >= $before - 7 * 86400 && $p['from'] <= time() - 7 * 86400, 'seven days back from now');
+    assert_same([4102444800, false], [$p['to'], $p['named']], 'up to now, worked out each time');
+    $p = api_period_for(['range' => 'last_365_days']);
+    assert_true($p['from'] <= time() - 365 * 86400, 'a year back');
+});
+
+test('API addresses: EARLOG_PUBLIC_URL wins over the address of the call', function () {
+    $saved = $_SERVER;
+    try {
+        $_SERVER['HTTP_HOST'] = 'earlog';   // a program calling it inside Docker
+        unset($_SERVER['HTTPS'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
+        putenv('EARLOG_PUBLIC_URL=https://music.example.com/');
+        assert_same('https://music.example.com/artist/1-a', api_absolute('/artist/1-a'), 'the public address, without a double /');
+        putenv('EARLOG_PUBLIC_URL=not an address');
+        assert_same('http://earlog/artist/1-a', api_absolute('/artist/1-a'), 'an unreadable setting is ignored');
+    } finally {
+        putenv('EARLOG_PUBLIC_URL');
+        $_SERVER = $saved;
+    }
+});

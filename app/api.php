@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * The read-only API for other programs and websites (docs/api.html), in the style of ListenBrainz's:
- *   /1/user/<name>/listens       the listens, newest first, a page at a time (max_ts / min_ts)
+ *   /1/user/<name>/info          the profile, and the Overview's numbers (listens, artists, releases, tracks, labels) of a period
+ *   /1/user/<name>/listens       the listens, newest first, a page at a time (max_ts / min_ts); of one artist, release, track or label
  *   /1/user/<name>/listen-count  how many listens
  *   /1/user/<name>/playing-now   the track playing now, if any
  *   /1/stats/user/<name>/artists | releases | recordings (or tracks) | labels   the most played of a period (range=…, or from/to)
@@ -17,7 +18,7 @@ const API_MAX_STATS = 1000;
 
 /** Handles the read API's requests; returns without answering for any other path. */
 function api_read_routes(PDO $db, string $method, string $path): void {
-    if (preg_match('#^/1/user/([^/]+)/(listens|listen-count|playing-now)$#', $path, $m) === 1) {
+    if (preg_match('#^/1/user/([^/]+)/(info|listens|listen-count|playing-now)$#', $path, $m) === 1) {
         $what = $m[2];
     } elseif (preg_match('#^/1/stats/user/([^/]+)/(artists|releases|recordings|tracks|labels)$#', $path, $m) === 1) {
         $what = 'stats';
@@ -51,6 +52,9 @@ function api_read_routes(PDO $db, string $method, string $path): void {
         ]];
         json_response(['payload' => ['count' => count($listens), 'playing_now' => $p !== null, 'user_id' => $u['username'], 'listens' => $listens]]);
     }
+    if ($what === 'info') {
+        api_info($db, $u);
+    }
     if ($what === 'listens') {
         api_listens($db, $u);
     }
@@ -82,10 +86,16 @@ function api_profile(PDO $db, string $name): array {
     return $u;
 }
 
-/** A path of this site as a full address (https://host/path), for programs that read it elsewhere; null stays null. */
+/**
+ * A path of this site as a full address (https://host/path), for programs that read it elsewhere; null stays null. It starts with
+ * EARLOG_PUBLIC_URL when set, else with the address the request came to (a program calling http://earlog inside Docker would
+ * otherwise get links only Docker can open).
+ */
 function api_absolute(?string $path): ?string {
     if ($path === null || $path === '') return null;
     if (!str_starts_with($path, '/')) return $path;
+    $public = \App\Config::publicUrl();
+    if ($public !== null) return $public . $path;
     $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
     if (preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) !== 1) $host = 'localhost';
@@ -100,14 +110,78 @@ function api_int(string $name, int $default, int $min, int $max): int {
     return max($min, min($max, (int)$v));
 }
 
-/** The listens, newest first: count (default 25, at most 1000), max_ts (before that time), min_ts (after it), raw=1. */
+/**
+ * The profile and the numbers of the Overview's cards, over a period (api_period(); all time by default): listens, artists,
+ * releases, tracks and labels, and the first and last listen in it. All time comes from the Overview's saved numbers.
+ */
+function api_info(PDO $db, array $u): never {
+    $uid = (int)$u['id'];
+    $period = api_period();
+    [$from, $to] = [$period['from'], $period['to']];
+    $q = $db->prepare('SELECT COUNT(*), MIN(listened_at), MAX(listened_at) FROM listens WHERE user_id = ? AND listened_at >= ? AND listened_at < ?');
+    $q->execute([$uid, $from, $to]);
+    [$listens, $firstAt, $lastAt] = $q->fetch(PDO::FETCH_NUM);
+    if ($period['range'] === 'all_time') {
+        [$artists, $releases, $tracks] = overview_counts($db, $uid);
+        $labels = overview_label_count($db, $uid);
+    } else {
+        // Counted as the Overview counts them (items without an id by name), over the period's listens only; not saved.
+        $count = static function (string $sql) use ($db, $uid, $from, $to): int {
+            $q = $db->prepare($sql);
+            $q->execute([$uid, $from, $to]);
+            return (int)$q->fetchColumn();
+        };
+        $in = 'user_id = ? AND listened_at >= ? AND listened_at < ?';
+        $artists = $count("SELECT COUNT(DISTINCT artist_name) FROM listens WHERE $in");
+        $releases = $count("SELECT COUNT(DISTINCT release_id) FROM listens WHERE $in AND release_id IS NOT NULL")
+            + $count("SELECT COUNT(DISTINCT release_name) FROM listens WHERE $in AND release_id IS NULL AND release_name IS NOT NULL AND release_name <> ''");
+        $tracks = $count("SELECT COUNT(DISTINCT track_id) FROM listens WHERE $in AND track_id IS NOT NULL")
+            + $count("SELECT COUNT(DISTINCT track_name || char(0) || artist_name) FROM listens WHERE $in AND track_id IS NULL");
+        $labels = \App\Services\Labels::count($db, $uid, $from, $to);
+    }
+    $q = $db->prepare('SELECT created_at FROM users WHERE id = ?');
+    $q->execute([$uid]);
+    json_response(['payload' => [
+        'user_name' => $u['username'], 'url' => api_absolute(purl('/')), 'registered_at' => (int)$q->fetchColumn(),
+        'range' => $period['range'], 'from_ts' => $from, 'to_ts' => min($to, 4102444800),
+        'listen_count' => (int)$listens, 'artist_count' => (int)$artists, 'release_count' => (int)$releases,
+        'track_count' => (int)$tracks, 'label_count' => (int)$labels,
+        'first_listen_at' => $firstAt !== null ? (int)$firstAt : null, 'last_listen_at' => $lastAt !== null ? (int)$lastAt : null,
+    ]]);
+}
+
+/**
+ * The listens, newest first: count (default 25, at most 1000), max_ts (before that time), min_ts (after it), raw=1; with
+ * artist_id, release_id, track_id or label_id, only that item's (the ids the API gives), as the Listens tab of its page lists them
+ * (an artist's: its own and the credited ones).
+ */
 function api_listens(PDO $db, array $u): never {
     $uid = (int)$u['id'];
     $count = api_int('count', 25, 1, API_MAX_LISTENS);
-    $sql = 'SELECT id, listened_at, artist_name, track_name, release_name, metadata_json, artist_id, release_id, track_id FROM listens WHERE user_id = ?';
-    $args = [$uid];
-    if (($_GET['max_ts'] ?? '') !== '') { $sql .= ' AND listened_at < ?'; $args[] = api_int('max_ts', 0, 0, PHP_INT_MAX); }
-    if (($_GET['min_ts'] ?? '') !== '') { $sql .= ' AND listened_at > ?'; $args[] = api_int('min_ts', 0, 0, PHP_INT_MAX); }
+    $sql = 'SELECT id, listened_at, artist_name, track_name, release_name, metadata_json, artist_id, release_id, track_id FROM listens WHERE user_id = :u';
+    $args = [':u' => $uid];
+    $item = null;
+    foreach (['artist', 'release', 'track', 'label'] as $kind) {
+        if (($_GET[$kind . '_id'] ?? '') === '') continue;
+        if ($item !== null) json_response(['code' => 400, 'error' => 'Give only one of artist_id, release_id, track_id, label_id'], 400);
+        $id = \App\Services\Library::alias($db, $uid, $kind, api_int($kind . '_id', 0, 1, PHP_INT_MAX));   // a merged one: the one it went into
+        $q = $db->prepare('SELECT 1 FROM ' . ['artist' => 'artists', 'release' => 'releases', 'track' => 'tracks', 'label' => 'labels'][$kind] . ' WHERE id = ?');
+        $q->execute([$id]);
+        if ($q->fetchColumn() === false) json_response(['code' => 404, 'error' => ucfirst($kind) . ' not found'], 404);
+        $item = [$kind, $id];
+    }
+    if ($item !== null) {
+        [$kind, $id] = $item;
+        $sql .= ' AND id IN (' . match ($kind) {
+            'artist' => 'SELECT id FROM listens WHERE user_id = :u AND artist_id = :item UNION SELECT id FROM ' . artist_credited_from($db, $uid, $id) . ' WHERE artist_id IS NOT :item',
+            'release' => 'SELECT id FROM listens WHERE user_id = :u AND release_id = :item',
+            'track' => 'SELECT id FROM listens WHERE user_id = :u AND track_id = :item',
+            'label' => 'SELECT id FROM listens WHERE user_id = :u AND release_id IN (' . str_replace(':label', ':item', \App\Services\Labels::releaseIdsSql()) . ')',
+        } . ')';
+        $args[':item'] = $id;
+    }
+    if (($_GET['max_ts'] ?? '') !== '') { $sql .= ' AND listened_at < :max'; $args[':max'] = api_int('max_ts', 0, 0, PHP_INT_MAX); }
+    if (($_GET['min_ts'] ?? '') !== '') { $sql .= ' AND listened_at > :min'; $args[':min'] = api_int('min_ts', 0, 0, PHP_INT_MAX); }
     $q = $db->prepare($sql . ' ORDER BY listened_at DESC, id DESC LIMIT ' . $count);
     $q->execute($args);
     $rows = $q->fetchAll();
@@ -173,7 +247,8 @@ function api_mbids(PDO $db, string $table, array $ids): array {
 /**
  * The period a stats request asks for: from=YYYY-MM-DD and/or to=YYYY-MM-DD (days included), else min_ts / max_ts (Unix time, the
  * end excluded), else range= today | this_week | last_week | this_month | last_month | this_year | last_year | all_time | 2024 |
- * 2024-03 | 2024-03-15 (all_time when missing). Days, weeks (from Monday) and months follow the server's time zone, like the pages.
+ * 2024-03 | 2024-03-15 | last_7_days | last_30_days | last_90_days | last_180_days | last_365_days (up to now; all_time when
+ * missing). Days, weeks (from Monday) and months follow the server's time zone, like the pages.
  * @return array{range:string,from:int,to:int,named:bool} named: one of the usual periods (its first page may be saved, see api_top())
  */
 function api_period(): array {
@@ -199,6 +274,9 @@ function api_period(): array {
     }
     $range = $get('range') ?? 'all_time';
     if ($range === 'all_time') return ['range' => $range, 'from' => 0, 'to' => $far, 'named' => true];
+    if (preg_match('/^last_(7|30|90|180|365)_days$/', $range, $m) === 1) {   // rolling: the last N × 24 hours, as Last.fm's 7day, 1month…
+        return ['range' => $range, 'from' => time() - (int)$m[1] * 86400, 'to' => $far, 'named' => false];
+    }
     if ($range === 'today') {
         $t = new DateTimeImmutable('today');
         return ['range' => $range, 'from' => $t->getTimestamp(), 'to' => $t->modify('+1 day')->getTimestamp(), 'named' => true];
@@ -236,7 +314,7 @@ function api_top(PDO $db, int $uid, string $kind, array $period, int $count, int
     }
     return $kind === 'labels'
         ? \App\Services\Labels::library($db, $uid, $count + 1, $offset, $period['from'], $period['to'], 'plays')
-        : library_rows($db, $uid, $kind, $count + 1, $offset, $period['from'], $period['to'], 'plays');
+        : library_rows($db, $uid, $kind, $count + 1, $offset, $period['from'], $period['to'], 'plays', false);
 }
 
 /** The most played artists, releases, recordings (tracks) or labels of a period: count (default 25, at most 1000), offset. */

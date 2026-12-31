@@ -601,6 +601,7 @@ The token is shown **once** when it is generated. It is stored only as a hash, s
 | `EARLOG_AUTO_METADATA` | Set to `0` to switch off the automatic background lookups after each scrobble | on |
 | `EARLOG_CONTACT` | E-mail or URL put in the User-Agent sent to MusicBrainz, the Cover Art Archive and Wikimedia (`Earlog/<version> ( … )`; other image hosts get a browser-like one), as they ask. It identifies whoever runs the server, never a user. While it is unset, Settings → Metadata shows a reminder, and a job's log suggests it when MusicBrainz starts throttling | `self-hosted scrobbler` (for Wikimedia, which refuses a User-Agent without a contact: Earlog's GitHub address) |
 | `EARLOG_MUSICBRAINZ_URL` | Address of a MusicBrainz mirror (such as one run with musicbrainz-docker), without `/ws/2`, for example `http://192.168.1.20:5000`. Every MusicBrainz request goes there instead, without the one-request-per-second pace. The mirror needs its search indexes, since most lookups are searches by name. Covers still come from the Cover Art Archive. An address that is not `http(s)://` is ignored | musicbrainz.org |
+| `EARLOG_PUBLIC_URL` | The address people reach the server at (`https://music.example.com`, an optional path allowed). The stats API's links (pages, covers, pictures) start with it, whatever address the program called, such as `http://earlog` inside Docker or a LAN address | the address of the call (`Host` header, `https` behind a proxy that says so) |
 | `EARLOG_UPDATE_CHECK` | `0` stops the daily question to GitHub about a newer version (see *Updating*) | on |
 | `EARLOG_MILESTONE` | A milestone every N listens on the pixel grid and year-to-year pages | `25000` |
 | `EARLOG_REGISTRATION` | `open`: anyone who reaches the site can create an account. `closed`: only the first account can be created, and the sign-in page no longer offers to create one. Artists, releases and MBIDs are shared between accounts, so open it only to people you trust (for example while they sign up, then close it again) | `closed` |
@@ -1004,10 +1005,11 @@ token when the profile is public; a private one answers only its owner's token (
 | `GET /health` | Status, application name and version. |
 | `GET /1/validate-token` | Checks a token. |
 | `POST /1/submit-listens` | Submits `single`, `import` or `playing_now` listens (`single` and `playing_now` take exactly one). |
+| `GET /1/user/{username}/info` | The profile and the Overview's card numbers (listens, artists, releases, tracks, labels, first and last listen) over a period, as for the stats. |
 | `GET /1/user/{username}/listen-count` | Number of listens. |
-| `GET /1/user/{username}/listens` | Listens, newest first (`count` up to 1000, `min_ts`, `max_ts`; `raw=1` for the scrobbled names). |
+| `GET /1/user/{username}/listens` | Listens, newest first (`count` up to 1000, `min_ts`, `max_ts`; `raw=1` for the scrobbled names; `artist_id`, `release_id`, `track_id` or `label_id` for one item's, as its page's Listens tab). |
 | `GET /1/user/{username}/playing-now` | The track playing now. |
-| `GET /1/stats/user/{username}/{list}` | Most played `artists`, `releases`, `recordings` (or `tracks`) or `labels` of a period (`range`, or `from`/`to`, or `min_ts`/`max_ts`; `count` up to 1000, `offset`). |
+| `GET /1/stats/user/{username}/{list}` | Most played `artists`, `releases`, `recordings` (or `tracks`) or `labels` of a period (`range`: calendar periods, a year, month or day, or rolling `last_7_days` … `last_365_days`; or `from`/`to`, or `min_ts`/`max_ts`; `count` up to 1000, `offset`). |
 
 A listen needs `artist_name`, `track_name` and, except for `playing_now`, a `listened_at` timestamp.
 
@@ -1015,8 +1017,9 @@ The reading requests answer with `Access-Control-Allow-Origin: *`, so websites c
 the names the pages show (after merges and edits), every artist of the track, the release and track, their pages, MBIDs and
 cover, as full addresses. The lists are My Library's (`library_rows()`, `Labels::library()`), in the profile owner's language
 whatever the caller's. The first page of a usual period (all time, today, this or last week, month and year) is My Library's saved
-page; other pages and periods are worked out each time and not saved, so a program going through many of them cannot push the
-pages' saved results out of the cache. Full reference: `docs/api.html`.
+page; other pages and periods are worked out each time and not saved (the artists' credited plays included), so a program going
+through many of them cannot push the pages' saved results out of the cache. `info` over all time gives the Overview's saved
+numbers; over a period, they are counted each time. Full reference: `docs/api.html` and the `docs/api-*.html` pages.
 
 ## Importing your history
 Put export files in the **`import`** folder at the project root, then open the **Data** tab of Settings: it
@@ -1171,7 +1174,7 @@ earlog/
 │   ├── I18nKeys.php     every text of the code, for the translation test and scripts/translations.php
 │   ├── lang/            translations, one file per language (fr.php), and scripts.php (the texts the scripts write)
 │   ├── workers.php      MusicBrainz / artwork workers shared by web and scripts
-│   ├── api.php          the reading API: listens, playing now, the most played of a period (/1/user/…, /1/stats/…)
+│   ├── api.php          the reading API: profile numbers, listens, playing now, the most played of a period (/1/user/…, /1/stats/…)
 │   ├── Database/        SQLite connection and migrations
 │   └── Services/        AccountExport, AccountImport, ArtistCredits, Artwork, HistoryExport, HistoryImport, Library, LoginThrottle, Merger, MergeUndo, Search, SecretBox, Timeline, UserNames
 ├── views/               page templates and partials (merge, artwork and edit-name modals)

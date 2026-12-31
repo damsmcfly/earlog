@@ -34,7 +34,15 @@
         <div class="nav-label">Your data</div>
         <a href="importing.html">Importing your history</a>
         <a href="exporting.html">Exporting and moving</a>
-        <a href="api.html">The stats API</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Running a server</div>
@@ -56,7 +64,7 @@
 <p>Settings are environment variables. With Docker, set them in the <code>environment:</code> block of <code>docker-compose.yml</code>; with
 Apache, with <code>SetEnv</code> in the site's configuration, then restart the server. Where neither is possible, as on shared
 hosting, copy <code>config.example.ini</code> to <code>config.ini</code> in the project folder and write them there:</p>
-<pre><code>EARLOG_CONTACT = you@example.com
+<pre><code class="lang-ini">EARLOG_CONTACT = you@example.com
 EARLOG_LOGIN_PATH = /my-door</code></pre>
 <p>A value set in the environment wins over the same line in <code>config.ini</code>.</p>
 <table>
@@ -68,6 +76,10 @@ EARLOG_LOGIN_PATH = /my-door</code></pre>
     <tr><td><code>EARLOG_MUSICBRAINZ_URL</code></td><td class="wrap">The address of your own MusicBrainz mirror, such as
       <code>http://192.168.1.20:5000</code>, used instead of musicbrainz.org and without the one-request-per-second pace. See
       <a href="metadata.html#mirror">Using a MusicBrainz mirror</a>.</td><td class="wrap">musicbrainz.org</td></tr>
+    <tr><td><code>EARLOG_PUBLIC_URL</code></td><td class="wrap">The address people reach the server at, such as
+      <code>https://music.example.com</code>. The links in the stats API's answers start with it, whatever address a program called
+      (such as <code>http://earlog</code> inside Docker). See <a href="api.html#links">Links in the answers</a>.</td><td class="wrap">the
+      address of the call</td></tr>
     <tr><td><code>EARLOG_UPDATE_CHECK</code></td><td class="wrap"><code>0</code> stops the daily question to GitHub about a newer version. See
       <a href="administration.html#update-notice">New version notice</a>.</td><td>on</td></tr>
     <tr><td><code>EARLOG_REGISTRATION</code></td><td class="wrap"><code>open</code>: anyone who reaches the site can create an account.
@@ -131,9 +143,12 @@ need no token for a public profile; see <a href="api.html">The stats API</a> for
     <tr><td><code>GET /1/validate-token</code></td><td>Checks a token.</td></tr>
     <tr><td><code>POST /1/submit-listens</code></td><td class="wrap">Sends listens: <code>single</code> or <code>playing_now</code> (one listen), or
       <code>import</code> (up to 1000).</td></tr>
+    <tr><td><code>GET /1/user/{username}/info</code></td><td class="wrap">The profile, and the numbers of the Overview's cards over a
+      period (<code>range</code> or <code>from</code>/<code>to</code>).</td></tr>
     <tr><td><code>GET /1/user/{username}/listen-count</code></td><td class="wrap">The number of listens of the account.</td></tr>
     <tr><td><code>GET /1/user/{username}/listens</code></td><td class="wrap">Its listens: <code>count</code> (up to 1000), <code>min_ts</code>,
-      <code>max_ts</code>, <code>raw=1</code>.</td></tr>
+      <code>max_ts</code>, <code>raw=1</code>; <code>artist_id</code>, <code>release_id</code>, <code>track_id</code> or
+      <code>label_id</code> for one item's.</td></tr>
     <tr><td><code>GET /1/user/{username}/playing-now</code></td><td class="wrap">The track playing now.</td></tr>
     <tr><td><code>GET /1/stats/user/{username}/{list}</code></td><td class="wrap">The most played <code>artists</code>, <code>releases</code>,
       <code>recordings</code> or <code>labels</code> of a period: <code>range</code> or <code>from</code>/<code>to</code>,
@@ -141,12 +156,12 @@ need no token for a public profile; see <a href="api.html">The stats API</a> for
   </tbody>
 </table>
 <p>A listen needs <code>artist_name</code>, <code>track_name</code> and, except for <code>playing_now</code>, a <code>listened_at</code> timestamp.</p>
-<pre><code>curl -X POST https://music.example.com/1/submit-listens \
+<pre><code class="lang-shell">curl -X POST https://music.example.com/1/submit-listens \
   -H "Authorization: Token YOUR_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"listen_type":"single","payload":[{"listened_at":1734567890,
-       "track_metadata":{"artist_name":"Boards of Canada","track_name":"Roygbiv",
-       "release_name":"Music Has the Right to Children"}}]}'</code></pre>
+       "track_metadata":{"artist_name":"Descendents","track_name":"I'\''m Not a Punk",
+       "release_name":"Milo Goes to College"}}]}'</code></pre>
 
 <h2 id="storage">The storage folder</h2>
 <table>

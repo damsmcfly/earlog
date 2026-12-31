@@ -59,6 +59,63 @@
     }
   }
 
+  // Colours in the examples: JSON (a code block that starts with { or [) and the code blocks marked lang-shell, lang-python,
+  // lang-js, lang-php, lang-html, lang-ini, lang-cron, lang-powershell or lang-cmd. Each language is a list of [pattern, kind]; the first that matches at a place wins. Only spans
+  // are added: the text, and what the Copy button copies, stay the same.
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var str = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/;
+  var num = /\b\d+(?:\.\d+)?\b/;
+  var punct = /[{}\[\]();,]/;
+  var langs = {
+    json: [[/"(?:\\.|[^"\\])*"(?=\s*:)/, 'key'], [/"(?:\\.|[^"\\])*"/, 'string'], [/\b(?:true|false|null)\b/, 'literal'],
+      [/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/, 'number'], [/[{}\[\],:]/, 'punct']],
+    shell: [[/#.*/, 'comment'], [str, 'string'], [/^\s*[\w.\/][\w.\/-]*/, 'keyword'], [/\s-{1,2}[\w-]+/, 'attr'], [/\\$/, 'punct']],
+    python: [[/#.*/, 'comment'], [str, 'string'],
+      [/\b(?:import|from|as|def|return|for|in|if|elif|else|while|with|not|and|or|print)\b/, 'keyword'],
+      [/\b(?:True|False|None)\b/, 'literal'], [num, 'number'], [punct, 'punct']],
+    js: [[/\/\/.*/, 'comment'], [str, 'string'], [/`(?:\\.|[^`\\])*`/, 'string'],
+      [/\b(?:const|let|var|await|async|function|return|for|of|in|if|else|new)\b/, 'keyword'],
+      [/\b(?:true|false|null|undefined)\b/, 'literal'], [num, 'number'], [/=>/, 'keyword'], [punct, 'punct']],
+    php: [[/\/\/.*/, 'comment'], [/<\?php|\?>/, 'keyword'], [str, 'string'], [/\$\w+/, 'variable'],
+      [/\b(?:foreach|as|echo|function|return|if|else|new|true|false|null)\b/, 'keyword'], [num, 'number'], [/=>/, 'keyword'],
+      [punct, 'punct']],
+    html: [[/<!--[\s\S]*?-->/, 'comment'], [/<\/?[A-Za-z][\w-]*|\/?>/, 'tag'], [/[\w-]+(?==)/, 'attr'], [str, 'string']],
+    // Settings (NAME = value), a crontab (the five time fields, then the command), Windows PowerShell and cmd.
+    ini: [[/^\s*[;#].*/, 'comment'], [/^\s*[\w.]+(?=\s*=)/, 'key'], [str, 'string'], [/=/, 'punct']],
+    cron: [[/#.*/, 'comment'], [/^(?:\S+[ \t]+){4}\S+/, 'number'], [/(?<!\.)\bphp\b/, 'keyword'], [/\s-{1,2}[\w-]+/, 'attr']],
+    powershell: [[/#.*/, 'comment'], [str, 'string'], [/\$\w+/, 'variable'], [/\b[A-Z][a-z]+-[A-Za-z]+\b/, 'keyword'],
+      [/\s-[A-Za-z]+/, 'attr']],
+    cmd: [[str, 'string'], [/^\s*\w+/, 'keyword'], [/\s\/\w+/, 'attr']],
+  };
+  var paint = function (text, rules) {
+    var re = new RegExp(rules.map(function (r) { return '(' + r[0].source + ')'; }).join('|'), 'gm');
+    var html = '', last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      html += esc(text.slice(last, m.index));
+      for (var i = 1; i < m.length; i++) {
+        if (m[i] !== undefined) { html += '<span class="tok-' + rules[i - 1][1] + '">' + esc(m[i]) + '</span>'; break; }
+      }
+      last = re.lastIndex;
+    }
+    return html + esc(text.slice(last));
+  };
+  // A web page: its tags, with the JavaScript of its <script> in JavaScript's colours.
+  var paintHtml = function (text) {
+    var re = /(<script[^>]*>)([\s\S]*?)(<\/script>)/g, html = '', last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      html += paint(text.slice(last, m.index) + m[1], langs.html) + paint(m[2], langs.js) + paint(m[3], langs.html);
+      last = re.lastIndex;
+    }
+    return html + paint(text.slice(last), langs.html);
+  };
+  content.querySelectorAll('pre code').forEach(function (code) {
+    var text = code.textContent;
+    var lang = (code.className.match(/\blang-(\w+)/) || [])[1] || (/^\s*[{\[]/.test(text) ? 'json' : null);
+    if (lang === 'html') code.innerHTML = paintHtml(text);
+    else if (lang && langs[lang]) code.innerHTML = paint(text, langs[lang]);
+  });
+
   // Copy buttons on code blocks.
   if (navigator.clipboard) {
     content.querySelectorAll('pre').forEach(function (pre) {

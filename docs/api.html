@@ -34,7 +34,15 @@
         <div class="nav-label">Your data</div>
         <a href="importing.html">Importing your history</a>
         <a href="exporting.html">Exporting and moving</a>
-        <a href="api.html" aria-current="page">The stats API</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html" aria-current="page">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Running a server</div>
@@ -48,103 +56,113 @@
     </aside>
     <div class="main">
       <article class="content">
-        <div class="eyebrow">Your data</div>
+        <div class="eyebrow">Stats API</div>
         <h1>The stats API</h1>
-<p class="lead">Show your listens and your top artists, releases, tracks and labels on another website or in another program.</p>
+<p class="lead">Show your listens and your most played artists, releases, tracks and labels on another website or in another program.</p>
 
 <p>Earlog answers in JSON at addresses in the style of ListenBrainz's API, so programs made for ListenBrainz can often read it by
-changing only the server's address. Replace <code>music.example.com</code> with your server's address and <code>damien</code> with
-your username in the examples below.</p>
+changing only the server's address. It only reads: nothing you do with it changes your data. Replace <code>music.example.com</code>
+with your server's address and <code>damien</code> with your username in the examples.</p>
+
+<h2 id="endpoints">The endpoints</h2>
+<table>
+  <thead><tr><th>Request</th><th>Gives</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /1/user/{username}/info</code></td><td class="wrap"><a href="api-info.html">Profile and numbers</a>: the Overview's
+      numbers over a period.</td></tr>
+    <tr><td><code>GET /1/user/{username}/listens</code></td><td class="wrap"><a href="api-listens.html">Listens</a>, newest first; of one
+      artist, release, track or label.</td></tr>
+    <tr><td><code>GET /1/user/{username}/listen-count</code></td><td class="wrap"><a href="api-listen-count.html">Listen count</a>: how many
+      listens.</td></tr>
+    <tr><td><code>GET /1/user/{username}/playing-now</code></td><td class="wrap"><a href="api-playing-now.html">Playing now</a>: the track
+      playing.</td></tr>
+    <tr><td><code>GET /1/stats/user/{username}/{list}</code></td><td class="wrap"><a href="api-stats.html">Most played</a> artists, releases,
+      tracks or labels of a period.</td></tr>
+  </tbody>
+</table>
 
 <h2 id="access">Who can read it</h2>
 <p>The same people who can see your pages. With your profile public (<span class="path">Settings › Account</span>, <span class="ui">Public
-profile</span>), anyone can, without a token. With it private, only requests carrying your API token can
-(<code>Authorization: Token YOUR_API_TOKEN</code>, see <a href="scrobblers.html#token">Your API token</a>). Anyone else gets
-<code>404 User not found</code>, as for an account that does not exist.</p>
+profile</span>), anyone can, without a token. With it private, only requests carrying your API token can (see
+<a href="scrobblers.html#token">Your API token</a> to find it). Anyone else gets <code>404 User not found</code>, as for an account
+that does not exist.</p>
+
+<h2 id="browser">Your profile is public? Put it on any web page</h2>
+<p>With your profile public, a web page can call the API straight from the visitor's browser, without a token: its answers allow
+any site (<code>Access-Control-Allow-Origin: *</code>).</p>
+<pre><code class="lang-html">&lt;ol id="top"&gt;&lt;/ol&gt;
+&lt;script&gt;
+fetch('https://music.example.com/1/stats/user/damien/artists?range=this_month&amp;count=10')
+  .then((response) =&gt; response.json())
+  .then((data) =&gt; {
+    for (const artist of data.payload.artists) {
+      const item = document.createElement('li');
+      item.textContent = artist.artist_name + ' (' + artist.listen_count + ')';
+      document.getElementById('top').append(item);
+    }
+  });
+&lt;/script&gt;</code></pre>
+
+<h2 id="token">Your profile is private? Send your token</h2>
+<p>The token goes in a header of the request, <code>Authorization: Token YOUR_API_TOKEN</code>, never in the address: Earlog does not
+read it there. Any language that can make a web request can send it, whatever Earlog runs on (a PHP host or Docker). From a
+terminal:</p>
+<pre><code class="lang-shell">curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/user/damien/info</code></pre>
+<p>The same request from a program or a script on your computer or your server, listing your last 5 listens. In Python (with the
+<code>requests</code> package):</p>
+<pre><code class="lang-python">import requests
+
+answer = requests.get("https://music.example.com/1/user/damien/listens?count=5",
+                      headers={"Authorization": "Token YOUR_API_TOKEN"})
+for listen in answer.json()["payload"]["listens"]:
+    track = listen["track_metadata"]
+    print(track["artist_name"], "–", track["track_name"])</code></pre>
+<p>In JavaScript, with Node.js 18 or later (in a <code>.mjs</code> file):</p>
+<pre><code class="lang-js">const answer = await fetch('https://music.example.com/1/user/damien/listens?count=5', {
+  headers: { Authorization: 'Token YOUR_API_TOKEN' },
+});
+for (const listen of (await answer.json()).payload.listens) {
+  console.log(listen.track_metadata.artist_name + ' – ' + listen.track_metadata.track_name);
+}</code></pre>
+<p>In PHP, here as a web page that writes the list:</p>
+<pre><code class="lang-php">&lt;?php
+$context = stream_context_create(['http' =&gt; ['header' =&gt; "Authorization: Token YOUR_API_TOKEN\r\n"]]);
+$answer = file_get_contents('https://music.example.com/1/user/damien/listens?count=5', false, $context);
+foreach (json_decode($answer, true)['payload']['listens'] as $listen) {
+    $track = $listen['track_metadata'];
+    echo htmlspecialchars($track['artist_name'] . ' – ' . $track['track_name']), "&lt;br&gt;\n";
+}</code></pre>
+<p>On a website, code that runs on your server like this page is the safe way to use the token: visitors only receive the list it
+writes, never its code.</p>
 <div class="callout warn"><span class="callout-title">Don't put your token in a web page</span>
-<p>Anyone can read a page's code, and the token also lets them send listens to your account. For a website, make your profile
-public and call the API without a token.</p></div>
-<p>Websites can call the API from the visitor's browser: its answers allow any site (<code>Access-Control-Allow-Origin: *</code>).</p>
+<p>The code of a web page (its HTML and JavaScript) reaches every visitor, who can read it, and the token also lets them send
+listens to your account. Keep the token in code that runs on a server, as above, or make your profile public and call the API
+without a token.</p></div>
 
-<h2 id="listens">Your listens</h2>
-<pre><code>GET /1/user/damien/listens?count=25</code></pre>
-<p>The latest listens, newest first.</p>
-<table>
-  <thead><tr><th>Parameter</th><th>Does</th></tr></thead>
-  <tbody>
-    <tr><td><code>count</code></td><td class="wrap">How many, 25 by default, up to 1000.</td></tr>
-    <tr><td><code>max_ts</code></td><td class="wrap">Only listens before this time (a Unix timestamp). To get the next page, give the
-      <code>listened_at</code> of the last listen you got.</td></tr>
-    <tr><td><code>min_ts</code></td><td class="wrap">Only listens after this time.</td></tr>
-    <tr><td><code>raw=1</code></td><td class="wrap">The listens exactly as your scrobbler sent them, without your merges and edits.</td></tr>
-  </tbody>
-</table>
-<p>Names are the ones your pages show, after merges and edits. Each listen also has every artist of the track, its release and track,
-with their Earlog pages, MBIDs and cover:</p>
-<pre><code>{"payload": {"user_name": "damien", "count": 1, "listens": [{
-  "listened_at": 1734567890,
-  "track_metadata": {"artist_name": "Boards of Canada", "track_name": "Roygbiv",
-    "release_name": "Music Has the Right to Children",
-    "additional_info": {"artist_mbids": ["69158f97-…"], "release_mbid": "4a8e6c3e-…"}},
-  "artists": [{"id": 12, "name": "Boards of Canada", "mbid": "69158f97-…",
-    "url": "https://music.example.com/artist/12-boards-of-canada"}],
-  "release": {"id": 40, "name": "Music Has the Right to Children", "mbid": "4a8e6c3e-…", "url": "https://…"},
-  "track": {"id": 311, "name": "Roygbiv", "url": "https://…"},
-  "cover_url": "https://music.example.com/artwork/4a8e6c3e-…?v=tpmqtt"
-}]}}</code></pre>
-
-<h2 id="playing-now">Playing now</h2>
-<pre><code>GET /1/user/damien/playing-now</code></pre>
-<p>The track your player says is playing, with its cover; <code>"playing_now": false</code> and no listens when nothing is playing.
-<code>GET /1/user/damien/listen-count</code> gives the number of your listens.</p>
-
-<h2 id="stats">Your most played</h2>
-<pre><code>GET /1/stats/user/damien/artists?range=this_month&amp;count=10</code></pre>
-<p>Replace <code>artists</code> with <code>releases</code>, <code>recordings</code> (tracks; <code>tracks</code> works too) or
-<code>labels</code>. The lists are the ones of My Library, sorted by listens.</p>
-<table>
-  <thead><tr><th>Parameter</th><th>Does</th></tr></thead>
-  <tbody>
-    <tr><td><code>range</code></td><td class="wrap"><code>all_time</code> (the default), <code>today</code>, <code>this_week</code>,
-      <code>last_week</code>, <code>this_month</code>, <code>last_month</code>, <code>this_year</code>, <code>last_year</code>, a year
-      (<code>2024</code>), a month (<code>2024-03</code>) or a day (<code>2024-03-15</code>).</td></tr>
-    <tr><td><code>from</code>, <code>to</code></td><td class="wrap">Instead of <code>range</code>, any period: <code>from=2024-03-01&amp;to=2024-06-30</code>,
-      both days included. Either one alone means from the beginning, or until now.</td></tr>
-    <tr><td><code>min_ts</code>, <code>max_ts</code></td><td class="wrap">The same with Unix timestamps; <code>max_ts</code> is not included.</td></tr>
-    <tr><td><code>count</code></td><td class="wrap">How many, 25 by default, up to 1000.</td></tr>
-    <tr><td><code>offset</code></td><td class="wrap">How many to skip, for the next pages. <code>has_more</code> in the answer says
-      whether there are more.</td></tr>
-  </tbody>
-</table>
-<p>Days, weeks (from Monday) and months follow your server's time zone, as on your pages. Each item has its name, MBID, number of
-listens (<code>listen_count</code>), its Earlog page and a picture:</p>
-<pre><code>{"payload": {"user_id": "damien", "range": "this_month", "from_ts": 1764543600, "to_ts": 1767222000,
-  "offset": 0, "count": 1, "has_more": true,
-  "artists": [{"artist_name": "Boards of Canada", "artist_mbid": "69158f97-…", "listen_count": 142,
-    "credited_listen_count": 3, "id": 12, "url": "https://music.example.com/artist/12-boards-of-canada",
-    "image_url": "https://music.example.com/artist-image/…"}]}}</code></pre>
-<dl class="terms">
-  <dt>Artists</dt>
-  <dd><code>credited_listen_count</code>: listens where the artist is credited with others (“A &amp; B”), not counted in
-    <code>listen_count</code>. <code>image_url</code>: the artist's picture, else a cover, as My Library shows it.</dd>
-  <dt>Releases</dt>
-  <dd><code>release_name</code>, <code>release_mbid</code>, <code>artist_name</code>, <code>artist_mbids</code>, <code>cover_url</code>.</dd>
-  <dt>Recordings</dt>
-  <dd><code>track_name</code>, <code>release_name</code>, <code>release_mbid</code>, <code>artist_name</code>, <code>cover_url</code>.</dd>
-  <dt>Labels</dt>
-  <dd><code>label_name</code>, <code>label_mbid</code>, <code>release_count</code>, <code>artist_count</code>, <code>image_url</code> (its
-    logo, else a cover).</dd>
-</dl>
-<p>The first page of the usual periods (all time, today, this or last week, month and year) is the one My Library saved: right after
-new scrobbles it can lag by a few listens until it is worked out again, as on your pages.</p>
+<h2 id="links">Links in the answers</h2>
+<p>Answers give full addresses for your Earlog pages, covers and pictures (<code>url</code>, <code>cover_url</code>,
+<code>image_url</code>). They start with the address the request was sent to. A program that calls Earlog by an address only it can
+reach, such as <code>http://earlog</code> from another container on the same Docker network, or a local network address, would get
+links that visitors' browsers cannot open. Set <code>EARLOG_PUBLIC_URL</code> to the address people use
+(<code>https://music.example.com</code>, see <a href="reference.html#configuration">Configuration</a>): every link then starts with it,
+whatever address was called.</p>
 
 <h2 id="errors">Errors</h2>
-<p>An error answers <code>{"code": 400, "error": "Invalid range"}</code>, with the same code as the HTTP status: <code>400</code> for
-a parameter Earlog cannot read, <code>401</code> for a token that is not the account's, <code>404</code> for an account that does not
-exist or that you cannot see.</p>
+<p>An error answers <code>{"code": 400, "error": "Invalid range"}</code>, with the same code as the HTTP status:</p>
+<table>
+  <thead><tr><th>Code</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td><code>400</code></td><td class="wrap">A parameter Earlog cannot read (an unknown <code>range</code>, a date that does not
+      exist, a period that ends before it starts), or two of <code>artist_id</code>, <code>release_id</code>, <code>track_id</code>,
+      <code>label_id</code> at once.</td></tr>
+    <tr><td><code>401</code></td><td class="wrap">A private profile, with a token that is not its owner's.</td></tr>
+    <tr><td><code>404</code></td><td class="wrap">An account that does not exist, a private one without a token, or an artist,
+      release, track or label that does not exist.</td></tr>
+  </tbody>
+</table>
       <nav class="pager" aria-label="Previous and next page">
         <a class="prev" href="exporting.html"><small>Previous</small>Exporting and moving</a>
-        <a class="next" href="administration.html"><small>Next</small>Running a server</a>
+        <a class="next" href="api-info.html"><small>Next</small>Profile and numbers</a>
       </nav>
         <footer class="footer">Earlog 1.1 · Free software under the GNU AGPL v3.0</footer>
       </article>

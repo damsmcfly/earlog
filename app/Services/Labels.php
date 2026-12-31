@@ -228,11 +228,12 @@ final class Labels
                 LEFT JOIN merge_rules m ON m.user_id = :u AND m.kind = 'label' AND m.source_id = rl.label_id";
     }
 
-    /** How many labels have listens (the Overview card). */
-    public static function count(PDO $db, int $uid): int
+    /** How many labels have listens (the Overview card), or listens in a period (the API's info). */
+    public static function count(PDO $db, int $uid, int $from = 0, int $to = 4102444800): int
     {
-        $q = $db->prepare('SELECT COUNT(DISTINCT label_id) FROM (' . self::playsSql() . ')');
-        $q->execute([':u' => $uid]);
+        $range = $from > 0 || $to < 4102444800;
+        $q = $db->prepare('SELECT COUNT(DISTINCT label_id) FROM (' . self::playsSql($range) . ')');
+        $q->execute([':u' => $uid] + ($range ? [':from' => $from, ':to' => $to] : []));
         return (int)$q->fetchColumn();
     }
 

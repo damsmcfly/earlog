@@ -168,7 +168,49 @@ function library_choice(): array {
     return [$sort, \App\Services\Dashboard::period($_GET['period'] ?? 'all', $_GET['from'] ?? null, $_GET['to'] ?? null, 'all')];
 }
 
-function library_rows(PDO $db, int $uid, string $kind, int $limit, int $offset, int $from = 0, int $to = 4102444800, string $sort = 'plays'): array {
+/**
+ * The listens that may count for an artist through a credit, as an SQL table (id, listened_at, artist_id; binds :u): tracks and
+ * releases credited to it or to a combination that includes it ("A & B" counts for A and for B), and listens scrobbled under such a
+ * combination (unless that track's artists were edited). Those scrobbled under another artist are its credited plays (WHERE
+ * artist_id IS NOT :a); with its own (artist_id = :a), every listen its page counts.
+ */
+function artist_credited_from(PDO $db, int $uid, int $aid): string {
+    $comboIds = array_map(static fn(array $c): int => (int)$c['id'], \App\Services\ArtistCredits::combinedFor($db, $aid));
+    $creditIn = implode(',', array_merge([$aid], $comboIds));   // integers only
+    // A Various Artists release ignores its hand-made artist list (its tracks keep their own artists), here too.
+    $variousIds = array_keys(\App\Services\Library::variousSet($db, $uid));
+    $notVarious = $variousIds === [] ? '' : ' AND release_id NOT IN (' . implode(',', array_map('intval', $variousIds)) . ')';
+    $comboListens = $comboIds === [] ? '' : ' UNION SELECT id, listened_at, artist_id FROM listens c WHERE c.user_id=:u AND c.artist_id IN (' . implode(',', $comboIds) . ')
+                           AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=c.track_id)';
+    return '(
+                           SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . '))
+                           UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $notVarious . ')'
+                           . $comboListens . '
+                       )';
+}
+
+/**
+ * The numbers of artists, releases and tracks of the Overview's cards (a few passes over the listens), served as saved while only
+ * scrobbles came in since. @return array{0:int,1:int,2:int}
+ */
+function overview_counts(PDO $db, int $uid): array {
+    return \App\Services\ResultCache::remember($db, $uid, 'ov-counts', static function () use ($db, $uid): array {
+        $q = $db->prepare('SELECT COUNT(DISTINCT artist_name) FROM listens WHERE user_id=?'); $q->execute([$uid]); $artists = (int)$q->fetchColumn();
+        // Counted on ids (index only); items scrobbled without an id are counted by name (an index seek finds out whether there are any).
+        $q = $db->prepare('SELECT COUNT(DISTINCT release_id) FROM listens WHERE user_id=? AND release_id IS NOT NULL'); $q->execute([$uid]); $releases = (int)$q->fetchColumn();
+        $q = $db->prepare("SELECT COUNT(DISTINCT release_name) FROM listens WHERE user_id=? AND release_id IS NULL AND release_name IS NOT NULL AND release_name <> ''"); $q->execute([$uid]); $releases += (int)$q->fetchColumn();
+        $q = $db->prepare('SELECT COUNT(DISTINCT track_id) FROM listens WHERE user_id=? AND track_id IS NOT NULL'); $q->execute([$uid]); $tracks = (int)$q->fetchColumn();
+        $q = $db->prepare("SELECT COUNT(DISTINCT track_name || char(0) || artist_name) FROM listens WHERE user_id=? AND track_id IS NULL"); $q->execute([$uid]); $tracks += (int)$q->fetchColumn();
+        return [$artists, $releases, $tracks];
+    }, null, true);
+}
+/** The number of labels with listens (the Overview's card), kept 10 minutes (new releases bring new labels with their details). */
+function overview_label_count(PDO $db, int $uid): int {
+    return \App\Services\ResultCache::remember($db, $uid, 'ov-labels', static fn(): int => \App\Services\Labels::count($db, $uid), 600);
+}
+
+/** $save false: the credited plays of the period are worked out, not saved in the cache (a period the pages do not show, see api_top()). */
+function library_rows(PDO $db, int $uid, string $kind, int $limit, int $offset, int $from = 0, int $to = 4102444800, string $sort = 'plays', bool $save = true): array {
         $rows = \App\Services\Timeline::topRows($db, $uid, $from, $to, rtrim($kind, 's'), $limit, $offset, $sort);
         if ($kind === 'releases') {
             // Various Artists, or an artist list edited by hand, replaces the single artist.
@@ -207,7 +249,8 @@ function library_rows(PDO $db, int $uid, string $kind, int $limit, int $offset, 
             unset($row);
             // "+ N credited", as on the artist page: listens of the period that count for a combination it is part of ("A & B"
             // counts for A and for B). The rank stays on its own plays.
-            $credited = \App\Services\CreditedArtists::playsCached($db, $uid, $from, $to);
+            $credited = $save ? \App\Services\CreditedArtists::playsCached($db, $uid, $from, $to)
+                : array_map(static fn(array $s): int => $s['plays'], \App\Services\CreditedArtists::period($db, $uid, $from, $to));
             foreach ($rows as &$row) {
                 $id = !empty($row['artist_id']) ? (int)$row['artist_id'] : 0;
                 $row['credited_plays'] = max(0, (int)($credited[$id] ?? 0) - (int)$row['plays']);
@@ -818,17 +861,8 @@ if ($user || $profileOwner !== null) {
         // The numbers of artists, releases and tracks (a few passes over the listens), served as saved while only scrobbles came in since.
         // The listen count is read each time (one quick pass on an index): it moves with every scrobble.
         $q = $db->prepare('SELECT COUNT(*) FROM listens WHERE user_id=?'); $q->execute([$uid]); $total = (int)$q->fetchColumn();
-        [$artists, $releases, $tracks] = \App\Services\ResultCache::remember($db, $uid, 'ov-counts', static function () use ($db, $uid): array {
-            $q = $db->prepare('SELECT COUNT(DISTINCT artist_name) FROM listens WHERE user_id=?'); $q->execute([$uid]); $artists = (int)$q->fetchColumn();
-            // Counted on ids (index only); items scrobbled without an id are counted by name (an index seek finds out whether there are any).
-            $q = $db->prepare('SELECT COUNT(DISTINCT release_id) FROM listens WHERE user_id=? AND release_id IS NOT NULL'); $q->execute([$uid]); $releases = (int)$q->fetchColumn();
-            $q = $db->prepare("SELECT COUNT(DISTINCT release_name) FROM listens WHERE user_id=? AND release_id IS NULL AND release_name IS NOT NULL AND release_name <> ''"); $q->execute([$uid]); $releases += (int)$q->fetchColumn();
-            $q = $db->prepare('SELECT COUNT(DISTINCT track_id) FROM listens WHERE user_id=? AND track_id IS NOT NULL'); $q->execute([$uid]); $tracks = (int)$q->fetchColumn();
-            $q = $db->prepare("SELECT COUNT(DISTINCT track_name || char(0) || artist_name) FROM listens WHERE user_id=? AND track_id IS NULL"); $q->execute([$uid]); $tracks += (int)$q->fetchColumn();
-            return [$artists, $releases, $tracks];
-        }, null, true);
-        // Labels with listens: their own entry, kept a while (new releases bring new labels with their details).
-        $labelCount = \App\Services\ResultCache::remember($db, $uid, 'ov-labels', static fn(): int => \App\Services\Labels::count($db, $uid), 600);
+        [$artists, $releases, $tracks] = overview_counts($db, $uid);
+        $labelCount = overview_label_count($db, $uid);
         $recent = dashboard_recent($db, $uid);
         // Top artists and discoveries of the chosen periods (?top=… / ?disc=…, the dropdowns' no-JavaScript fallback; see /overview-block).
         $topPeriod = overview_period('top', $_GET['top'] ?? null, $_GET['top_from'] ?? null, $_GET['top_to'] ?? null);
@@ -2917,13 +2951,7 @@ if ($method === 'GET' && preg_match('#^/artist/(\d+)#', $path, $m)) {
     // A Various Artists release ignores its hand-made artist list (its tracks keep their own artists), here too.
     $variousIds = array_keys(\App\Services\Library::variousSet($db, $uid));
     $notVarious = static fn(string $col): string => $variousIds === [] ? '' : ' AND ' . $col . ' NOT IN (' . implode(',', array_map('intval', $variousIds)) . ')';
-    $comboListens = $comboIds === [] ? '' : ' UNION SELECT id, listened_at, artist_id FROM listens c WHERE c.user_id=:u AND c.artist_id IN (' . implode(',', $comboIds) . ')
-                           AND NOT EXISTS (SELECT 1 FROM user_track_artists y WHERE y.user_id=:u AND y.track_id=c.track_id)';
-    $creditedFrom = '(
-                           SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND track_id IN (SELECT track_id FROM user_track_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . '))
-                           UNION SELECT id, listened_at, artist_id FROM listens WHERE user_id=:u AND release_id IN (SELECT release_id FROM user_release_artists WHERE user_id=:u AND artist_id IN (' . $creditIn . ')' . $notVarious('release_id') . ')'
-                           . $comboListens . '
-                       )';   // the listens that may count here through a credit: those scrobbled under another artist do (WHERE artist_id IS NOT :a)
+    $creditedFrom = artist_credited_from($db, $uid, $aid);
     $q = $db->prepare('SELECT COUNT(*), MIN(listened_at) FROM ' . $creditedFrom . ' WHERE artist_id IS NOT :a');
     $q->execute([':u' => $uid, ':a' => $aid]);
     [$creditedPlays, $creditedFirst] = $q->fetch(PDO::FETCH_NUM);

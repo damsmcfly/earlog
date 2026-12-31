@@ -34,7 +34,15 @@
         <div class="nav-label">Your data</div>
         <a href="importing.html">Importing your history</a>
         <a href="exporting.html">Exporting and moving</a>
-        <a href="api.html">The stats API</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Running a server</div>
@@ -70,7 +78,7 @@ visitor's own address when the proxy is on a private network. See <a href="insta
 
 <h2 id="sign-in-address">Hiding the sign-in page</h2>
 <p>Bots look for <code>/login</code> pages. Give yours an address of your own:</p>
-<pre><code>EARLOG_LOGIN_PATH=/my-door</code></pre>
+<pre><code class="lang-ini">EARLOG_LOGIN_PATH=/my-door</code></pre>
 <ul>
   <li><code>/login</code> then answers "not found", and the <span class="ui">Sign in</span> link disappears for visitors.</li>
   <li>Pages that need an account, such as Settings or a private profile, answer "not found" too, instead of leading to the sign-in page.</li>
@@ -82,7 +90,7 @@ visitor's own address when the proxy is on a private network. See <a href="insta
 
 <h2 id="reset-password">Resetting a password</h2>
 <p>There is no reset by e-mail. On the server, run the script with the account's username (here <code>damien</code>):</p>
-<pre><code>php scripts/reset-password.php damien
+<pre><code class="lang-shell">php scripts/reset-password.php damien
 
 # With Docker
 docker compose exec -u www-data earlog php scripts/reset-password.php damien</code></pre>
@@ -101,7 +109,7 @@ backlogs (everyday listening is covered by the <a href="metadata.html#automatic"
 <span class="path">Settings › Metadata</span> meanwhile takes turns with them, batch by batch.</p>
 
 <h3 id="jobs-cron">With cron</h3>
-<pre><code>* * * * *      php /path/to/earlog/scripts/relay-worker.php
+<pre><code class="lang-cron">* * * * *      php /path/to/earlog/scripts/relay-worker.php
 */15 * * * *   php /path/to/earlog/scripts/metadata-worker.php
 */15 * * * *   php /path/to/earlog/scripts/artist-metadata-worker.php
 */15 * * * *   php /path/to/earlog/scripts/release-metadata-worker.php
@@ -111,11 +119,11 @@ at once, and they stop with exit code 2 when MusicBrainz asks clients to slow do
 
 <h3 id="jobs-windows">With the Windows Task Scheduler</h3>
 <p>In PowerShell, adapting the paths to your PHP and Earlog folders. <code>php-win.exe</code> runs without opening a window.</p>
-<pre><code>$action  = New-ScheduledTaskAction -Execute "C:\php\php-win.exe" -Argument "C:\earlog\scripts\backup.php --keep=7"
+<pre><code class="lang-powershell">$action  = New-ScheduledTaskAction -Execute "C:\php\php-win.exe" -Argument "C:\earlog\scripts\backup.php --keep=7"
 $trigger = New-ScheduledTaskTrigger -Daily -At 3:30am
 Register-ScheduledTask -TaskName "Earlog backup" -Action $action -Trigger $trigger</code></pre>
 <p>Or, for the relay, every minute:</p>
-<pre><code>schtasks /create /sc minute /mo 1 /tn "Earlog relay" /tr "C:\php\php-win.exe C:\earlog\scripts\relay-worker.php"</code></pre>
+<pre><code class="lang-cmd">schtasks /create /sc minute /mo 1 /tn "Earlog relay" /tr "C:\php\php-win.exe C:\earlog\scripts\relay-worker.php"</code></pre>
 
 <h2 id="backups">Backups</h2>
 <p>Everything Earlog keeps is in its <code>storage</code> folder.</p>
@@ -131,7 +139,7 @@ Register-ScheduledTask -TaskName "Earlog backup" -Action $action -Trigger $trigg
 <div class="callout warn"><span class="callout-title">Don't copy the database file while the server runs</span>
 <p>A copy taken in the middle of a write can be damaged, and the latest listens may still be in <code>earlog.sqlite-wal</code>. Use the
 backup script, which is safe at any time.</p></div>
-<pre><code>php scripts/backup.php --keep=7</code></pre>
+<pre><code class="lang-shell">php scripts/backup.php --keep=7</code></pre>
 <p>It writes a consistent copy to <code>storage/backups/earlog-YYYY-MM-DD_HHMMSS.sqlite</code> (a few seconds for 400,000 listens), checks
 it, and with <code>--keep=7</code> removes all but the 7 newest copies it made. Other files in the folder are never touched. Give a folder to
 write somewhere else, such as another disk: <code>php scripts/backup.php /mnt/backup --keep=14</code>.</p>
@@ -186,12 +194,12 @@ It opens the release notes of that version in a window, with a link to its page 
 
 <h2 id="tests">Tests</h2>
 <p>For contributors: the project has automated tests with no dependencies. They run in a temporary folder and never touch your data.</p>
-<pre><code>php tests/run.php            # every test
+<pre><code class="lang-shell">php tests/run.php            # every test
 php tests/run.php Spotify    # only the tests whose name contains "Spotify"</code></pre>
 <p>A file that the importer misreads is the most useful bug report: put a small example in <code>tests/fixtures/</code> with a test next to the
 others.</p>
       <nav class="pager" aria-label="Previous and next page">
-        <a class="prev" href="api.html"><small>Previous</small>The stats API</a>
+        <a class="prev" href="api-stats.html"><small>Previous</small>Most played</a>
         <a class="next" href="reference.html"><small>Next</small>Reference</a>
       </nav>
         <footer class="footer">Earlog 1.1 · Free software under the GNU AGPL v3.0</footer>

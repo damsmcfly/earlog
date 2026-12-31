@@ -34,7 +34,15 @@
         <div class="nav-label">Your data</div>
         <a href="importing.html">Importing your history</a>
         <a href="exporting.html" aria-current="page">Exporting and moving</a>
-        <a href="api.html">The stats API</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Running a server</div>
@@ -125,7 +133,7 @@ over the file. The import is all or nothing, and importing the same file twice a
 
 <h2 id="command-line">From the command line</h2>
 <p>Give the account's username (here <code>damien</code>), then the file to write:</p>
-<pre><code># For another platform
+<pre><code class="lang-shell"># For another platform
 php scripts/export-history.php damien damien-listens.zip
 
 # For another Earlog, without the downloaded covers
@@ -138,7 +146,7 @@ php scripts/export-history.php damien damien-account.zip --earlog --no-pictures<
 that a later import can bring everything back. Artists, releases, covers and MBIDs stay, since they are shared with other accounts.</p>
       <nav class="pager" aria-label="Previous and next page">
         <a class="prev" href="importing.html"><small>Previous</small>Importing your history</a>
-        <a class="next" href="api.html"><small>Next</small>The stats API</a>
+        <a class="next" href="api.html"><small>Next</small>About the API</a>
       </nav>
         <footer class="footer">Earlog 1.1 · Free software under the GNU AGPL v3.0</footer>
       </article>

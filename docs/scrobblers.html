@@ -34,7 +34,15 @@
         <div class="nav-label">Your data</div>
         <a href="importing.html">Importing your history</a>
         <a href="exporting.html">Exporting and moving</a>
-        <a href="api.html">The stats API</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html">Most played</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Running a server</div>
@@ -81,13 +89,13 @@ Give them your site's address followed by <code>/1/</code>, and nothing after it
 
 <h3 id="navidrome">Navidrome</h3>
 <p>In <code>navidrome.toml</code>, point the ListenBrainz address at Earlog, then restart Navidrome:</p>
-<pre><code>ListenBrainz.BaseURL = "https://music.example.com/1/"</code></pre>
+<pre><code class="lang-ini">ListenBrainz.BaseURL = "https://music.example.com/1/"</code></pre>
 <p>Then, in Navidrome, open <span class="ui">Personal</span> from the user menu, turn on
 <span class="ui">Scrobble to ListenBrainz</span> and paste your Earlog API token when asked. If Navidrome answers "Invalid token", check that the address ends with <code>/1/</code> and not with
 <code>/1/submit-listens/</code>.</p>
 
 <p>To check a token by hand:</p>
-<pre><code>curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/validate-token</code></pre>
+<pre><code class="lang-shell">curl -H "Authorization: Token YOUR_API_TOKEN" https://music.example.com/1/validate-token</code></pre>
 
 <h3 id="multi-scrobbler">multi-scrobbler</h3>
 <p><a href="https://foxxmd.github.io/multi-scrobbler/">multi-scrobbler</a> gathers plays from your players and services and sends
@@ -147,7 +155,7 @@ scrobbler. Listens are sent exactly as they were scrobbled.</p>
 <ol class="steps">
   <li><p><strong>The server needs an encryption key</strong> to store your ListenBrainz token safely. Until it has one,
     <span class="path">Settings › Scrobbling › ListenBrainz relay</span> says so. Whoever runs the server creates it once:</p>
-<pre><code>php scripts/generate-app-key.php</code></pre>
+<pre><code class="lang-shell">php scripts/generate-app-key.php</code></pre>
     <p>and sets what it prints as <code>EARLOG_APP_KEY</code> (in <code>docker-compose.yml</code> with Docker), then restarts the
     server. Keep that key: tokens saved with it cannot be read with another one.</p></li>
   <li><p><strong>Paste your ListenBrainz user token</strong> (from your ListenBrainz settings page) in

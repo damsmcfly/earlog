@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Most played - Stats API - Earlog documentation</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 31 31" focusable="false" fill="currentColor"><rect x="11" y="6" width="10" height="3" rx="1.5"/><rect x="7" y="10" width="17" height="3" rx="1.5"/><rect x="7" y="14" width="17" height="3" rx="1.5"/><rect x="7" y="18" width="7" height="3" rx="1.5"/><rect x="11" y="22" width="11" height="3" rx="1.5"/></svg></span><span>ear<span class="brand-light">log</span></span></a>
+      <span class="brand-docs">Documentation</span>
+      <div class="nav-group">
+        <div class="nav-label">Getting started</div>
+        <a href="index.html">Introduction</a>
+        <a href="install.html">Installation</a>
+        <a href="scrobblers.html">Connecting a scrobbler</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Using Earlog</div>
+        <a href="browsing.html">Browsing your music</a>
+        <a href="editing.html">Editing your library</a>
+        <a href="merging.html">Merging</a>
+        <a href="metadata.html">MusicBrainz and covers</a>
+        <a href="settings.html">Settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your data</div>
+        <a href="importing.html">Importing your history</a>
+        <a href="exporting.html">Exporting and moving</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Stats API</div>
+        <a href="api.html">About the API</a>
+        <a href="api-info.html">Profile and numbers</a>
+        <a href="api-listens.html">Listens</a>
+        <a href="api-listen-count.html">Listen count</a>
+        <a href="api-playing-now.html">Playing now</a>
+        <a href="api-stats.html" aria-current="page">Most played</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Running a server</div>
+        <a href="administration.html">Running a server</a>
+        <a href="reference.html">Reference</a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="sidebar-version">v1.1.8 · <a class="source-link" href="https://github.com/damsmcfly/earlog" title="Earlog's source code (AGPL v3)"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source</a></div>
+        <div class="sidebar-copy">© 2026 Damien Gosset · <a href="https://www.sweeep.fr">sweeep.fr</a></div>
+      </div>
+    </aside>
+    <div class="main">
+      <article class="content">
+        <div class="eyebrow">Stats API</div>
+        <h1>Most played</h1>
+<p class="lead">Your most played artists, releases, tracks or labels of a period: the lists of My Library.</p>
+<pre><code>GET /1/stats/user/damien/artists?range=2014&amp;count=1</code></pre>
+<p>Replace <code>artists</code> with <code>releases</code>, <code>recordings</code> (tracks; <code>tracks</code> works too) or
+<code>labels</code>. Most listens first.</p>
+
+<h2 id="periods">Choosing a period</h2>
+<p>All time by default, or one of these:</p>
+<table>
+  <thead><tr><th>Parameter</th><th>Period</th></tr></thead>
+  <tbody>
+    <tr><td><code>range</code></td><td class="wrap"><code>all_time</code> (the default), <code>today</code>, <code>this_week</code>,
+      <code>last_week</code>, <code>this_month</code>, <code>last_month</code>, <code>this_year</code>, <code>last_year</code>, a year
+      (<code>2024</code>), a month (<code>2024-03</code>) or a day (<code>2024-03-15</code>).</td></tr>
+    <tr><td><code>range</code> (rolling)</td><td class="wrap"><code>last_7_days</code>, <code>last_30_days</code>, <code>last_90_days</code>,
+      <code>last_180_days</code>, <code>last_365_days</code>: that many times 24 hours back from the moment of the request, up to now.</td></tr>
+    <tr><td><code>from</code>, <code>to</code></td><td class="wrap">Any days: <code>from=2024-03-01&amp;to=2024-06-30</code>, both days
+      included. <code>from</code> alone runs until now, <code>to</code> alone from your first listen.</td></tr>
+    <tr><td><code>min_ts</code>, <code>max_ts</code></td><td class="wrap">Any moments, as Unix timestamps: from <code>min_ts</code>
+      included to <code>max_ts</code> not included. Either one alone, as for <code>from</code> and <code>to</code>.</td></tr>
+  </tbody>
+</table>
+<p>Give one kind: <code>from</code>/<code>to</code> wins over <code>min_ts</code>/<code>max_ts</code>, which win over
+<code>range</code>. Days, weeks (Monday to Sunday) and months follow your server's time zone, as on your pages. The answer gives
+the period it used: <code>range</code> (<code>custom</code> for dates and timestamps), <code>from_ts</code> and <code>to_ts</code>
+(the end, not included; <code>4102444800</code>, the year 2100, when the period has no end).</p>
+
+<h2 id="parameters">How many</h2>
+<table>
+  <thead><tr><th>Parameter</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>count</code></td><td class="wrap">How many, 25 by default. More than 1000 gives 1000.</td></tr>
+    <tr><td><code>offset</code></td><td class="wrap">How many to skip, for the next pages. <code>has_more</code> in the answer says
+      whether there are more.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="answer">The answer</h2>
+<pre><code>{
+  "payload": {
+    "user_id": "damien",
+    "range": "2014",
+    "from_ts": 1388530800,
+    "to_ts": 1420066800,
+    "offset": 0,
+    "count": 1,
+    "has_more": true,
+    "artists": [
+      {
+        "artist_name": "Descendents",
+        "artist_mbid": "f035837e-4117-438d-a524-cacf43500e68",
+        "listen_count": 754,
+        "credited_listen_count": 0,
+        "id": 1353,
+        "url": "https://music.example.com/artist/1353-descendents",
+        "image_url": "https://music.example.com/artist-image/g/1353-c637d57bef91"
+      }
+    ]
+  }
+}</code></pre>
+<p>Every item has its number of listens in the period (<code>listen_count</code>), its <code>id</code> (for
+<a href="api-listens.html">its listens</a>) and its Earlog page (<code>url</code>). An item Earlog could not match is listed by its name,
+with <code>null</code> for <code>id</code> and <code>url</code>; so is any value Earlog does not have.</p>
+<dl class="terms">
+  <dt>Artists</dt>
+  <dd><code>artist_name</code>, <code>artist_mbid</code>, <code>credited_listen_count</code>: the period's listens where the artist is
+    credited with others (“A &amp; B”), not counted in <code>listen_count</code>. <code>image_url</code>: the artist's picture, else
+    the cover of its most played release of the period, as My Library shows it.</dd>
+  <dt>Releases</dt>
+  <dd><code>release_name</code>, <code>release_mbid</code>, <code>artist_name</code> (Various Artists, or the artists you set, when the
+    release has them), <code>artist_mbids</code>, <code>cover_url</code>.</dd>
+  <dt>Recordings</dt>
+  <dd><code>track_name</code>, <code>release_name</code>, <code>release_mbid</code>, <code>artist_name</code>, <code>cover_url</code>.
+    No recording MBID.</dd>
+  <dt>Labels</dt>
+  <dd><code>label_name</code>, <code>label_mbid</code>, <code>release_count</code> and <code>artist_count</code> (those with listens in
+    the period), <code>image_url</code>: its logo, else the cover of its most played release of the period.</dd>
+</dl>
+
+<h2 id="freshness">How fresh</h2>
+<p>For the usual periods (all time, today, this or last week, month and year), a request within the first 100 items
+(<code>offset</code> + <code>count</code> up to 100) gets the list My Library saved: right after new scrobbles it can lag by a few
+listens until it is worked out again, as on your pages. Other requests, and the other periods, are worked out on the spot. Names such
+as Various Artists come in the language chosen in the profile's Settings, else in English.</p>
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="api-playing-now.html"><small>Previous</small>Playing now</a>
+        <a class="next" href="administration.html"><small>Next</small>Running a server</a>
+      </nav>
+        <footer class="footer">Earlog 1.1 · Free software under the GNU AGPL v3.0</footer>
+      </article>
+      <nav class="toc" data-toc aria-label="On this page"></nav>
+    </div>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>
