@@ -131,6 +131,9 @@ nothing is waiting. A section's header adds up its tabs, and a pulsing dot marks
     stopped.</li>
   <li>What was not found or failed is not tried again by itself: each job has its own retry button
     (<span class="ui">Check again the ones not found</span>, <span class="ui">Retry failed</span>, <span class="ui">Retry errors</span>).</li>
+  <li>A release ID MusicBrainz doesn't have (deleted there, or wrong in the scrobble) is not a failure: Earlog removes it from the
+    release, which is then looked up by its title and artist, as a release scrobbled without an ID. Later scrobbles that carry the same ID
+    leave it out.</li>
 </ul>
 <p>A job keeps running in a background tab, and resumes by itself if the browser puts the tab to sleep. A big backlog can take hours, since
 MusicBrainz allows about one request per second: for unattended runs, the server's <a href="administration.html#background-jobs">background

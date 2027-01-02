@@ -31,7 +31,9 @@ final class UpstreamThrottled extends RuntimeException {}
 /** This request ran out of time: the item is simply left for the next request, not counted as a failure. */
 final class DeadlineReached extends RuntimeException {}
 /** Retrying cannot help (e.g. MusicBrainz 404): the job is marked failed immediately instead of after 5 attempts. */
-final class PermanentFailure extends RuntimeException {}
+class PermanentFailure extends RuntimeException {}
+/** MusicBrainz has no release with this MBID (HTTP 404): it is dropped, and the release looked up by its title (Library::dropReleaseMbid). */
+final class ReleaseNotFound extends PermanentFailure {}
 
 /** Start of the current unit of work; pass true to start a new one (command-line loops do this for every batch). */
 function batch_started(bool $reset = false): float
@@ -328,7 +330,8 @@ function worker_print_lines(array $lines): void
 function metadata_mb_release(string $mbid): array {
     if (!preg_match('/^[a-f0-9-]{36}$/', $mbid)) throw new PermanentFailure('Invalid release MBID.');
     $r = mb_get('https://musicbrainz.org/ws/2/release/' . rawurlencode($mbid) . '?inc=artists+release-groups+labels&fmt=json');
-    if ($r['status'] === 404 || $r['status'] === 400) throw new PermanentFailure('MusicBrainz HTTP ' . $r['status'] . ': release not found or rejected (deleted?).');
+    if ($r['status'] === 404) throw new ReleaseNotFound('MusicBrainz HTTP 404: release not found (deleted?).');
+    if ($r['status'] === 400) throw new PermanentFailure('MusicBrainz HTTP 400: release rejected.');
     if ($r['body'] === false || $r['status'] !== 200) throw new RuntimeException($r['error'] ?: 'MusicBrainz HTTP ' . $r['status']);
     $data = json_decode((string)$r['body'], true, 512, JSON_THROW_ON_ERROR);
     if (!is_array($data)) throw new RuntimeException('MusicBrainz returned an unexpected payload.');
@@ -803,6 +806,12 @@ function metadata_run_batch(PDO $db, array $jobs, string $artDir): array {
             $res = metadata_store($db, $mbid, $mb[$i], $c['image'], $c['mime'], $artDir);
             $ok++;
             $lines[] = ['level' => 'ok', 'label' => $res['label'], 'href' => $hrefs[$i], 'text' => $res['art'] ? '' : ' (no cover art found)'];
+        } catch (ReleaseNotFound $e) {
+            // Not there to fetch: the MBID is dropped and its releases looked up again by their title, which clears the error.
+            $n = \App\Services\Library::dropReleaseMbid($db, $mbid);
+            $failed++;
+            $lines[] = ['level' => 'warn', 'label' => $mbid, 'href' => $hrefs[$i],
+                'text' => ': MusicBrainz has no release with this MBID (deleted?). Removed' . ($n > 0 ? ' from ' . $n . ' release' . ($n > 1 ? 's' : '') . ', looked up again by title' : '') . '.'];
         } catch (Throwable $e) {
             $permanent = $e instanceof PermanentFailure;
             $attempt = $permanent ? 5 : (int)$job['attempts'] + 1;

@@ -55,3 +55,36 @@ test('A merged artist: later listens of the old name follow the merge', function
     assert_same($new['artist_id'], $later['artist_id'], 'artist');
     assert_same('New Name', $later['artist_name'], 'name shown');
 });
+
+test('A release MBID MusicBrainz does not have is dropped, the release looked up by title, and scrobbles do not bring it back', function () {
+    $db = fresh_db();
+    $uid = make_user($db);
+    $dead = '0fab4837-a72f-4b11-b8de-6548d332582c';
+    $db->prepare('INSERT INTO artists (name, mbid) VALUES (?, ?)')->execute(['Parquet Courts', '']);
+    $aid = (int)$db->lastInsertId();
+    $db->prepare('INSERT INTO releases (title, artist_id, mbid, looked_up_at) VALUES (?,?,?,?)')->execute(['Monastic Living', $aid, $dead, time()]);
+    $rid = (int)$db->lastInsertId();
+    $db->prepare('INSERT INTO listens (user_id, listened_at, artist_name, track_name, release_name, metadata_json, artist_id, release_id) VALUES (?,?,?,?,?,?,?,?)')
+        ->execute([$uid, 1700000000, 'Parquet Courts', 'No, No, No!', 'Monastic Living', json_encode(['additional_info' => ['release_mbid' => $dead]]), $aid, $rid]);
+    $db->prepare("INSERT INTO metadata_jobs (release_mbid, status, attempts, last_error) VALUES (?, 'failed', 5, 'MusicBrainz HTTP 404: release not found or rejected (deleted?).')")->execute([$dead]);
+
+    // The fetches that had already failed that way are handled once, when the database is opened.
+    $db->exec("DELETE FROM app_settings WHERE name = 'dead_release_mbids'");
+    (new ReflectionProperty(\App\Database\Database::class, 'connection'))->setValue(null, null);
+    $db = \App\Database\Database::connection();
+    $r = $db->query("SELECT mbid, looked_up_at FROM releases WHERE id = $rid")->fetch(PDO::FETCH_NUM);
+    assert_same([null, null], $r, 'MBID dropped, the release waits for a lookup by title');
+    assert_same(0, (int)$db->query('SELECT COUNT(*) FROM metadata_jobs')->fetchColumn(), 'the failed fetch is gone');
+    assert_same(true, \App\Services\Library::deadReleaseMbid($db, strtoupper($dead)), 'kept as dead');
+
+    // A new scrobble with the same MBID does not put it back, and the free lookup from the scrobbles does not offer it.
+    \App\Services\Library::applyScrobbleMbids($db, ['release_id' => $rid, 'artist_id' => $aid, 'artist_name' => 'Parquet Courts'], ['additional_info' => ['release_mbid' => $dead]]);
+    assert_same(null, $db->query("SELECT mbid FROM releases WHERE id = $rid")->fetchColumn(), 'not set again by a scrobble');
+    assert_same('', \App\Services\Library::scrobbledReleaseMbid($db, $rid), 'not offered by the scrobbles');
+
+    // A release whose MBID the user deleted keeps its lock.
+    $db->prepare('INSERT INTO releases (title, artist_id, mbid, looked_up_at, mbid_locked) VALUES (?,?,NULL,?,1)')->execute(['Other', $aid, 123]);
+    $locked = (int)$db->lastInsertId();
+    assert_same(0, \App\Services\Library::dropReleaseMbid($db, $dead), 'no other release had it');
+    assert_same([null, 123, 1], $db->query("SELECT mbid, looked_up_at, mbid_locked FROM releases WHERE id = $locked")->fetch(PDO::FETCH_NUM), 'the locked one is untouched');
+});

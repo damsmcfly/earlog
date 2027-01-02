@@ -259,7 +259,7 @@ final class HistoryImport
                         Library::applyScrobbleMbids($db, $ids, $l['meta']);
                         $ids = UserNames::decorate($db, $uid, $ids);
                         $insert->execute([$uid, $l['ts'], $ids['artist_name'], $ids['track_name'], $ids['release_name'], $json, $ids['artist_id'], $ids['release_id'], $ids['track_id']]);
-                        if ($l['release_mbid'] !== '') {
+                        if ($l['release_mbid'] !== '' && !Library::deadReleaseMbid($db, $l['release_mbid'])) {
                             $queue->execute([$l['release_mbid']]);
                         }
                     }

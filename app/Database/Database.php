@@ -502,6 +502,22 @@ SQL);
         // The Commons pictures job (see artist_commons_run_batch): one row per artist looked at, for the MBID it was looked up with
         // (a new MBID is looked up again), with the Commons file found, or none.
         $db->exec('CREATE TABLE IF NOT EXISTS artist_commons (artist_id INTEGER PRIMARY KEY, mbid TEXT NOT NULL, checked_at INTEGER, attempts INTEGER NOT NULL DEFAULT 0, error TEXT, file TEXT)');
+        // Release MBIDs MusicBrainz has no release for (HTTP 404): scrobbles that carry one are read without it (Library::dropReleaseMbid).
+        $db->exec('CREATE TABLE IF NOT EXISTS dead_release_mbids (mbid TEXT PRIMARY KEY, found_at INTEGER NOT NULL)');
+        // Once: the fetches that had already failed that way drop their MBID too, so their releases are looked up by title.
+        if ($db->query("SELECT 1 FROM app_settings WHERE name = 'dead_release_mbids'")->fetchColumn() === false) {
+            $db->exec('BEGIN IMMEDIATE');
+            try {
+                $dead = $db->query("SELECT release_mbid FROM metadata_jobs WHERE status = 'failed' AND last_error LIKE 'MusicBrainz HTTP 404%'")->fetchAll(PDO::FETCH_COLUMN);
+                $releases = 0;
+                foreach ($dead as $mbid) $releases += \App\Services\Library::dropReleaseMbid($db, (string)$mbid);
+                $db->prepare("INSERT INTO app_settings (name, value) VALUES ('dead_release_mbids', ?)")->execute([json_encode(['at' => time(), 'mbids' => count($dead), 'releases' => $releases])]);
+                $db->exec('COMMIT');
+            } catch (\Throwable $e) {
+                $db->exec('ROLLBACK');   // nothing is half done: tried again on the next request
+                error_log('Earlog: dropping the release MBIDs MusicBrainz does not have failed: ' . $e->getMessage());
+            }
+        }
         // Edit artists moves the listens (App\Services\ArtistEdits). The edits saved before that are converted once: lists of two
         // or more artists become one credited artist ("A & B"), and the listens of every edited release and track follow.
         if ($db->query("SELECT 1 FROM app_settings WHERE name = 'artist_edits_listens'")->fetchColumn() === false) {

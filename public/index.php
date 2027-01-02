@@ -503,7 +503,7 @@ if ($method === 'POST' && $path === '/1/submit-listens') {
                     if (isset($c[$key]) && is_string($c[$key]) && trim($c[$key]) !== '') { $rm = strtolower(trim($c[$key])); break 2; }
                 }
             }
-            if (preg_match('/^[a-f0-9-]{36}$/', $rm)) {
+            if (preg_match('/^[a-f0-9-]{36}$/', $rm) && !\App\Services\Library::deadReleaseMbid($db, $rm)) {
                 $db->prepare('INSERT INTO metadata_jobs (release_mbid) VALUES (?) ON CONFLICT(release_mbid) DO UPDATE SET status=\'pending\', attempts=0, available_at=unixepoch(), last_error=NULL WHERE metadata_jobs.status=\'done\' AND NOT EXISTS (SELECT 1 FROM release_cache c WHERE c.release_mbid=metadata_jobs.release_mbid)')->execute([$rm]);
                 $af = $db->prepare('SELECT artwork_file FROM release_cache WHERE release_mbid=?');
                 $af->execute([$rm]);
@@ -541,7 +541,7 @@ foreach ($candidates as $c) {
     }
 }
 $releaseMbid = strtolower($releaseMbid);
-if (preg_match('/^[a-f0-9-]{36}$/', $releaseMbid)) {
+if (preg_match('/^[a-f0-9-]{36}$/', $releaseMbid) && !\App\Services\Library::deadReleaseMbid($db, $releaseMbid)) {
     $st = $db->prepare('INSERT INTO metadata_jobs (release_mbid) VALUES (?) ON CONFLICT(release_mbid) DO UPDATE SET status=\'pending\', attempts=0, available_at=unixepoch(), last_error=NULL WHERE metadata_jobs.status=\'done\' AND NOT EXISTS (SELECT 1 FROM release_cache c WHERE c.release_mbid=metadata_jobs.release_mbid)');
     $st->execute([$releaseMbid]);
     if ($st->rowCount() > 0) $newMbids[$releaseMbid] = true;
@@ -1200,6 +1200,7 @@ if ($user || $profileOwner !== null) {
                     if (isset($c[$key]) && is_string($c[$key]) && trim($c[$key]) !== '') { $mbid = strtolower(trim($c[$key])); break 2; }
                 }
             }
+            if (\App\Services\Library::deadReleaseMbid($db, $mbid)) $mbid = '';   // MusicBrainz has no such release: looked up by title instead
         }
         // MusicBrainz is called below: let this account's other tabs go on meanwhile (the session is reopened for the message), and
         // wait for the turn of this request among the MusicBrainz workers (a job's batch lasts about 12 seconds).
@@ -2680,7 +2681,7 @@ if ($user || $profileOwner !== null) {
                     if (isset($c[$key]) && is_string($c[$key]) && trim($c[$key]) !== '') { $mbid = strtolower(trim($c[$key])); break 2; }
                 }
             }
-            if (preg_match('/^[a-f0-9-]{36}$/', $mbid) && !isset($seen[$mbid])) {
+            if (preg_match('/^[a-f0-9-]{36}$/', $mbid) && !isset($seen[$mbid]) && !\App\Services\Library::deadReleaseMbid($db, $mbid)) {
                 $seen[$mbid] = true;
                 $stmt = $db->prepare('INSERT INTO metadata_jobs (release_mbid) VALUES (?) ON CONFLICT(release_mbid) DO UPDATE SET status=\'pending\', attempts=0, available_at=unixepoch(), last_error=NULL WHERE metadata_jobs.status=\'done\' AND NOT EXISTS (SELECT 1 FROM release_cache c WHERE c.release_mbid=metadata_jobs.release_mbid)');
                 $stmt->execute([$mbid]);
@@ -3263,6 +3264,7 @@ if ($method === 'GET' && preg_match('#^/release/(?:[^/]+/)?(\d+)#', $path, $m)) 
                 if (isset($c[$key]) && is_string($c[$key]) && trim($c[$key]) !== '') { $mbid = strtolower(trim($c[$key])); break 2; }
             }
         }
+        if (\App\Services\Library::deadReleaseMbid($db, $mbid)) $mbid = '';   // MusicBrainz has no such release
     }
     $artwork_url = \App\Services\Library::artworkUrl($db, $uid, $rid, $mbid !== '' ? ['release_mbid' => $mbid] : []);
     $q = $db->prepare('SELECT COUNT(*) FROM listens WHERE user_id=? AND release_id=?'); $q->execute([$uid,$rid]); $plays=(int)$q->fetchColumn();

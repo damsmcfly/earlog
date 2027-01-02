@@ -106,7 +106,7 @@ final class Library {
         if (isset($meta['additional_info']) && is_array($meta['additional_info'])) $nodes[] = $meta['additional_info'];
 
         $release = self::metaMbid($meta);
-        if ($release !== '' && $ids['release_id'] !== null) {
+        if ($release !== '' && $ids['release_id'] !== null && !self::deadReleaseMbid($db, $release)) {
             $db->prepare("UPDATE releases SET mbid=? WHERE id=? AND (mbid IS NULL OR mbid='') AND mbid_locked=0")->execute([$release, $ids['release_id']]);
         }
 
@@ -143,11 +143,49 @@ final class Library {
         $counts = [];
         foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $json) {
             $m = self::metaMbid(json_decode((string)$json, true) ?: []);
-            if ($m !== '') $counts[$m] = ($counts[$m] ?? 0) + 1;
+            if ($m !== '' && !self::deadReleaseMbid($db, $m)) $counts[$m] = ($counts[$m] ?? 0) + 1;
         }
         if (!$counts) return '';
         arsort($counts);
         return (string)array_key_first($counts);
+    }
+
+    /** @var array<string,bool> deadReleaseMbid()'s answers in this request */
+    private static array $deadMbids = [];
+
+    /** Whether MusicBrainz said it has no release with this MBID (dropReleaseMbid()): a scrobble that carries it is read without it. */
+    public static function deadReleaseMbid(PDO $db, string $mbid): bool {
+        $mbid = strtolower(trim($mbid));
+        if ($mbid === '') return false;
+        if (!array_key_exists($mbid, self::$deadMbids)) {
+            $q = $db->prepare('SELECT 1 FROM dead_release_mbids WHERE mbid=?');
+            $q->execute([$mbid]);
+            self::$deadMbids[$mbid] = $q->fetchColumn() !== false;
+            $q->closeCursor();
+        }
+        return self::$deadMbids[$mbid];
+    }
+
+    /**
+     * MusicBrainz has no release with this MBID (HTTP 404: deleted, or never there): it is kept as dead, so that scrobbles carrying
+     * it do not bring it back, and taken off the releases that have it, which are looked up again by their title and artist, as a
+     * release scrobbled without an MBID. Its failed fetch goes too. A release whose MBID the user deleted keeps its lock.
+     * @return int the releases it was taken off
+     */
+    public static function dropReleaseMbid(PDO $db, string $mbid): int {
+        $mbid = strtolower(trim($mbid));
+        if ($mbid === '') return 0;
+        $db->prepare('INSERT OR IGNORE INTO dead_release_mbids (mbid, found_at) VALUES (?, ?)')->execute([$mbid, time()]);
+        self::$deadMbids[$mbid] = true;
+        $q = $db->prepare('SELECT id FROM releases WHERE mbid=? AND mbid_locked=0');
+        $q->execute([$mbid]);
+        $ids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+        foreach ($ids as $id) {
+            $db->prepare('UPDATE releases SET mbid=NULL, looked_up_at=NULL, last_error=NULL WHERE id=?')->execute([$id]);
+            $db->prepare('DELETE FROM release_candidates WHERE release_id=?')->execute([$id]);
+        }
+        $db->prepare('DELETE FROM metadata_jobs WHERE release_mbid=?')->execute([$mbid]);
+        return count($ids);
     }
 
     /** Cover for a track that is playing right now: looked up by names (nothing is created), then by the scrobbled MBID. */
